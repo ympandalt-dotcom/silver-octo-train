@@ -85,13 +85,24 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 <section class="scr" id="title"><div>
   <h1>Closing shift</h1>
   <p>1990. You close up Big Lou’s Sofa Barn, and one stockroom wall is soft. If you can see Lou, Lou can see you. Find the copy of the shop. Its doors are open.</p>
-  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont" hidden>Continue in the copied shop</button>
+  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont">Continue from checkpoint</button>
   <small>Headphones on. Contains flashing lights and jump scares; you can reduce flashing in Pause. An original story set in the Backrooms, not connected to the film.</small>
 </div></section>
 <style>
 #lcode{font-size:52px;letter-spacing:.12em;color:#fff;margin:0 0 10px;user-select:text;-webkit-user-select:text}
 #lin{width:170px;height:54px;font:26px 'VCR OSD Mono',VT323,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;margin:0 8px 10px 0;user-select:text;-webkit-user-select:text}
 </style>
+<style>
+#cps{justify-content:flex-start}#cps>div{margin-block:auto}
+#cpl{display:grid;gap:8px;margin:0 0 14px}
+#cpl button{min-height:50px;padding:8px 14px;text-align:left;border:2px solid #e9d27c66;border-radius:6px;background:#0005}
+#cpl button.last{background:var(--y);color:#1b1503;border-color:var(--y)}
+</style>
+<section class="scr full" id="cps" hidden><div>
+  <h2>Pick a checkpoint</h2>
+  <div id="cpl"></div>
+  <button class="alt" id="cpb">Back</button>
+</div></section>
 <section class="scr full" id="lob" hidden><div>
   <h2>Play with friends</h2>
   <div id="lcode" hidden></div>
@@ -99,7 +110,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <div id="lset"><p>Up to 4 people, each on their own phone. One hosts, the others type the code. If you are caught, a friend can pull you up.</p>
   <button class="go" id="lhost">Host a game</button><br><input id="lin" maxlength="5" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go" id="ljoin">Join</button></div>
   <p id="lmsg" role="status"></p>
-  <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
+  <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lcp" hidden>Pick a checkpoint</button> <button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
 </div></section>
 <section class="scr full" id="menu" hidden><div>
   <h2>Paused</h2>
@@ -117,11 +128,11 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js?v=12"></script>
-<script src="js/world.js?v=12"></script>
-<script src="js/foes.js?v=12"></script>
-<script src="js/story.js?v=12"></script>
-<script src="js/net.js?v=12"></script>
-<script src="js/game.js?v=12"></script>
+<script src="js/gfx.js?v=13"></script>
+<script src="js/world.js?v=13"></script>
+<script src="js/foes.js?v=13"></script>
+<script src="js/story.js?v=13"></script>
+<script src="js/net.js?v=13"></script>
+<script src="js/game.js?v=13"></script>
 </body>
 </html>
