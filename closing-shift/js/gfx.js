@@ -54,8 +54,10 @@ else if(m<5.5){vec2 q=uv-vec2(M.y,1.25);float d=length(q*vec2(1.,.75)),g=texture
 else if(m<6.5){vec2 u=M.yz;float v=abs(fb(u*vec2(9.,7.)+1.5*fb(u*5.+t*.05))-.5),k=smoothstep(.055,.0,v);float b=fb(u*vec2(16.,12.)+4.);a=mix(a,vec3(.38,.05,.12),k*.75);a=mix(a,a*vec3(1.05,.72,.66),smoothstep(.45,.7,b));a*=.75+.5*b;ht=b+k*.4;bk=.03;gl=1.5;spw=46.;}
 else if(m<7.5){vec4 s=texture(tS,M.yz);a=s.rgb;if(C.x>1.5){o=vec4(s.rgb*C.x*.62*pw,1.);return;}gl=.12;}
 else if(m<8.5){float g=vn(M.yz*70.)*.5+.5*vn(M.yz*23.);a*=.7+.42*g;a*=.85+.25*fb(M.yz*4.);ht=g;bk=.012;}
+else if(m>10.5){vec2 q=M.yz*vec2(150.,190.);float g=vn(q)*.5+.5*vn(q.yx*.5+3.);a*=.82+.2*g;a*=.86+.24*fb(M.yz*vec2(5.,9.));ht=g*.35+fb(M.yz*vec2(4.,11.))*1.4;bk=.006;}
+else if(m>9.5){float g=fb(M.yz*vec2(14.,12.));a*=.93+.14*g;a=mix(a,a*vec3(1.08,.86,.82),smoothstep(.5,.8,fb(M.yz*5.+2.))*.45);ht=g*.12;bk=.002;gl=.22;spw=14.;}
 else{vec2 q=M.yz*vec2(9.,7.);vec2 s=step(.62,fract(q)),l=step(.9,fract(q*2.));a=mix(a,vec3(.86,.72,.36),(s.x+s.y)*.32);a=mix(a,vec3(.08,.12,.1),max(l.x,l.y)*.6);float g=vn(M.yz*90.);a*=.65+.45*g;a*=1.-.55*smoothstep(.55,.75,fb(M.yz*6.));ht=g;bk=.01;}
-if(m>2.5){a=mix(vec3(dot(a,vec3(.35,.5,.15))),a,.8);if(m<6.5||m>7.5)a*=mix(1.,.62,smoothstep(.5,.85,fb(P.xz*2.3+P.y*3.1))*.6);}
+if(m>2.5){a=mix(vec3(dot(a,vec3(.35,.5,.15))),a,.8);if(m<6.5||m>7.5&&m<9.5)a*=mix(1.,.62,smoothstep(.5,.85,fb(P.xz*2.3+P.y*3.1))*.6);}
 a*=a;
 vec3 bn=bk>0.&&D<9.?bump(n,ht,bk*(1.-D/9.)):n;
 vec4 L=texture(tM,(P.xz+n.xz*.24)/siz);
@@ -127,12 +129,12 @@ tex(3,canv(1024,(x,s)=>{x.fillStyle='#d6cda6';x.fillRect(0,0,s,s);for(let i=0;i<
 gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
 // sign lettering, all for an invented store
 const SG={};tex(5,canv(2048,(x,s)=>{const put=(k,X,Y,w,h,bg,fg,l,f='900 78px "Arial Black",Impact,sans-serif',bd)=>{x.fillStyle=bg;x.fillRect(X,Y,w,h);if(bd){x.strokeStyle=bd;x.lineWidth=10;x.strokeRect(X+12,Y+12,w-24,h-24)}x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=f;l.forEach((t,i)=>x.fillText(t,X+w/2,Y+h*(i+.5+.15*(l.length>1?(i?-1:1):0))/l.length,w-50));SG[k]=[(X+2)/s,(Y+2)/s,(X+w-2)/s,(Y+h-2)/s]};
-put('main',0,0,1024,256,'#f1e6c4','#9c1f17',["BIG LOU'S",'SOFA BARN'],'900 118px "Arial Black",Impact,sans-serif','#2c5a3a');
+put('main',0,0,1024,256,'#f1e6c4','#9c1f17',["LOU'S",'FUN BARN'],'900 118px "Arial Black",Impact,sans-serif','#2c5a3a');
 put('a',0,256,512,256,'#f3ead0','#b3261b',['SIT-DOWN','SALE'],undefined,'#b3261b');put('b',512,256,512,256,'#2c5a3a','#f3ead0',['NO','REFUNDS'],undefined,'#f3ead0');
 put('c',0,512,512,256,'#e8b530','#3a1a10',['STAY','A WHILE'],undefined,'#3a1a10');put('d',512,512,512,256,'#b3261b','#f3ead0',['LAST DAY','(AGAIN)'],undefined,'#f3ead0');
 put('stock',0,768,512,128,'#3b3b38','#e6e2d2',['STOCKROOM'],'900 62px "Arial Black",Impact,sans-serif');put('exit',512,768,512,128,'#0d5a2b','#c9ffd9',['EXIT'],'900 92px "Arial Black",Impact,sans-serif');
 put('wayR',0,1024,1024,256,'#c9b98a','#9c1f17',['SHOP >>>'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');put('wayL',0,1280,1024,256,'#c9b98a','#9c1f17',['<<< SHOP'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');
-put('kid',0,1536,1024,256,'#ffe9a8','#2f7fb8',['FOU KIDS'],'900 150px "Arial Black",Impact,sans-serif','#e8606a');put('bomb',1024,0,512,192,'#0a0503','#ff3b2a',['BOMB'],'900 130px "Arial Black",Impact,sans-serif');put('one',1024,192,1024,256,'#0d3a5a','#e8f6ff',['FITS ONE'],'900 150px "Arial Black",Impact,sans-serif','#e8f6ff');put('miss',1024,448,512,512,'#efe9d8','#8c1512',['MISSING','SINCE 1990'],'900 76px "Arial Black",Impact,sans-serif','#8c1512');
+put('kid',0,1536,1024,256,'#ffe9a8','#2f7fb8',['FOU KIDS'],'900 150px "Arial Black",Impact,sans-serif','#e8606a');put('bomb',1024,0,512,192,'#0a0503','#ff3b2a',['BOMB'],'900 130px "Arial Black",Impact,sans-serif');put('pol',1536,0,512,128,'#141d33','#f2f2ee',['POLICE'],'900 104px "Arial Black",Impact,sans-serif');put('one',1024,192,1024,256,'#0d3a5a','#e8f6ff',['FITS ONE'],'900 150px "Arial Black",Impact,sans-serif','#e8f6ff');put('miss',1024,448,512,512,'#efe9d8','#8c1512',['MISSING','SINCE 1990'],'900 76px "Arial Black",Impact,sans-serif','#8c1512');
 put('stop',0,1920,512,128,'#9e0d0d','#f4f1e8',['STOP'],'900 118px "Arial Black",Impact,sans-serif');
 put('nap',0,1792,1024,128,'#4fa9c9','#fff6d8',['FOU SAYS: NAP TIME!'],'900 74px "Arial Black",Impact,sans-serif');
 put('lou',0,896,1024,128,'#9c1f17','#f3ead0',['LOU SAYS: YOU LOOK TIRED'],'900 62px "Arial Black",Impact,sans-serif')},8));
@@ -164,6 +166,8 @@ function ell(T,x,y,z,a,b,c,col,m=8,k=14,h=9,v0=0,v1=1,inn){const P=(i,j)=>{const
 // smooth tube along points
 function hose(ps,rs,k,c,m=6,c2=c,uo=0){let pr=null,ref=[.13,.98,.1];const n=ps.length;for(let i=0;i<n;i++){const d=nm(sub(ps[min(n-1,i+1)],ps[max(0,i-1)]));let r=cr(ref,d);if(hypot(...r)<.15)r=cr([1,0,.2],d);r=nm(r);const u=cr(d,r);const ring=[];for(let j=0;j<=k;j++){const a=j/k*2*PI,q=[r[0]*cos(a)+u[0]*sin(a),r[1]*cos(a)+u[1]*sin(a),r[2]*cos(a)+u[2]*sin(a)],R0=typeof rs[i]==='function'?rs[i](a,q):rs[i];ring.push([[ps[i][0]+q[0]*R0,ps[i][1]+q[1]*R0,ps[i][2]+q[2]*R0],q,[j/k+uo,i/n*1.5]])}
 if(pr){const col=c===c2?c:lp3(c,c2,i/n);for(let j=0;j<k;j++){const q=[pr[j],pr[j+1],ring[j+1],ring[j]];quadN(q.map(e=>e[0]),q.map(e=>e[1]),col,m,q.map(e=>e[2]))}}pr=ring}}
+// smooth body: stacked ovals [height, half width, half depth, forward shift]
+function loft(T,R,k,c,m=8){let pr=null;for(let i=0;i<R.length;i++){const[y,a,b,z=0]=R[i],p=R[max(0,i-1)],n=R[min(R.length-1,i+1)],sl=((p[1]+p[2])-(n[1]+n[2]))/2/(n[0]-p[0]||1),g=[];for(let j=0;j<=k;j++){const t=j/k*2*PI,C=cos(t),S=sin(t);g.push([ap(T,C*a,y,S*b+z),nm(dr(T,C/a*b,sl,S/b*a>9?9:S/b*a)),[j/k,i/R.length]])}if(pr)for(let j=0;j<k;j++){const q=[pr[j],pr[j+1],g[j+1],g[j]];quadN(q.map(e=>e[0]),q.map(e=>e[1]),c,m,q.map(e=>e[2]))}pr=g}}
 function spike(p,q,r,c,m=3){const b=nm(sub(q,p)),s=nm(cr(abs(b[1])>.9?[1,0,0]:[0,1,0],b)),u=cr(b,s);for(let i=0;i<4;i++){const a=i*PI/2,e=a+PI/2,f=k=>[s[0]*cos(k)+u[0]*sin(k),s[1]*cos(k)+u[1]*sin(k),s[2]*cos(k)+u[2]*sin(k)],A=f(a),B=f(e);V([p[0]+A[0]*r,p[1]+A[1]*r,p[2]+A[2]*r],A,c,m,.3,.5);V([p[0]+B[0]*r,p[1]+B[1]*r,p[2]+B[2]*r],B,c,m,.7,.5);V(q,b,c,m,.5,.5)}}
 function sign(T,w,h,k,mir,glow){const u=SG[k],[a,b]=mir?[u[2],u[0]]:[u[0],u[2]],n=dr(T,0,0,-1),c=glow?[glow,1,1]:[1,1,1];quadN([ap(T,w/2,-h/2,0),ap(T,-w/2,-h/2,0),ap(T,-w/2,h/2,0),ap(T,w/2,h/2,0)],[n,n,n,n],c,7,[[a,u[3]],[b,u[3]],[b,u[1]],[a,u[1]]])}
 

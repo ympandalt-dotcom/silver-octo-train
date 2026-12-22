@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Closing shift</title>
+<title>Lou’s Fun Barn</title>
 <meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. Play alone or in online co-op for up to four. A foam-headed store mascot hunts by sight. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="apple-touch-icon" href="https://ympandalt-dotcom.github.io/silver-octo-train/closing-shift/lou-icon-180.png">
-<link rel="apple-touch-icon" sizes="180x180" href="lou-icon-180.png">
+<link rel="apple-touch-icon" href="https://ympandalt-dotcom.github.io/silver-octo-train/closing-shift/lou-fun-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="lou-fun-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Closing shift">
+<meta name="apple-mobile-web-app-title" content="Lou’s Fun Barn">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#161205">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
@@ -54,6 +54,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(hover:none),(pointer:coarse){#keys{display:none}}
 @media(max-height:480px){#cap{top:84px}#snd{top:116px}#use{top:50%}}
 </style>
+<style>#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;font:15px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform}</style>
+<div id="tags"></div>
 <div id="hud" hidden>
   <div id="tl"><i></i><span id="rec">REC SP</span> <span id="clk">00:00</span></div>
   <div id="goal"></div>
@@ -85,13 +87,14 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 </style>
 <div id="fade"></div>
 <section class="scr" id="title"><div>
-  <h1>Closing shift</h1>
-  <p>1990. You close up Big Lou’s Sofa Barn, and one stockroom wall is soft. If you can see Lou, Lou can see you. Find the copy of the shop. Its doors are open.</p>
+  <h1>Lou’s Fun Barn</h1>
+  <p>1990. You close up Lou’s Fun Barn, and one stockroom wall is soft. If you can see Lou, Lou can see you. Find the copy of the shop. Its doors are open.</p>
   <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont">Continue from checkpoint</button>
   <small>Headphones on. Contains flashing lights and jump scares; you can reduce flashing in Pause. An original story set in the Backrooms, not connected to the film.</small>
 </div></section>
 <style>
 #lcode{font-size:52px;letter-spacing:.12em;color:#fff;margin:0 0 10px;user-select:text;-webkit-user-select:text}
+#nm{height:50px;width:210px;font:18px 'VCR OSD Mono',VT323,monospace;padding:0 12px;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;user-select:text;-webkit-user-select:text}#nml{margin:0 0 12px;flex-wrap:wrap}
 #lin{width:170px;height:54px;font:26px 'VCR OSD Mono',VT323,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;margin:0 8px 10px 0;user-select:text;-webkit-user-select:text}
 </style>
 <style>
@@ -111,6 +114,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <div id="lcode" hidden></div>
   <p id="who"></p>
   <div id="lset"><p>Up to 4 people, each on their own phone. One hosts, the others type the code. If you are caught, a friend can pull you up.</p>
+  <label for="nm" id="nml">Your name <input id="nm" maxlength="12" placeholder="Type a name" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label>
   <button class="go" id="lhost">Host a game</button><br><input id="lin" maxlength="5" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go" id="ljoin">Join</button></div>
   <p id="lmsg" role="status"></p>
   <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lcp" hidden>Pick a checkpoint</button> <button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
@@ -131,12 +135,12 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js?v=14"></script>
-<script src="js/world.js?v=14"></script>
-<script src="js/foes.js?v=14"></script>
-<script src="js/story.js?v=14"></script>
-<script src="js/finale.js?v=14"></script>
-<script src="js/net.js?v=14"></script>
-<script src="js/game.js?v=14"></script>
+<script src="js/gfx.js?v=15"></script>
+<script src="js/world.js?v=15"></script>
+<script src="js/foes.js?v=15"></script>
+<script src="js/story.js?v=15"></script>
+<script src="js/finale.js?v=15"></script>
+<script src="js/net.js?v=15"></script>
+<script src="js/game.js?v=15"></script>
 </body>
 </html>

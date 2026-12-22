@@ -23,7 +23,7 @@ if(k===10){room(17,27,28,38,2.7,1,3,0);room(21,19,24,26,2.5,1,3,0);L.start=[22.5
  for(const[x,z,y]of[[15.4,27,.5],[29,26.4,-.45]]){const C=xf(x,0,z,y);rb(C,0,.56,0,1.72,.55,4.4,.16,[.88,.88,.86],3);box(C,0,.56,0,1.75,.24,2.1,[.12,.2,.42]);rb(C,0,1.04,.2,1.46,.54,2.1,.18,[.86,.86,.84],3);box(C,0,1.05,.2,1.49,.32,1.8,[.06,.07,.08]);box(C,0,1.05,.2,1.28,.34,2.14,[.06,.07,.08]);for(const s of[-1,1]){rb(C,s*.3,1.38,.2,.5,.12,.22,.04,s<0?[1,.12,.1]:[.15,.3,1],4);for(const q of[-1.4,1.4]){const W=mul(C,xf(s*.8,.32,q,0,0,PI/2));tube(W,.33,.33,-.11,.11,16,[.05,.05,.05]);disc(W,.33,s*.11,16,[.07,.07,.07],3,s);disc(W,.19,s*.115,12,[.55,.55,.52],3,s)}rb(C,s*.62,.62,-2.19,.32,.18,.1,.04,[.9,.88,.75],3)}L.circ.push([x,z,1.5])}
  for(const x of[13,31]){limb([x,0,23.6],[x,1,23.6],.05,[.8,.4,.1]);}
  for(const[x,z]of[[4,10],[6,20],[4,31],[7,39],[38,8],[40,18],[37,30],[39,39],[16,40],[28,41]]){hose([[x,0,z],[x+.05,1.2,z],[x+.1,2.7,z]],[.2,.15,.1],9,[.34,.24,.16],3);for(let i=0;i<5;i++){const a=R()*6.3,r=i?.8:0;ell(I,x+cos(a)*r,2.7+R()*1.3,z+sin(a)*r,.9+R()*.4,.8+R()*.3,.9+R()*.4,[.42+R()*.2,.34+R()*.1,.14],8,11,7)}L.circ.push([x,z,.3])}
- L.folk=[[20.6,24.6,0],[22.6,24.2,1],[24.5,24.9,2],[18.4,25.6,3]]}}
+ L.folk=[[20.6,24.6,0,'cop'],[22.6,24.2,1,'cop'],[24.5,24.9,2,'med'],[18.4,25.6,3,'press']];for(const[x,z,y]of[[15.4,27,.5],[29,26.4,-.45]])for(const s of[-1,1])sign(mul(xf(x,0,z,y),xf(s*.885,.56,0,s*PI/2)),1.3,.24,'pol')}}
 
 const PST=(o,a)=>{if(!o.hand)return;const T=xf(o.hand[0],o.hand[1]+.06,o.hand[2],o.yaw,0),m=[.12,.12,.13];rb(T,0,.04,-.1,.045,.055,.3,.008,m,3);rb(mul(T,xf(0,-.05,.02,0,-.25)),0,0,0,.04,.13,.06,.01,[.18,.12,.08],3);if(o.mf>0){for(let i=0;i<5;i++){const q=i*1.26+a;spike(ap(T,0,.04,-.26),ap(T,cos(q)*.13,.04+sin(q)*.13,-.32),.018,[1,.8,.35],4)}}};
 const hurtBox=(x,z,open)=>{};
@@ -32,7 +32,7 @@ if(L.k===10){const[x,z]=L.crate;if(ST.s<4)for(const s of[-1,1]){const T=xf(x+s*.
 if(L.k===12){for(const o of EN)if(o.on)mascot(o);if(Q.on&&Q.gun)PST(Q,t*40);const[x,z]=L.bomb;
  if(ST.s<3){const T=xf(x,.74,z,PI+.1);rb(T,0,.16,0,.62,.32,.4,.03,[.24,.27,.2],3);for(const s of[-1,0,1])tube(mul(T,xf(s*.16,.38,.02,0,0,PI/2)),.055,.055,-.1,.1,12,[.7,.14,.1]);rb(T,0,.2,-.205,.3,.13,.02,.01,[.03,.03,.03],3);sign(mul(T,xf(0,.2,-.22)),.26,.1,'bomb',false,1.6);const b=ST.s>=2&&sin(t*8)>0;ell(T,.24,.35,-.1,.03,.03,.03,b?[1,.15,.1]:[.4,.05,.04],4,8,6)}
  if(!ST.open||ST.open<1){const o=ST.open||0;for(let i=0;i<12;i++){const y=.11+i*.22+o*2.6;if(y<2.66)rb(xf(22,y,18.95),0,0,0,4,.21,.06,.02,[.5,.5,.47],3)}}}
-if(L.k===14){L.folk.forEach(([x,z,id],i)=>person({id,x,z,yaw:atan2(G.x-x,-(G.z-z)),ph:0,st:0,torch:0,pi:.02*sin(t+i)}));for(let i=0;i<9;i++){const u=i/9,v=(i+1)/9,y=a=>.95-.12*sin(a*PI)+.02*sin(t*2+a*9);limb([mix(13,31,u),y(u),23.6],[mix(13,31,v),y(v),23.6],.012,i%2?[.95,.8,.15]:[.1,.1,.1],.09)}}}
+if(L.k===14){L.folk.forEach(([x,z,id,role],i)=>person({id,role,mvg:0,talk:cap.t>0&&ST.s===2&&i===(ST.t>3.5&&ST.t<7.2?0:1),x,z,yaw:atan2(G.x-x,-(G.z-z)),ph:0,st:0,torch:0,pi:.02*sin(t+i)}));for(let i=0;i<9;i++){const u=i/9,v=(i+1)/9,y=a=>.95-.12*sin(a*PI)+.02*sin(t*2+a*9);limb([mix(13,31,u),y(u),23.6],[mix(13,31,v),y(v),23.6],.012,i%2?[.95,.8,.15]:[.1,.1,.1],.09)}}}
 
 function finStart(){Q.on=Q.gun=Q.band=Q.aim=Q.fall=Q.mf=0;EN.length=0;G.armed=0;G.hp=HPM;G.frz=0;bombT=0;L.goal='';const q={skin:'cou',yaw:0,mode:'stroll',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0,map:null,gait:0,wave:0};
 if(L.k===10){Object.assign(Q,q,{on:true,x:L.cou[0]+.4,z:L.cou[1],yaw:1.9,fall:1});L.goal='Someone is hurt'}
@@ -49,7 +49,7 @@ function finTick(dt,poof){G.mf=max(0,G.mf-dt);G.rec=max(0,G.rec-dt*6);G.cool-=dt
 if(L.k===10){const d=hypot(Q.x-G.x,Q.z-G.z);
  if(ST.s===0){Q.tilt=.1*sin(ST.t*1.2);if(d<5)once('a',()=>{cap('COU!',2);L.goal='Help Cou';goal();ST.t=0});if(ST.h.a)say2('b',2,'"...hey. You came back."',3);if(d<2.8){const n=ST.heal||0;GO('fin',['Bandage him','Put the stuffing back','Hold his paw'][n],()=>{ST.heal=n+1;S.purr(Q.x,Q.z);ST.t=2;if(n===0){Q.band=1;cap('"Ow. Ow. Okay. Thanks."',2.6)}else if(n===1)cap('"That’s my good fluff. Nice."',2.6);else{ST.s=1;ST.t=0;cap('"...I can feel my tail."',2.6);L.goal='';goal()}})}}
  else if(ST.s===1){Q.fall=max(0,1-sst(1,2.6,ST.t));if(ST.t>1)Q.yaw+=atan2(sin(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw),cos(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw))*min(1,dt*3);say2('c',2.8,'"He let me go so you’d follow. Bait. Rude."',3.4);say2('d',6.6,'"I’m done running. Are you done running?"',3.4);if(ST.t>10){ST.s=2;L.goal='Open the crate';goal();cap('"Check the crate."',2.6)}}
- else{stroll(Q,G.x,G.z,2.6,dt,1.7);const[x,z]=L.crate;if(ST.s===2&&hypot(x-G.x,z-G.z)<2.3)GO('fin','Take the guns',()=>{ST.s=4;ST.t=0;Q.gun=Q.aim=1;S.clunk(x,z);G.gun=.01;cap('"One for you. One for me."',3);L.goal='Go back in through the wall';goal()});
+ else{stroll(Q,G.x,G.z,2.6,dt,1.7);const[x,z]=L.crate;if(ST.s===2&&hypot(x-G.x,z-G.z)<2.3)GO('fin','Take the guns',()=>{ST.s=4;ST.t=0;Q.gun=Q.aim=1;S.clunk(x,z);S.reload();G.gun=.01;cap('"One for you. One for me."',3);L.goal='Go back in through the wall';goal()});
   if(ST.s===4){G.gun=min(1,G.gun+dt*2.5);say2('e',4,'"There’s a bomb in there. Big one. Let’s use it."',3.6);if(G.z<L.gate[1]+.7&&abs(G.x-L.gate[0])<1.8){S.warp();G.st=1;enter(12);return}}else if(G.z<L.gate[1]+1.2){G.z=L.gate[1]+1.2;if(!(cap.t>0))cap('Not without Cou.',1.6)}}}
 if(L.k===12){G.gun=min(1,(G.gun||0)+dt*2.5);
  const face=(o,x,z,k=6)=>{const a=atan2(x-o.x,-(z-o.z))-o.yaw;o.yaw+=atan2(sin(a),cos(a))*min(1,dt*k)};
@@ -73,4 +73,4 @@ if(L.k===14){G.pw=1;if(ST.s===0){G.y=.3;G.pi=.3-ST.t*.07;say2('a',1.4,'Air. Actu
  if((ST.c-=dt)<0){ST.c=2+random()*4;const a=random()*6.3;S.bird(G.x+sin(a)*9,G.z+cos(a)*9)}
  const d=min(...L.folk.map(p=>hypot(p[0]-G.x,p[1]-G.z)));
  if(ST.s===1){if(d<9)once('h',()=>cap('"Hey! HEY! Somebody came out!"',2.8));if(d<3.4){ST.s=2;ST.t=0;G.frz=1;L.goal='';goal()}}
- if(ST.s===2){say2('p1',.3,'"Oh my god. It’s really you."',2.9);say2('p2',3.6,'"You’ve been missing for FIVE YEARS."',3.4);say2('p3',7.4,'Five years? It was fifty minutes.',3.2);say2('p4',11,'"...The tape says fifty minutes."',3.4);if(ST.t>14.6)once('m',()=>{S.meow(22,10);snd('a cat, somewhere behind you')});if(ST.t>17.2){ST.s=3;end()}}}}
+ if(ST.s===2){say2('p1',.3,'"Oh my god. It’s really '+(myName||'you')+'."',2.9);say2('p2',3.6,'"You’ve been missing for FIVE YEARS."',3.4);say2('p3',7.4,'Five years? It was fifty minutes.',3.2);say2('p4',11,'"...The tape says fifty minutes."',3.4);if(ST.t>14.6)once('m',()=>{S.meow(22,10);snd('a cat, somewhere behind you')});if(ST.t>17.2){ST.s=3;end()}}}}
