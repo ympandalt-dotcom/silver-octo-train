@@ -3,6 +3,7 @@
 const NET={on:false,host:false,id:0,conns:[],P:new Map(),peer:null,code:'',ai:false,q:[],ps:[],tgt:null,post:null,sd:0,t:0,last:0,sv:null};
 const CN=['Red','Blue','Green','White'],COL=[[.7,.13,.1],[.13,.3,.62],[.16,.44,.22],[.82,.8,.72]];
 const num=(v,a=-999,b=999)=>Number.isFinite(+v)?clamp(+v,a,b):0,r2=v=>Math.round(v*100)/100;
+const mz=()=>L.k===1||L.k===2;
 const client=()=>NET.on&&!NET.host;
 function put(c,m){try{if(c.open)c.send(m)}catch{}}
 function cast(m,not){if(NET.on)for(const c of NET.conns)if(c!==not)put(c,m)}
@@ -26,7 +27,7 @@ const pack=()=>[r2(G.x),r2(G.z),r2(G.y),r2(G.yaw),r2(G.pi),G.down||G.mode==='die
 function fromClient(c,m){if(!m||typeof m!=='object')return;const id=c.pid;
 if(m.t==='p'&&Array.isArray(m.a)&&m.sd===NET.sd)setP(id,m.a);
 else if(m.t==='use'&&m.sd===NET.sd&&live()){const o=m.k==='b'?L.brk[m.i|0]:m.k==='l'?L.lift:m.k==='x'?L.exit:null;if(o&&!o.on)act({t:m.k,o})}
-else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]||(G.k===2&&m.e)){if(G.k===1)G.pwr=done();enter(m.e?0:NEXT[G.k],!!m.e)}}
+else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k===0&&G.ending&&m.k===4)){if(G.k===1)G.pwr=done();enter(m.e?0:G.ending&&G.k===0?4:NEXT[G.k],!!m.e)}}
 else if(m.t==='up')raise(num(m.id,0,3)|0);
 else if(m.t==='tp'&&L){L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);if(L.tape.length>60)L.tape.shift();cast(m,c)}}
 function raise(id){if(id===NET.id)getUp();else if(NET.host){const c=NET.conns.find(c=>c.pid===id);if(c)put(c,{t:'up'})}else cast({t:'up',id})}
@@ -35,9 +36,9 @@ const EF=['on','x','z','yaw','mode','fold','lamp','open','tilt','base'];
 function snap(){return{t:'s',sd:NET.sd,E:EF.map(k=>typeof E[k]==='number'?r2(E[k]):E[k]??0),b:L.brk.map(b=>b.on?1:0),l:L.lift?r2(L.lift.open):0,p:[[0,...pack()],...[...NET.P.values()].filter(p=>p.nx!=null).map(p=>[p.id,r2(p.nx),r2(p.nz),r2(p.y),r2(p.nyaw),r2(p.pi),p.st,p.torch?1:0,p.duck?1:0,p.crawl?1:0,0,.6])]}}
 function pull(o,F,a){F.forEach((k,i)=>{if(k==='mode')o.mode=String(a[i]).slice(0,8);else if(k==='on'){if(a[i]&&!o.on){o.x=num(a[1]);o.z=num(a[2]);o.yaw=num(a[3],-1e5,1e5);o.ph=0}o.on=!!a[i]}else if(k==='x')o.nx=num(a[i]);else if(k==='z')o.nz=num(a[i]);else if(k==='yaw')o.nyaw=num(a[i],-1e5,1e5);else o[k]=num(a[i],-3,3)})}
 function fromHost(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
-if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(L.k&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
+if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(mz()&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
  const ids=new Set();for(const a of m.p||[])if(a[0]!==NET.id&&a[0]>=0&&a[0]<4){ids.add(a[0]);setP(a[0],a.slice(1))}for(const k of NET.P.keys())if(!ids.has(k))NET.P.delete(k)}
-else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,3)|0,!!m.e,kp,num(m.sd,1,2e9))}
+else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,8)|0,!!m.e,kp,num(m.sd,1,2e9))}
 else if(m.t==='f'&&live()){if(Object.hasOwn(S0,m.k)&&m.k!=='scream')S0[m.k](...(m.a||[]).slice(0,3).map(v=>v==null?undefined:num(v)))}
 else if(m.t==='c'&&live())cap0(String(m.s).slice(0,120),num(m.d,0,9));
 else if(m.t==='n'&&live())snd0(String(m.s).slice(0,60),m.x==null?null:num(m.x),num(m.z));
@@ -50,7 +51,7 @@ else if(m.t==='bye')NET.P.delete(m.id);
 else if(m.t==='who'&&G.mode==='title'){NET.P.clear();for(const i of m.l||[])if(i!==NET.id&&i<4)NET.P.set(i,{id:i,x:0,z:0,nx:0,nz:0,yaw:0,nyaw:0,st:0});lobby()}}
 const turn=(o,k)=>{const a=o.nyaw-o.yaw;o.yaw+=atan2(sin(a),cos(a))*k};
 function netTick(dt){if(!NET.on)return;NET.t-=dt;for(const p of NET.P.values()){if(p.nx==null)continue;const k=min(1,dt*11),ox=p.x,oz=p.z;if(hypot(p.nx-p.x,p.nz-p.z)>5){p.x=p.nx;p.z=p.nz}p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.ph+=hypot(p.x-ox,p.z-oz)*1.1;turn(p,k)}
-if(client()&&L.k&&G.mode!=='die'){const o=E;if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k)}}
+if(client()&&mz()&&G.mode!=='die'){const o=E;if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k)}}
 if(NET.t<0){NET.t=.08;if(NET.host)cast(snap());else if(NET.sd)cast({t:'p',sd:NET.sd,a:pack()})}
 if(client()&&performance.now()-NET.last>4000&&G.mode==='play'&&!(cap.t>0))cap0('Waiting for the host’s phone…',1.5)}
 
@@ -62,7 +63,7 @@ function as(p,f){if(p.id===NET.id)return f();const o={};for(const k of SW){o[k]=
 function shared(f){if(!NET.host||NET.ai)return f();NET.ai=true;try{f()}finally{NET.ai=false;const q=NET.q;NET.q=[];q.forEach(g=>g())}}
 function brains(dt){if(client()){NET.ps=[];return}NET.ps=crew();const near=o=>NET.ps.reduce((a,p)=>!a||hypot(p.x-o.x,p.z-o.z)<hypot(a.x-o.x,a.z-o.z)?p:a,null);
 shared(()=>{if(!NET.ps.length)return;
-if(E.on&&L.k){let t=NET.ps.find(p=>p.id===E.tg);if(!t||E.mode!=='hunt'||E.lost>1.5)t=near(E);if(E.tg!==t.id)L.pt=-1;E.tg=t.id;as(t,()=>foe(dt))}});
+if(E.on&&mz()){let t=NET.ps.find(p=>p.id===E.tg);if(!t||E.mode!=='hunt'||E.lost>1.5)t=near(E);if(E.tg!==t.id)L.pt=-1;E.tg=t.id;as(t,()=>foe(dt))}});
 const p=NET.post;NET.post=null;if(p)p();
 if(NET.host&&!NET.ps.length&&!(G.inv>0)&&![...NET.P.values()].some(p=>p.st!==1)){NET.wipe=(NET.wipe||0)+dt;if(NET.wipe>2.5){NET.wipe=0;enter(G.k,G.ending,L.brk.map(b=>b.on).sort((a,b)=>b-a))}}else NET.wipe=0}
 function caught(by){if(NET.on){E.mode='leave';E.t=0}const p=NET.tgt;if(p){const o=NET.P.get(p.id);if(o)o.st=1;NET.ps=NET.ps.filter(q=>q!==p);put(NET.conns.find(c=>c.pid===p.id)||{},{t:'die',by});snd(CN[p.id]+' stopped screaming',p.x,p.z)}else NET.post=()=>die(by)}
