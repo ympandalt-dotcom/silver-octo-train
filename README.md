@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 18 species, raid houses and camps, fight bosses, and collect 68 skins, 32 of which change the dinosaur's model. Three modes: the island, Last Claw Royale and Find da Dino's.
+A 3D dinosaur survival game for phone and computer browsers. Tame and ride 36 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 78 skins in 8 rarities. Modes: the island, Last Claw Royale, Find da Dino's and maps made by players.
 
 ## Put it online
 
@@ -16,6 +16,9 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/world.js` | Island, sea, sky and plants |
 | `js/places.js` | Camps, houses, Area 51, winter village, boss arena, royale towns |
 | `js/action.js` | Guns, raiders, chests, the Drowned King, both extra modes |
+| `js/maker.js` | Map Maker pieces, share codes and the ready-made maps |
+| `js/community.js` | Player skins and maps you have accepted into the game |
+| `lan-server.js` | Play on one network with no internet |
 | `js/gear.js` | Hats, armor, wings and other pieces that change a dinosaur's model |
 | `js/city.js` | Saltspire City and the waystones |
 | `js/gfx.js` | Glow, sun rays, colours and reflections |
@@ -23,6 +26,20 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/game.js` | Rules, dinosaur behaviour, combat, taming |
 | `js/ui.js` | Screens and controls |
 | `js/audio.js` | Plays the recorded sounds in `sounds/` |
+
+## Play on LAN
+
+Install [Node.js](https://nodejs.org) on one computer, download this repository to it, and run this in the game's folder:
+
+```
+node lan-server.js
+```
+
+It prints an address such as `http://192.168.1.20:8080`. Everyone on the same network opens that address, then Friends > Join the LAN game. Phones work too. Sign-in does not work on a LAN address. It has no password, so only run it on a network you trust.
+
+## Add skins and maps players send you
+
+Players email codes to the address in `js/data.js` (`SUBMIT`). Paste a skin code (`FTS1~...`) or map code (`FTM1~...`) into `js/community.js` with the player's name and commit. It then shows up for everyone. Character models arrive as 3D files and need converting to the game's own format first, so check who made them before using them.
 
 ## Sign in with Apple
 
@@ -34,7 +51,7 @@ Free. In Google Cloud Console create an OAuth client of type Web application, ad
 
 ## Multiplayer
 
-On your own site the game connects players with PeerJS and its free public server, loaded from jsDelivr. One player makes a room and shares the five-letter code. The room closes when that player leaves. Players connect directly to each other, so some strict networks may block it. Chat is limited to preset phrases. Raiders, chests and both extra modes run on each player's own device.
+On your own site the game connects players with PeerJS and its free public server, loaded from jsDelivr. One player makes a room and shares the five-letter code. The room closes when that player leaves. Players connect directly to each other, so some strict networks may block it. Chat messages are at most 120 characters, and links, phone numbers and common swear words are removed. Players can mute each other or turn chat off. No filter catches everything. Raiders, chests and both extra modes run on each player's own device.
 
 ## About the copy guard
 

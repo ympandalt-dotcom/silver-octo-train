@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Fangtide</title>
-<meta name="claude:search" content="Fangtide is a 3D dinosaur survival game played in the browser. The player explores an island, tames and rides dinosaurs, gathers, crafts, builds a base, collects coins, buys skins and perks, and spins a daily wheel or opens skin capsules. The map has a city, desert, snow, jungle and raider camps. It also has a battle royale mode and a hide and seek mode, and friends can join with a room code. It has a bright tropical look with touch and keyboard controls.">
+<meta name="claude:search" content="Fangtide is a 3D dinosaur survival game played in the browser. The player explores an island, tames and rides dinosaurs, gathers, crafts, builds a base, collects coins, buys skins and perks, and spins a daily wheel or opens skin capsules. The map has a city, desert, snow, jungle, a giant furniture warehouse, raider camps and three rift dimensions. It also has a battle royale mode, a hide and seek mode, a map maker, a skin maker and a Christmas shop. Friends can join with a room code and chat. It has a bright tropical look with touch and keyboard controls.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06343a">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@500;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head>
@@ -19,14 +19,15 @@
 <button id="menu" class="rb" aria-label="Menu"></button>
 <button id="bSay" class="rb" aria-label="Quick chat" hidden></button><div id="says" hidden></div><div id="room" hidden></div><div id="gm" hidden></div><div id="feed"></div><div id="cross"></div><div id="boss" hidden><span>Cinderjaw</span><i class="hp"><u></u></i></div>
 <div id="gains"></div><div id="labels"></div>
-<button id="ctx" hidden></button>
+<button id="ctx" hidden></button><div id="hot" hidden></div>
 <div id="stick"><i></i></div>
 <div id="acts"><button id="bAtk" class="rb xl" aria-label="Attack"></button><button id="bJump" class="rb" aria-label="Jump or fly up"></button><button id="bDodge" class="rb" aria-label="Dodge"></button><button id="bDown" class="rb" aria-label="Fly down" hidden></button><button id="bTool" class="rb" aria-label="Switch tool"></button><button id="bBuild" class="rb" aria-label="Build"></button></div>
 <div id="bbar" hidden><div id="bl" class="strip"></div><div id="bt"><button data-b="rot">Turn</button><button data-b="del">Remove</button><button data-b="ok" class="go">Place</button><button data-b="x">Done</button></div></div>
-<p id="keys">WASD move, click attack, E interact, Q weapon, R reload, Space jump, Shift run, C dodge, B build, Tab menu</p></div>
+<div id="ed" hidden><div id="edc" class="strip"></div><div id="edp" class="strip"></div><div id="edb"><button data-e="turn">Turn</button><button data-e="up">Raise</button><button data-e="dn">Lower</button><button data-e="undo">Undo</button><button data-e="del">Remove</button><button data-e="test">Test</button><button data-e="more">Map</button><button data-e="ok" class="go">Place</button></div></div>
+<p id="keys">WASD move, click attack, E interact, Q weapon, R reload, Space jump, Shift run, C dodge, B build, 1 to 9 tools, T chat, Tab menu</p></div>
 <div id="hurt"></div><div id="fade"></div><div id="toasts" role="status"></div>
 <div id="dead" hidden><h2>You blacked out</h2><p>You keep everything you were carrying.</p><button class="big" id="again">Wake up</button></div>
 <section id="pause" hidden><div class="pm"><h2>Paused</h2><p id="pst"></p><nav id="pn"></nav></div></section>
-<section id="sheet" hidden><header><nav id="tabs"></nav><button id="close" class="rb" aria-label="Close menu"></button></header><div id="body"></div></section>
+<section id="sheet" hidden><header><nav id="tabs"></nav><button id="close" class="rb" aria-label="Close menu"></button></header><nav id="subs" class="strip"></nav><div id="body"></div></section>
 <div id="modal" hidden><div></div></div>
 <script src="js/config.js"></script><script src="js/fork.js"></script><script type="module" src="js/ui.js"></script></body></html>
