@@ -47,13 +47,14 @@ const S=new Proxy(S0,{get:(o,k)=>(...a)=>{if(NET.ai){NET.q.push(()=>o[k](...a));
 /* ---------- state ---------- */
 const G={mode:'title',ex:1,x:0,z:0,y:1.6,yaw:0,pi:0,ph:0,duck:false,torch:true,sta:1,t:0,time:0,st:0,pw:1,flk:1,k:1,deaths:0,rip:0,near:0,red:0,ty:0,tp:0};let save=1;
 try{save=+localStorage.getItem('shift-lvl')||1}catch{}
+const NEXT={0:1,1:3,3:2}; // shop, maze, empty sub floor, copied shop
 const inp={x:0,y:0,run:false},K={};
 const cap0=(s,d=4)=>{$('cap').innerHTML='<span></span>';$('cap').firstChild.textContent=s;cap.t=d};
 const cap=(s,d=4)=>{if(NET.ai)cast({t:'c',s,d});cap0(s,d)},snd=(s,x,z)=>{if(NET.ai){NET.q.push(()=>snd0(s,x,z));cast({t:'n',s,x:x??null,z:z??null})}else snd0(s,x,z)};
 const live=()=>G.mode==='play'||(G.mode==='pause'&&NET.on);
 const snd0=(s,x,z)=>{if(!opt.c)return;let w='';if(x!=null){const a=atan2(x-G.x,-(z-G.z))-G.yaw,c=cos(a),q=sin(a);w=c>.7?', ahead':c<-.7?', behind you':q>0?', right':', left'}$('snd').textContent='['+s+w+']';snd.t=2.2};
 const later=[],wait=(s,f)=>later.push([G.t+s,f,G.k]),done=()=>L.brk.filter(b=>b.on).length;
-function goal(){const n=done(),m=L.brk.length;let s;if(L.k===1)s=L.found?'The barn is open. Go in':'Follow the red carpet';else if(L.k===2)s=G.through?'Do not go back to him':'RUN to the green exit light';else if(L.k===0)s=G.ending?'Leave by the front door':'Check the noise in the stockroom';else if(n<m)s=(L.k===1?'Shop doors: no power. Breakers ':'Find the shop keys ')+n+'/'+m;else s=L.k===1?'Go to the barn doors':L.lift.open?'Get to the soft wall':'Open the stockroom';$('goal').textContent=s;$('tr').style.visibility=L.k?'visible':'hidden'}
+function goal(){const n=done(),m=L.brk.length;let s;if(L.k===1)s=L.found?'The barn is open. Go in':'Follow the red carpet';else if(L.k===3)s=L.found?'Go in':'Find the barn again. Nothing marks the way';else if(L.k===2)s=G.through?'Do not go back to him':'RUN to the green exit light';else if(L.k===0)s=G.ending?'Leave by the front door':'Check the noise in the stockroom';else if(n<m)s=(L.k===1?'Shop doors: no power. Breakers ':'Find the shop keys ')+n+'/'+m;else s=L.k===1?'Go to the barn doors':L.lift.open?'Get to the soft wall':'Open the stockroom';$('goal').textContent=s;$('tr').style.visibility=L.k?'visible':'hidden'}
 
 function spot(far,map,near){const N=L.N;let b=null,bs=-1e9;for(let i=0;i<400;i++){const x=floor(random()*N),z=floor(random()*N),d=map[z*N+x];if(d<far||los(x+.5,z+.5,G.x,G.z))continue;const s=-abs(d-far-(near||6))-random()*8;if(s>bs){bs=s;b=[x+.5,z+.5]}}return b}
 function resetE(far=16){bfs(G.x,G.z,L.pd);const b=spot(far,L.pd)||spot(8,L.pd)||[L.start[0],L.start[1]];Object.assign(E,{on:true,x:b[0],z:b[1],yaw:0,mode:'stalk',fold:1,lamp:0,ph:0,t:0,lost:0,keep:12,seen:0,open:0,tilt:0,step:0,base:0,map:null})}
@@ -61,10 +62,10 @@ function resetC(far=20){const m=bfs2(G.x,G.z),b=spot(far,m)||spot(10,m)||[G.x+9,
 const m2=[];function bfs2(x,z,o){o=o||(m2[L.k]?.length===L.N*L.N?m2[L.k]:m2[L.k]=new Int16Array(L.N*L.N));bfs(x,z,o,true);return o}
 
 function enter(k,ending=false,keep=null,sd=0){if(client()&&!sd){cast({t:'go',k,e:ending});G.mode='wait';$('fade').style.opacity=1;setTimeout(()=>{if(G.mode==='wait'){G.mode='play';$('fade').style.opacity=0}},5000);return}
-if(keep||k===0&&!ending)G.duck=false;sd=sd||(random()*1e9|0)+1;if(NET.host){NET.sd=sd;for(const p of NET.P.values())p.st=0;cast({t:'go',k,e:ending,keep,sd,pw:G.pwr})}G.down=0;$('fade').style.opacity=1;$('fade').textContent=k===1?'Building the rooms…':'';G.mode='load';setTimeout(()=>{seed=sd;NET.sd=sd;G.ending=ending;G.k=k;gen(k,ending,G.pwr);if(keep)keep.slice(0,L.brk.length).forEach((o,i)=>L.brk[i].on=L.brk[i].a=o);place();show(null);$('fade').style.opacity=0;$('fade').textContent='';
- cap(k===1?'This is not the stockroom. That carpet is ours, though.':k===2?'The lights are on. He is right behind you. RUN to the green light.':ending?'The shop. The plinth is empty.':'Closing time. Something fell over in the stockroom, at the back.',5)},560)}
+if(keep||k===0&&!ending)G.duck=false;sd=sd||(random()*1e9|0)+1;if(k===1)G.ms=sd;if(NET.host){NET.sd=sd;for(const p of NET.P.values())p.st=0;cast({t:'go',k,e:ending,keep,sd,pw:G.pwr,ms:G.ms})}G.down=0;$('fade').style.opacity=1;$('fade').textContent=k===1?'Building the rooms…':'';G.mode='load';setTimeout(()=>{seed=k===3?G.ms||sd:sd;NET.sd=sd;G.ending=ending;G.k=k;gen(k,ending,G.pwr);if(keep)keep.slice(0,L.brk.length).forEach((o,i)=>L.brk[i].on=L.brk[i].a=o);place();show(null);$('fade').style.opacity=0;$('fade').textContent='';
+ cap(k===1?'This is not the stockroom. That carpet is ours, though.':k===3?'You fell. The same rooms, one floor down. Nothing in them.':k===2?'The lights are on. He is right behind you. RUN to the green light.':ending?'The shop. The plinth is empty.':'Closing time. Something fell over in the stockroom, at the back.',5)},560)}
 function place(){[G.x,G.z,G.yaw]=L.start;if(NET.on){G.x+=[0,.5,-.5,0][NET.id];G.z+=[0,.15,.15,.6][NET.id];}G.pi=0;G.sta=1;G.tired=false;G.inv=NET.on?2:0;G.wv=null;G.tk=1;G.gl=0;G.sq=G.stuck=0;G.through=G.held=false;L.t0=G.t;G.pw=1;G.st=.35;G.red=0;G.ty=G.yaw;G.tp=0;G.rip=L.k===1?1:0;G.dark=0;later.length=0;E.on=C.on=Vf.on=false;Vf.cd=25;Vf.done=false;G.evt=L.k?14:5;G.hard=0;
- if(client()&&L.k)bfs(G.x,G.z,L.pd);else if(L.k){resetE(22);if(done()>1)resetC(24);;if(L.k===2)Object.assign(E,{x:22,z:37.2,yaw:0,mode:'count',t:-.6,n:0,fold:1})}else if(!G.ending)Object.assign(E,{on:true,x:L.plinth[0],z:L.plinth[1],yaw:PI,mode:'statue',fold:1,lamp:0,ph:0,open:0,tilt:0,base:.34});
+ if(client()&&L.k)bfs(G.x,G.z,L.pd);else if(L.k&&L.k!==3){resetE(22);if(done()>1)resetC(24);;if(L.k===2)Object.assign(E,{x:22,z:37.2,yaw:0,mode:'count',t:-.6,n:0,fold:1})}else if(L.k===0&&!G.ending)Object.assign(E,{on:true,x:L.plinth[0],z:L.plinth[1],yaw:PI,mode:'statue',fold:1,lamp:0,ph:0,open:0,tilt:0,base:.34});
  G.mode='play';goal();btns()}
 function show(id){for(const s of['title','menu','dead','lob'])$(s).hidden=s!==id;$('hud').hidden=!!id;if(id&&document.pointerLockElement)document.exitPointerLock()}
 function btns(){$('bC').classList.toggle('on',G.duck);$('bL').classList.toggle('on',G.torch)}
@@ -112,7 +113,7 @@ if(L.k===2){G.sta=1;G.tired=false}else if(run){G.sta-=dt/6.5;if(G.sta<=0){G.tire
 const sp=G.sq?(G.stuck>0?.02:.4):G.crawl?1.45:G.duck?1.2:run?4.4:2.45,s=sin(G.yaw),c=cos(G.yaw),ox=G.x,oz=G.z;G.x+=(mx*c+my*s)*sp*dt;G.z+=(mx*s-my*c)*sp*dt;{const g=L.gap,q=g&&abs(G.x-g.x)<.75&&G.z>g.z0-.25&&G.z<g.z1+.75;if(q&&l>.1)G.x+=(g.x-G.x)*min(1,dt*3);collide(G,q?.17:.27);
  const w=!!q&&G.z>g.z0&&G.z<g.z1;if(w!==!!G.sq){G.sq=w?1:0;if(w){if(G.torch)S.click();cap('It is tight. Keep pushing.',3)}else if(G.z<g.z0+.1&&!G.through){G.through=true;goal();cap('You are through.',3)}}
  if(w){if(!G.held&&G.z<12.9){G.held=true;G.stuck=1.9;snd('you are stuck');cap('Breathe out.',2);S.breath(1.2)}if(G.stuck>0)G.stuck-=dt;if((G.scr=(G.scr||0)-dt)<0&&l>.1){G.scr=.8;S.scrape()}}}
-const mv=hypot(G.x-ox,G.z-oz)/dt;G.ph+=mv*dt*(run?1.35:1.75);if(floor(G.ph)!==bt){bt=floor(G.ph);if(mv>.4){if(G.crawl)S.crawl();else if(!G.duck)S.step(run,L.k!==1&&L.Fs[floor(G.z)*L.N+floor(G.x)]<3)}}
+const mv=hypot(G.x-ox,G.z-oz)/dt;G.ph+=mv*dt*(run?1.35:1.75);if(floor(G.ph)!==bt){bt=floor(G.ph);if(mv>.4){if(G.crawl)S.crawl();else if(!G.duck){S.step(run,L.k===3||L.k!==1&&L.Fs[floor(G.z)*L.N+floor(G.x)]<3);if(L.k===3&&ac)for(const w of[.16,.34])nz(mas,1,360,.2,w<.2?.1:.045,'lowpass',1,w)}}}
 G.noise=mv<.4?0:G.crawl?2.2:G.duck?1.3:run?16:5.5;G.y+=((G.down?.3:G.crawl?.5:G.duck?.86:1.62)-G.y)*min(1,dt*9);
 G.sqv=(G.sqv||0)+((G.sq?1:0)-(G.sqv||0))*min(1,dt*4);{let a=G.yaw-G.ty;a=atan2(sin(a),cos(a));G.ty+=a*min(1,dt*13);G.tp+=(G.pi-G.tp)*min(1,dt*13)}
 if(G.dark>0){G.dark-=dt;G.pw+=((G.dark>.5?0:random()<.5?.6:.1)-G.pw)*min(1,dt*(opt.f?3:14))}else G.pw+=(1-G.pw)*min(1,dt*(opt.f?1.5:4));
@@ -122,18 +123,18 @@ G.rip=max(0,G.rip-dt*.5);
 G.use=null;for(const p of NET.P.values())if(p.st===1&&hypot(p.x-G.x,p.z-G.z)<1.7)G.use={t:'r',o:p,lab:'Pull '+CN[p.id]+' up'};const test=(o,t,lab,r=1.7)=>{const dx=o.x-G.x,dz=o.z-G.z,d=hypot(dx,dz);if(d<r&&(d<.5||(dx*s-dz*c)/d>.55))G.use={t,o,lab}};
 if(!G.duck&&!G.use)for(const d of[.55,.85]){const x=G.x+s*d,z=G.z-c*d;if(tile(x,z)===0&&hgt(x,z)<1.2){G.use={t:'d',lab:'Crawl in'};break}}
 for(const b of L.brk){if(!b.on)test(b,'b',b.key?'Take key':'Throw breaker');b.a+=(b.on-b.a)*min(1,dt*10)}
-if(L.lift){const all=done()===L.brk.length,f=L.lift;if(all&&!f.open)test(f,'l',f.glass?'Open doors':'Open shutter',2);if(f.open){if(!G.down&&f.glass&&abs(G.x-f.x)<1.5&&G.z<f.z-1.35){G.pwr=done();save=2;try{localStorage.setItem('shift-lvl',2)}catch{}enter(2);return}}}
+if(L.lift){const all=done()===L.brk.length,f=L.lift;if(all&&!f.open)test(f,'l',f.glass?'Open doors':'Open shutter',2);if(f.open){if(!G.down&&f.glass&&abs(G.x-f.x)<1.5&&G.z<f.z-1.35){if(L.k===1){G.pwr=done();S.warp();G.st=1;enter(3);return}save=2;try{localStorage.setItem('shift-lvl',2)}catch{}enter(2);return}}}
 if(L.exit&&L.k===0)test(L.exit,'x',G.ending?'Leave':'Try the door');
 if(L.k===0)shop(dt);
 if(G.down)G.use=null;$('use').hidden=!G.use;if(G.use)$('use').textContent=G.use.lab;
 brains(dt);if(!live())return;nearness();dread(dt,mv);
-if(L.k===1)scares(dt);
+if(L.k===1)scares(dt);if(L.k===3)empty(dt);
 if(L.k===1&&!client()&&!C.on&&G.t-L.t0>80){shared(()=>{resetC(20);S.roar(C.x,C.z);snd('something wet drags itself closer',C.x,C.z)})}
-if(L.k===1&&!L.found&&hypot(G.x-L.face[0],G.z-L.face[1])<21&&hgt(G.x,G.z)>5&&los(G.x,G.z,L.face[0],L.face[1]+1)){L.found=1;goal();S.sting();cap('That is our shop. Down here. The doors are open.',6)}
+if(L.k&1&&!L.found&&hypot(G.x-L.face[0],G.z-L.face[1])<21&&hgt(G.x,G.z)>5&&los(G.x,G.z,L.face[0],L.face[1]+1)){L.found=1;goal();if(L.k===3)cap('There. The sign is the right way round now.',6);else{S.sting();cap('That is our shop. Down here. The doors are open.',6)}}
 {const q=clamp(1.42-lightAt(G.x,G.z)*G.pw*.75,.8,1.4);G.ex+=(q-G.ex)*min(1,dt*1.6)}
 if((hb-=dt)<0){hb=mix(1.1,.38,G.near);if(G.near>.05)S.beat(.25+G.near*.8)}
-L.tick-=dt;if(L.k&&L.tick<0){L.tick=.2;let o=null,d=1e9;const rest=L.brk.filter(b=>!b.on);for(const q of[L.k===2?L.soft:L.lift]){const e=hypot(q.x-G.x,q.z-G.z);if(e<d){d=e;o=q}}const f=((o.x-G.x)*s-(o.z-G.z)*c)/(d||1),v=clamp(1.08-d/(L.k===1?62:34))*(.4+.6*(f*.5+.5))*(d<3?1.4:1)-G.st*.3;[...$('bars').children].forEach((b,i)=>b.className=v*5>i+.35?'on':'');bz-=.2;if(bz<0){bz=.9;for(const b of rest)if(hypot(b.x-G.x,b.z-G.z)<13)S.buzz(b.x,b.z)}}
-if(ac){const q=lightAt(G.x,G.z)*G.pw,n=ac.currentTime;hum.gain.setTargetAtTime(clamp(q*.9,.03,.6)*(L.k===1?1:.55),n,.12);drone.gain.setTargetAtTime(.12+G.near*.7,n,.3);const d=C.on?hypot(C.x-G.x,C.z-G.z):99,w=clamp(1.1-d/13);wet.g.gain.setTargetAtTime(w*w*(.5+.4*sin(G.t*5)),n,.08);wet.g2.gain.setTargetAtTime(w*w*1.6,n,.1)}
+L.tick-=dt;if(L.k&&L.tick<0){L.tick=.2;let o=null,d=1e9;const rest=L.brk.filter(b=>!b.on);for(const q of[L.k===2?L.soft:L.lift]){const e=hypot(q.x-G.x,q.z-G.z);if(e<d){d=e;o=q}}const f=((o.x-G.x)*s-(o.z-G.z)*c)/(d||1),v=clamp(1.08-d/(L.k&1?62:34))*(.4+.6*(f*.5+.5))*(d<3?1.4:1)-G.st*.3;[...$('bars').children].forEach((b,i)=>b.className=v*5>i+.35?'on':'');bz-=.2;if(bz<0){bz=.9;for(const b of rest)if(hypot(b.x-G.x,b.z-G.z)<13)S.buzz(b.x,b.z)}}
+if(ac){const q=lightAt(G.x,G.z)*G.pw,n=ac.currentTime;hum.gain.setTargetAtTime(clamp(q*.9,.03,.6)*(L.k===1?1:L.k===3?.16:.55),n,.12);drone.gain.setTargetAtTime(.12+G.near*.7,n,.3);const d=C.on?hypot(C.x-G.x,C.z-G.z):99,w=clamp(1.1-d/13);wet.g.gain.setTargetAtTime(w*w*(.5+.4*sin(G.t*5)),n,.08);wet.g2.gain.setTargetAtTime(w*w*1.6,n,.1)}
 G.st+=((G.near>.35?(G.near-.35)*.7:0)-G.st)*min(1,dt*3);
 $('clk').textContent='0:'+clk();$('rec').textContent=G.gl>0?'PLAY <<':'REC SP';$('date').textContent=stamp();$('sta').style.opacity=G.sta<.98?1:0;$('sta').firstChild.style.width=G.sta*100+'%';$('sta').firstChild.style.background=G.tired?'#e5402a':'#fff'}
 
@@ -193,6 +194,8 @@ if((G.br=(G.br||0)-dt)<0){G.br=G.near>.5||G.tired?1.15:2;if(G.near>.5||G.tired)S
 if(G.gl>0)G.gl-=dt;
 if(ten)ten.gain.setTargetAtTime(L.k?.012+G.near*.09+(G.wv?.05:0):.004,ac.currentTime,.8)}
 
+// the sub floor: nobody here, which is the problem
+function empty(dt){if((G.evt-=dt)>0)return;G.evt=15+random()*16;const r=random();if(r<.4)snd('nothing');else if(r<.65){G.dark=opt.f?.8:1.7;snd('the lights breathe out')}else if(r<.85){const a=random()*6.3;S.thump(G.x+sin(a)*22,G.z+cos(a)*22,1.2);snd('one door closes, very far away')}else snd('your own footsteps')}
 function scares(dt){Vf.cd-=dt;G.evt-=dt;
 if(!Vf.on&&Vf.cd<0&&E.mode==='stalk'&&!G.crawl){for(let i=0;i<30;i++){const a=G.yaw+(random()-.5)*G.hf*1.3,d=9+random()*9,x=floor(G.x+sin(a)*d)+.5,z=floor(G.z-cos(a)*d)+.5;if(x>0&&z>0&&x<L.N&&z<L.N&&L.pd[floor(z)*L.N+floor(x)]>0&&los(x,z,G.x,G.z)&&lightAt(x,z)>.2){const fr=[...NET.P.values()].map(p=>p.id);Object.assign(Vf,{id:fr.length&&random()<.7?pick(fr):null,ph:0,on:true,x,z,t:0,yaw:atan2(G.x-x,-(G.z-z))});G.dark=max(G.dark||0,.5);break}}if(!Vf.on)Vf.cd=3}
 if(Vf.on){Vf.t+=dt;const d=hypot(Vf.x-G.x,Vf.z-G.z);if(d<6.5||Vf.t>14||(Vf.t>2&&!inView(Vf.x,Vf.z))){Vf.on=false;Vf.cd=38+random()*40;if(d<6.5){G.dark=.9;G.st=.7;S.creak(Vf.x,Vf.z,1.5);snd(Vf.id!=null?'that was not '+CN[Vf.id]:'something was standing there',Vf.x,Vf.z)}}}
@@ -204,7 +207,7 @@ for(const b of L.brk){if(b.key){if(b.on)continue;const T=xf(b.x,.72+.03*sin(G.t*
  const T=xf(b.x,1.35,b.z,atan2(b.nx,-b.nz));rb(T,0,0,-.06,.44,.62,.12,.02,[.4,.42,.4],3);rb(T,0,0,-.125,.36,.54,.02,.01,[.27,.29,.28],3);for(const s of[-1,1])box(T,s*.12,.18,-.14,.07,.03,.01,[.8,.75,.5]);const h=mul(T,xf(0,0,-.13,0,mix(-.7,.7,b.a)));box(h,0,0,-.1,.05,.05,.2,[.7,.12,.08]);rb(h,0,0,-.2,.17,.06,.06,.025,[.8,.14,.09],3);box(T,0,.36,-.05,.12,.1,.1,b.on?[.2,1,.35]:shade([1,.13,.05],sin(G.t*4)>0||opt.f?1:.35),4,0,0)}
 if(L.lift){const l=L.lift,o=l.open,T=xf(l.x,0,l.z+(l.shut?-.06:.06),atan2(l.nx,-l.nz));if(l.shut){for(let i=0;i<10;i++){const y=.105+i*.21+o*2.1;if(y<2.2)rb(T,0,y,0,2,.2,.05,.02,[.5,.5,.47],3)}box(T,1.25,1.3,-.03,.16,.26,.06,all?[.3,1,.4]:[.9,.12,.05],4,0,0)}
  else{for(const s of[-1,1]){const x=s*(.62+o*1.1),k=[.035,.04,.05];if(o<.98){box(T,x,1.2,-.02,1.2,2.4,.03,k,all?4:3,0,0);for(const q of[-.58,.58])box(T,x+q,1.2,-.04,.08,2.4,.08,[.72,.68,.56]);for(const y of[.08,1.05,2.36])box(T,x,y,-.04,1.2,.1,.08,[.72,.68,.56]);box(T,s*(.12+o*1.1),1.15,-.12,.04,.5,.05,[.85,.75,.45])}}
-  sign(xf(l.x,3.28,l.z+.36,PI),5.6,1.4,'main',true,1.55+(all?.15:0))}}
+  sign(xf(l.x,3.28,l.z+.36,PI),5.6,1.4,'main',L.k!==3,1.55+(all?.15:0))}}
 for(const[x,z,y]of L.tape){const T=xf(x,.012,z,y),c=[.25,.55,.95];box(T,0,0,.05,.07,.004,.6,c);for(const s of[-1,1])box(mul(T,xf(s*.1,0,-.16,s*-.75)),0,0,0,.07,.005,.34,c)}
 if(E.on&&hypot(E.x-G.x,E.z-G.z)<36)mascot();if(C.on&&hypot(C.x-G.x,C.z-G.z)<30)culture();if(Vf.on){if(Vf.id!=null)person({...Vf,st:0,torch:0,pi:0},1);else figure()}for(const p of NET.P.values())if(p.nx!=null&&G.mode!=='title')person(p)}
 let fw=0,fh=0,ms,fb,ft,mfb,rq=1,shq=true,dt2,gt,gf,tw=0,th=0;
