@@ -134,7 +134,44 @@ export const special = s => s.winter ? 'Winter wheel or the Christmas shop' : s.
 // capsule machine: price in coins, odds per rarity, coins back for a duplicate
 export const GACHA = { one: 120, ten: 1080, odds: { 1: 28, 2: 36, 3: 22, 4: 9, 5: 3, 6: 1.4, 7: .5, 8: .1 }, dupe: { 1: 25, 2: 45, 3: 110, 4: 260, 5: 600, 6: 1200, 7: 2500, 8: 6000 }, pity: 50 };
 export const EMOTES = ['Hello!', 'Follow me', 'Help!', 'Nice one!', 'Over here', 'Thanks!', 'Let\'s fight', 'Wait for me'];
-export const PEOPLE = { barbarian: { name: 'Bjorn', cost: 0, perk: 'Hits 10% harder', dmg: .1 }, rogue_hooded: { name: 'Wren', cost: 400, perk: 'Runs 10% faster', speed: .1 }, knight: { name: 'Osric', cost: 700, perk: 'Takes 15% less damage', armor: .15 }, mage: { name: 'Ysolde', cost: 700, perk: 'Tames 20% faster', tame: .2 } };
+export const PEOPLE = { barbarian: { name: 'Bjorn', cost: 0, perk: 'Hits 10% harder', dmg: .1 }, rogue_hooded: { name: 'Wren', cost: 400, perk: 'Runs 10% faster', speed: .1 }, knight: { name: 'Osric', cost: 700, perk: 'Takes 15% less damage', armor: .15 }, mage: { name: 'Ysolde', cost: 700, perk: 'Tames 20% faster', tame: .2 },
+  rogue: { name: 'Juniper', cost: 500, perk: 'Gathers 25% more', gather: .25 }, skeleton_minion: { name: 'Rattles', cost: 900, perk: 'Finds 20% more coins', luck: .2 }, skeleton_mage: { name: 'Hexabel', cost: 1400, perk: 'Heals twice as fast', heal: 1 }, skeleton_rogue: { name: 'Nightjaw', cost: 1600, perk: 'Runs 8% faster and hits 8% harder', speed: .08, dmg: .08 }, skeleton_warrior: { name: 'Bonebreaker', cost: 2200, perk: 'Has 60 more health', hp: 60 } };
+// Player skins. a: main clothes, b: metal and trim, c: leather and hair, s: skin or bone, gl: which parts glow, m: shine, x: extra gear.
+// They fit every survivor. New ones go at the END: players in a room send each other the position in this list.
+export const LOOKS = {
+  plain: { name: 'Original', cost: 0 },
+  ember: { name: 'Ember', cost: 150, a: '#c8351f', b: '#ffb03a', c: '#3a1a16' },
+  lagoon: { name: 'Lagoon', cost: 150, a: '#1597a8', b: '#f4e6b8', c: '#1d4a66' },
+  jungle: { name: 'Jungle', cost: 150, a: '#4c7a2a', b: '#b9a86a', c: '#3a2c18' },
+  bubble: { name: 'Bubblegum', cost: 200, a: '#ff6fae', b: '#ffffff', c: '#57c8f2' },
+  sunny: { name: 'Sunny side', cost: 200, a: '#ffc61f', b: '#ffffff', c: '#e2662a' },
+  grape: { name: 'Grape soda', cost: 200, a: '#7a35c9', b: '#c9f25a', c: '#2d1550' },
+  mint: { name: 'Mint chip', cost: 250, a: '#8fe3c2', b: '#5a3522', c: '#3d2417' },
+  bee: { name: 'Honey bee', cost: 300, a: '#ffb800', b: '#17130f', c: '#17130f', x: ['wings'], xc: '#e8f6ff' },
+  arctic: { name: 'Arctic', cost: 300, a: '#e9f3fa', b: '#7fc3ea', c: '#4a6b8a' },
+  shadow: { name: 'Shadow', cost: 400, a: '#17181f', b: '#2c2f3d', c: '#0d0d12', s: '#8f94a8' },
+  raptorsuit: { name: 'Raptor suit', cost: 500, a: '#5b7a2c', b: '#d8c98a', c: '#2e3d16', x: ['tail'], xc: '#5b7a2c' },
+  rexsuit: { name: 'Rex suit', cost: 600, a: '#a8402a', b: '#f0dcae', c: '#5a1d16', x: ['tail'], xc: '#a8402a' },
+  shellback: { name: 'Shellback', cost: 600, a: '#3d8b57', b: '#e6d59a', c: '#5d4426', x: ['shell'], xc: '#6b5a2c' },
+  pharaoh: { name: 'Pharaoh', cost: 800, a: '#1a4fb0', b: '#ffc93a', c: '#ffc93a', m: .55, x: ['crown'], xc: '#ffc93a' },
+  zombie: { name: 'Zombie', cost: 800, a: '#4f5a48', b: '#8a8a70', c: '#3c2f2a', s: '#7fb06a' },
+  martian: { name: 'Martian', cost: 900, a: '#d8dde6', b: '#43e0c0', c: '#6a4fd0', s: '#6fdc5a', gl: 'b' },
+  candy: { name: 'Candy cane', cost: 900, a: '#f23b52', b: '#ffffff', c: '#ffffff', x: ['tail'], xc: '#ffffff' },
+  neon: { name: 'Neon', cost: 1200, a: '#12121c', b: '#19e6ff', c: '#ff2ec4', gl: 'bc' },
+  magma: { name: 'Magma', cost: 1500, a: '#2a1512', b: '#ff5a14', c: '#ff9a1f', s: '#3a201b', gl: 'bc', x: ['tail'], xc: '#ff5a14' },
+  angel: { name: 'Skylight', cost: 1800, a: '#ffffff', b: '#ffe08a', c: '#f4e6c4', x: ['wings', 'halo'], xc: '#ffffff' },
+  statue: { name: 'Solid gold', cost: 2500, a: '#ffc22e', b: '#ffdf7a', c: '#e09a12', s: '#ffcf4a', m: .85 },
+  cosmic: { name: 'Cosmic', cost: 3000, a: '#2b1a6e', b: '#ff7af0', c: '#5ad8ff', s: '#6a58c8', gl: 'bc', x: ['wings', 'halo'], xc: '#ff7af0' },
+  prism: { name: 'Prism', cost: 4000, a: '#ff4060', b: '#ff4060', c: '#ff4060', gl: 'b', shift: 1, x: ['crown'], xc: '#ffffff' },
+  frosty: { name: 'Frosty', flakes: 30, a: '#bfe9ff', b: '#ffffff', c: '#5aa8e0', s: '#d8f2ff', gl: 'c' },
+  santa: { name: 'Sleigh crew', flakes: 45, a: '#c81e2c', b: '#ffffff', c: '#1f1a1a', x: ['pack'], xc: '#7a4a24' },
+  reindeer: { name: 'Reindeer', flakes: 60, a: '#8a5a34', b: '#f3e3c8', c: '#4a2f1c', x: ['antlers', 'tail'], xc: '#8a5a34' },
+  champ: { name: 'Champion', need: ['Win a battle royale', S => S.wins > 0], a: '#7a0f2c', b: '#ffc93a', c: '#ffc93a', m: .5, x: ['crown'], xc: '#ffc93a' },
+  drifter: { name: 'Rift walker', need: ['Visit all 7 dimensions', S => (S.dims || []).length >= 7], a: '#1b1238', b: '#9a5cff', c: '#38f0c8', gl: 'bc', x: ['halo'], xc: '#9a5cff' },
+  keeper: { name: 'Beast keeper', need: ['Own 10 dinosaurs', S => S.dinos.length >= 10], a: '#8a4a1c', b: '#e8d8a0', c: '#3a2412', x: ['shell', 'tail'], xc: '#8a4a1c' },
+};
+// where the teleport stick can take you
+export const STICK = [['Sugarfang', -3490, 60, 'Candy land', '#ff7eb6'], ['Egypt', -20, 3560, 'Pyramids and desert', '#e8b64a'], ['Titan Island', 60, -3500, 'The battle royale island', '#6fae4a'], ['Goldcrest Hills', 3480, 80, 'Mansions and a race track', '#ffd35a']];
 export const PERKS = {
   swift: { name: 'Swift feet', d: 'Run faster', per: '+6% speed', max: 5 }, hide: { name: 'Thick hide', d: 'Take less damage', per: '-6% damage taken', max: 5 }, vigor: { name: 'Vigor', d: 'More health', per: '+20 health', max: 5 },
   lungs: { name: 'Big lungs', d: 'More stamina', per: '+20 stamina', max: 5 }, gather: { name: 'Strong arms', d: 'Gather more', per: '+15% resources', max: 5 }, whisper: { name: 'Beast whisperer', d: 'Tame faster', per: '+12% taming', max: 5 },
@@ -147,6 +184,7 @@ export const RECIPES = [
   { id: 'spear', tool: 1, name: 'Spear', d: 'Long reach, good damage', cost: { wood: 10, stone: 6, fiber: 8 } },
   { id: 'bow', tool: 1, name: 'Crossbow', d: 'Shoots sleep darts from a distance', cost: { wood: 25, fiber: 20, hide: 6 } },
   { id: 'blade', tool: 1, name: 'Crystal glaive', d: 'The best weapon on the island', cost: { metal: 25, crystal: 15, hide: 20 } },
+  { id: 'stick', tool: 1, name: 'Teleport stick', d: 'Takes you to Sugarfang, Egypt, Titan Island or Goldcrest Hills', cost: { hide: 3, fiber: 5 } },
   { id: 'dart', n: 6, name: 'Sleep darts', d: 'Ammo for the crossbow', cost: { wood: 3, stone: 2, berry: 6 } },
   { id: 'saddle', n: 1, name: 'Saddle', d: 'Fit one to a tamed dino to ride it', cost: { hide: 12, fiber: 15, wood: 6 } },
   { id: 'kibble', n: 2, name: 'Kibble', d: 'Any dino loves it. Tames three times faster', cost: { cooked: 2, berry: 10, fiber: 4 } },

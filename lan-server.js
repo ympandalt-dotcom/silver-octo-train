@@ -2,7 +2,7 @@
 // 1. Install Node.js on one computer.  2. In this folder run:  node lan-server.js
 // 3. Everyone opens the address it prints, then Friends > Join the LAN game.
 const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
-const PORT = +process.argv[2] || 8080, ROOT = __dirname, MAX_PLAYERS = 8, MAX_MSG = 64 * 1024;
+const PORT = +process.argv[2] || 8080, ROOT = __dirname, MAX_PLAYERS = 16, MAX_MSG = 64 * 1024;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const stop = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain' }); res.end(text); };

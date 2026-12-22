@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 42 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 81 skins in 8 rarities. There are three worlds with 19 islands and 7 dimensions, joined by gates, boats and teleports. Modes: the island, Last Claw Royale (40 fighters), Horde, Grand Prix, Dino Brawl, Find da Dino's and maps made by players.
+A 3D dinosaur survival game for phone and computer browsers. Play as 9 survivors with 30 skins, tame and ride 42 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into seven dimensions, fight bosses, and collect 81 dinosaur skins in 8 rarities. There are three worlds with 19 islands and 7 dimensions, joined by gates, boats and teleports. Modes: the island, Last Claw Royale (40 fighters), Horde, Grand Prix, Dino Brawl, Find da Dino's and maps made by players.
 
 ## Put it online
 

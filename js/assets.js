@@ -1,6 +1,7 @@
 // Loads the 3D models (json, already smoothed) and turns them into animated, re-colourable creatures.
 import * as T from 'three';
 import { dress } from './gear.js';
+import { LOOKS } from './data.js';
 const cache = {}, bytes = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
 export async function loadAll(names, onProgress) {
   let n = 0;
@@ -171,14 +172,45 @@ export class Dino extends Actor {
   dispose() { this.mesh.material.dispose(); this.mesh.skeleton.dispose(); this.wingMat?.dispose(); this.boneMat?.dispose(); }
 }
 const hgeo = {};
+const hcol = {};
+// which part of the outfit each point belongs to, worked out from its colour: 0 keep, 1 main, 2 trim, 3 leather and hair, 4 skin
+function parts(model, d, col) {
+  const ji = bytes(d.ji, Uint8Array), jn = d.bones.map(b => d.nodes[b].n.split('.')[0]), n = col.length / 3, P = new Uint8Array(n), c = new T.Color(), h = {}, bone = /^skeleton/.test(model), ref = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0], L = new Float32Array(n);
+  for (let i = 0; i < n; i++) { c.setRGB(col[i * 3], col[i * 3 + 1], col[i * 3 + 2]).getHSL(h, T.SRGBColorSpace); const H = h.h * 360, grey = h.s < .14, J = jn[ji[i * 4]], head = J === 'head'; let k;
+    if (head && h.l < .22 && !(model === 'skeleton_rogue' && h.s > .2)) k = model === 'mage' && h.s < .08 ? 3 : 0; else if (bone && h.l > .97) k = 0; else if (!grey && H >= (bone ? 24.5 : 14) && H < 48 && h.l > (bone ? .48 : .66)) k = 4; else if (grey || H > 175 && H < 215 && h.s < .22) k = model === 'knight' ? 1 : 2; else if (H < 48) k = model === 'skeleton_minion' ? J === 'chest' ? 1 : head ? 0 : 3 : 3; else k = model === 'knight' ? 2 : 1;
+    P[i] = k; L[i] = .3 * col[i * 3] + .59 * col[i * 3 + 1] + .11 * col[i * 3 + 2]; ref[k] += L[i]; cnt[k]++; }
+  return { P, L, ref: ref.map((r, k) => r / (cnt[k] || 1)) };
+}
+function dyed(model, base, d, look, id) { return hcol[model + '|' + id] ||= (() => {
+  const src = base.attributes.color.array, q = base.userData.q ||= parts(model, d, src), out = new Float32Array(src.length), gl = new Float32Array(q.P.length), C = [null, look.a, look.b, look.c, look.s].map(v => v && new T.Color(v));
+  for (let i = 0; i < q.P.length; i++) { const k = q.P[i], c = C[k]; if (!c) { out[i * 3] = src[i * 3]; out[i * 3 + 1] = src[i * 3 + 1]; out[i * 3 + 2] = src[i * 3 + 2]; continue; } const f = Math.min(1.7, Math.max(.4, Math.sqrt(q.L[i] / (q.ref[k] || .1)))); out[i * 3] = c.r * f; out[i * 3 + 1] = c.g * f; out[i * 3 + 2] = c.b * f; gl[i] = (look.gl || '').includes(' abcs'[k]) ? 1 : k === 4 ? 0 : .001; }
+  const g = new T.BufferGeometry(); g.setIndex(base.index); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) g.setAttribute(k, base.attributes[k]); g.setAttribute('color', new T.BufferAttribute(out, 3)); g.setAttribute('gl', new T.BufferAttribute(gl, 1)); return g; })(); }
+function dyeMat(look) { const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: look.m ? .32 : .75, metalness: look.m || 0 }); if (!look.gl && !look.shift) return m; const sh = look.shift ? 1 : 0;
+  m.onBeforeCompile = s => { s.uniforms.uHT = clock; s.uniforms.uSh = { value: sh }; s.vertexShader = 'attribute float gl;varying float vGl;varying float vHy;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGl=gl;vHy=position.y;'); s.fragmentShader = 'varying float vGl;varying float vHy;uniform float uHT,uSh;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(uSh>.5&&vGl>0.){vec3 rb=.5+.5*cos(6.2832*(vHy*.35-uHT*.25+vec3(0.,.33,.67)));diffuseColor.rgb=mix(diffuseColor.rgb,rb*rb,.85);}').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif(vGl>.5)totalEmissiveRadiance+=diffuseColor.rgb*(1.15+.35*sin(uHT*2.5+vHy*3.));'); }; m.customProgramCacheKey = () => 'dye'; return m; }
+// extra gear, built in the same space as the body and hung on a joint
+const gearG = {};
+function extra(k) { return gearG[k] ||= (() => { const L = [], put = (g, x, y, z, o = {}) => { if (o.s) g.scale(...o.s); if (o.rx) g.rotateX(o.rx); if (o.ry) g.rotateY(o.ry); if (o.rz) g.rotateZ(o.rz); g.translate(x, y, z); L.push(g.index ? g.toNonIndexed() : g); };
+  if (k === 'crown') { put(new T.CylinderGeometry(.36, .32, .16, 12, 1, true), 0, 0, 0); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; put(new T.ConeGeometry(.09, .24, 4), Math.sin(a) * .35, .18, Math.cos(a) * .35); } }
+  if (k === 'halo') put(new T.TorusGeometry(.42, .05, 8, 28), 0, .06, 0, { rx: Math.PI / 2 });
+  if (k === 'antlers') for (const f of [1, -1]) { put(new T.CylinderGeometry(.045, .065, .62, 6), f * .5, .1, 0, { rz: -f * .7 }); put(new T.CylinderGeometry(.03, .05, .36, 6), f * .62, .4, .02, { rz: f * .35 }); put(new T.CylinderGeometry(.03, .045, .3, 6), f * .84, .4, 0, { rz: -f * .15 }); }
+  if (k === 'wings') for (const f of [1, -1]) for (let i = 0; i < 5; i++) put(new T.SphereGeometry(.5, 8, 6), f * (.42 + i * .1), .3 - i * .17, -.42 - i * .015, { s: [1.05 - i * .14, .2, .07], rz: f * (.75 - i * .27) });
+  if (k === 'shell') { put(new T.SphereGeometry(.5, 14, 10), 0, .02, -.3, { s: [1, 1.1, .62] }); for (const [x, y] of [[0, .05], [.24, .24], [-.24, .24], [.24, -.18], [-.24, -.18], [0, .42], [0, -.34]]) put(new T.IcosahedronGeometry(.13, 0), x, y, -.3 - .29 * Math.sqrt(Math.max(.05, 1 - (x * x + y * y) * 3.4)), { s: [1, 1, .5] }); }
+  if (k === 'pack') { put(new T.CylinderGeometry(.3, .36, .62, 10), 0, .02, -.5, { s: [1, 1, .75] }); put(new T.TorusGeometry(.2, .07, 6, 12), 0, .34, -.5, { rx: Math.PI / 2 }); put(new T.SphereGeometry(.14, 8, 6), 0, .43, -.5); }
+  if (k === 'tail') { for (let i = 0; i < 7; i++) { const z = -.28 - i * .15, y = -.02 - .16 * Math.sin(i * .5) + i * i * .012; put(new T.SphereGeometry(.23 - i * .026, 10, 8), 0, y, z, { s: [1, 1, 1.25] }); if (i < 6) put(new T.ConeGeometry(.055, .15, 4), 0, y + .24 - i * .026, z, { rx: -.3 }); } }
+  let n = 0; for (const g of L) n += g.attributes.position.count; const p = new Float32Array(n * 3), q = new Float32Array(n * 3); let o = 0; for (const g of L) { p.set(g.attributes.position.array, o); q.set(g.attributes.normal.array, o); o += g.attributes.position.array.length; } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(q, 3)); return g; })(); }
+const HANG = { crown: ['head', 1], halo: ['head', 1], antlers: ['head', 1], wings: ['chest', 0], shell: ['chest', 0], pack: ['chest', 0], tail: ['hips', 0] };
 export class Human extends Actor {
-  constructor(model, height = 1.85) {
+  constructor(model, height = 1.85, look = 'plain') {
     const d = cache[model]; const g = hgeo[model] ||= (() => { const g = new T.BufferGeometry(), R = d.R / 32767, F = T.Float32BufferAttribute; g.setAttribute('position', new F(Array.from(bytes(d.pos, Int16Array), v => v * R), 3)); g.setAttribute('normal', new F(Array.from(bytes(d.nor, Int8Array), v => v / 127), 3)); g.setAttribute('color', new F(Array.from(bytes(d.col, Uint8Array), v => (v / 255) ** 2), 3)); g.setAttribute('skinIndex', new T.Uint16BufferAttribute(Array.from(bytes(d.ji, Uint8Array)), 4)); g.setAttribute('skinWeight', new F(Array.from(bytes(d.jw, Uint8Array), v => v / 255), 4)); g.setIndex(Array.from(bytes(d.idx, Uint16Array))); return g; })();
-    super(d, g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), height / 2.45); this.mesh.frustumCulled = false;
+    const Q = LOOKS[look]?.a ? LOOKS[look] : null;
+    super(d, Q ? dyed(model, g, d, Q, look) : g, Q ? dyeMat(Q) : new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }), height / 2.45); this.mesh.frustumCulled = false; this.look = look;
     // every character shares one rig, so clips come from the first one, matched by joint name
     const src = cache.barbarian, map = src.nodes.map(n => d.nodes.findIndex(m => m.n === n.n)); this.clips = d._h ||= Object.fromEntries(Object.entries(makeClips(src)).map(([n, c]) => [n, new T.AnimationClip(n, c.duration, c.tracks.map(t => { const k = t.name.indexOf('.'), i = map[+t.name.slice(1, k)]; if (i < 0) return null; const q = t.clone(); q.name = 'n' + i + t.name.slice(k); return q; }).filter(Boolean))]));
-    this.hand = this.node('handslot.r'); this.play('Idle');
+    this.hand = this.node('handslot.r'); if (Q?.x) this.wear(d, g, Q); this.play('Idle');
   }
-  update(dt) { this.mixer.update(dt); }
+  wear(d, g, Q) { const top = d._top ||= (() => { const p = g.attributes.position; let y = 0; for (let i = 0; i < p.count; i++) y = Math.max(y, p.getY(i)); return y; })(); this.xm = new T.MeshStandardMaterial({ color: Q.xc, roughness: Q.m ? .3 : .65, metalness: Q.m || 0, side: T.DoubleSide, flatShading: true }); this.spins = [];
+    for (const k of Q.x) { const [j, up] = HANG[k], b = d.bones.findIndex(n => d.nodes[n].n === j); if (b < 0) continue; const m = new T.Mesh(extra(k), this.xm); if (up && k !== 'antlers') { this.xm.emissive.set(Q.xc).multiplyScalar(.35); } m.castShadow = true; const inv = new T.Matrix4().fromArray(d.inv[b]), at = inv.clone().invert(), e = at.elements, y = k === 'antlers' ? Math.min(top, 2.25) - .12 : up ? top + (k === 'crown' ? .02 : .16) : e[13] + (j === 'chest' ? .12 : 0); const h = new T.Group(); h.matrixAutoUpdate = false; h.matrix.copy(inv).multiply(new T.Matrix4().makeTranslation(0, y, 0)); h.add(m); this.node(j).add(h); if (up && k !== 'antlers') this.spins.push(m); } }
+  update(dt) { this.mixer.update(dt); if (this.spins) for (const m of this.spins) m.rotation.y += dt * .9; }
+  dispose() { this.mesh.material.dispose(); this.mesh.skeleton.dispose(); this.xm?.dispose(); }
 }
 export function propMesh(k) { const d = cache[k], g = new T.BufferGeometry(); for (const [a, b] of [['position', 'pos'], ['normal', 'nor'], ['color', 'col']]) g.setAttribute(a, new T.Float32BufferAttribute(d[b], 3)); const m = new T.Mesh(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .6 })); m.castShadow = true; return m; }

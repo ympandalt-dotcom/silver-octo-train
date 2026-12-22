@@ -3,7 +3,7 @@
 //  - on your own network: lan-server.js passes messages along, no internet needed
 //  - on your own site: PeerJS, where the player who made the room relays for everyone
 export const net = { on: false, code: '', id: '', peers: new Map(), kind: '', onEvent: () => {}, onJoin: () => {}, onLeave: () => {}, onLost: () => {} };
-const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MAX = 8; export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), v => AB[v % AB.length]).join(''); export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+const AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MAX = 16; export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), v => AB[v % AB.length]).join(''); export const cleanCode = s => String(s).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 let send = () => {}, state = () => {}, stop = () => {};
 export const setState = o => net.on && state(o), emit = o => net.on && send(o);
 const seen = (id, p) => { if (id === net.id || !p || typeof p !== 'object') return; if (!net.peers.has(id)) { if (net.peers.size >= MAX) return; net.peers.set(id, p); net.onJoin(id); } else net.peers.set(id, p); }, gone = id => { if (net.peers.delete(id)) net.onLeave(id); };

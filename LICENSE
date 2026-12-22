@@ -5,7 +5,8 @@ modified, redistributed or sold without written permission from the owner.
 
 Exceptions, which keep their own licenses:
 - models/trex, raptor, trike, stego, brachio, para: based on the Animated Dinosaur Pack by Quaternius (CC0 1.0)
-- models/barbarian, rogue_hooded, knight, mage, axe_1handed, crossbow_1handed: based on KayKit Adventurers by Kay Lousberg (CC0 1.0)
+- models/skeleton_minion, skeleton_mage, skeleton_rogue, skeleton_warrior: based on KayKit Skeletons by Kay Lousberg (CC0 1.0)
+- models/barbarian, rogue, rogue_hooded, knight, mage, axe_1handed, crossbow_1handed: based on KayKit Adventurers by Kay Lousberg (CC0 1.0)
 - sounds/: CC0 1.0 recordings from Kenney, rubberduck, the Warfork project, Maximiliano Stradex and others,
   collected in github.com/lavenderdotpet/CC0-Public-Domain-Sounds
 - lib/: three.js (MIT, see lib/three-LICENSE.txt)
