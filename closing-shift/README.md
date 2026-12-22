@@ -4,7 +4,7 @@ A first-person liminal horror game for phone and computer browsers. No build ste
 
 - `js/gfx.js`: shaders, textures and mesh helpers
 - `js/world.js`: the shop, the maze, crawl spaces and baked light
-- `js/foes.js`: models for Lou and the Culture
+- `js/foes.js`: models for Lou, Fou and the players
 - `js/net.js`: online co-op for up to 4 (PeerJS introduces the phones, then they talk directly)
 - `js/game.js`: sound, rules, rendering and controls
 

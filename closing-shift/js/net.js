@@ -31,18 +31,18 @@ else if(m.t==='up')raise(num(m.id,0,3)|0);
 else if(m.t==='tp'&&L){L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);if(L.tape.length>60)L.tape.shift();cast(m,c)}}
 function raise(id){if(id===NET.id)getUp();else if(NET.host){const c=NET.conns.find(c=>c.pid===id);if(c)put(c,{t:'up'})}else cast({t:'up',id})}
 function getUp(){if(G.down){G.down=0;G.inv=4;cap('Move.',2);snd('someone pulls you up')}}
-const EF=['on','x','z','yaw','mode','fold','lamp','open','tilt','base'],CF=['on','x','z','yaw','mode','open'];
-function snap(){return{t:'s',sd:NET.sd,E:EF.map(k=>typeof E[k]==='number'?r2(E[k]):E[k]??0),C:CF.map(k=>typeof C[k]==='number'?r2(C[k]):C[k]??0),b:L.brk.map(b=>b.on?1:0),l:L.lift?r2(L.lift.open):0,p:[[0,...pack()],...[...NET.P.values()].filter(p=>p.nx!=null).map(p=>[p.id,r2(p.nx),r2(p.nz),r2(p.y),r2(p.nyaw),r2(p.pi),p.st,p.torch?1:0,p.duck?1:0,p.crawl?1:0,0,.6])]}}
-function pull(o,F,a){F.forEach((k,i)=>{if(k==='mode')o.mode=String(a[i]).slice(0,8);else if(k==='on'){if(a[i]&&!o.on){o.x=num(a[1]);o.z=num(a[2]);o.yaw=num(a[3],-1e5,1e5);o.ph=0;o.trail=[];o.len=3.3}o.on=!!a[i]}else if(k==='x')o.nx=num(a[i]);else if(k==='z')o.nz=num(a[i]);else if(k==='yaw')o.nyaw=num(a[i],-1e5,1e5);else o[k]=num(a[i],-3,3)})}
+const EF=['on','x','z','yaw','mode','fold','lamp','open','tilt','base'];
+function snap(){return{t:'s',sd:NET.sd,E:EF.map(k=>typeof E[k]==='number'?r2(E[k]):E[k]??0),b:L.brk.map(b=>b.on?1:0),l:L.lift?r2(L.lift.open):0,p:[[0,...pack()],...[...NET.P.values()].filter(p=>p.nx!=null).map(p=>[p.id,r2(p.nx),r2(p.nz),r2(p.y),r2(p.nyaw),r2(p.pi),p.st,p.torch?1:0,p.duck?1:0,p.crawl?1:0,0,.6])]}}
+function pull(o,F,a){F.forEach((k,i)=>{if(k==='mode')o.mode=String(a[i]).slice(0,8);else if(k==='on'){if(a[i]&&!o.on){o.x=num(a[1]);o.z=num(a[2]);o.yaw=num(a[3],-1e5,1e5);o.ph=0}o.on=!!a[i]}else if(k==='x')o.nx=num(a[i]);else if(k==='z')o.nz=num(a[i]);else if(k==='yaw')o.nyaw=num(a[i],-1e5,1e5);else o[k]=num(a[i],-3,3)})}
 function fromHost(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
-if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(L.k&&G.mode!=='die'){pull(E,EF,m.E||[]);pull(C,CF,m.C||[])}let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
+if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(L.k&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
  const ids=new Set();for(const a of m.p||[])if(a[0]!==NET.id&&a[0]>=0&&a[0]<4){ids.add(a[0]);setP(a[0],a.slice(1))}for(const k of NET.P.keys())if(!ids.has(k))NET.P.delete(k)}
 else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,3)|0,!!m.e,kp,num(m.sd,1,2e9))}
-else if(m.t==='f'&&live()){if(Object.hasOwn(S0,m.k)&&m.k!=='scream'&&m.k!=='gulp')S0[m.k](...(m.a||[]).slice(0,3).map(v=>v==null?undefined:num(v)))}
+else if(m.t==='f'&&live()){if(Object.hasOwn(S0,m.k)&&m.k!=='scream')S0[m.k](...(m.a||[]).slice(0,3).map(v=>v==null?undefined:num(v)))}
 else if(m.t==='c'&&live())cap0(String(m.s).slice(0,120),num(m.d,0,9));
 else if(m.t==='n'&&live())snd0(String(m.s).slice(0,60),m.x==null?null:num(m.x),num(m.z));
 else if(m.t==='dark')G.dark=num(m.v,0,4);
-else if(m.t==='die'){if(live()&&!G.down)die(m.by==='cul'?'cul':'lou')}
+else if(m.t==='die'){if(live()&&!G.down)die('lou')}
 else if(m.t==='up')getUp();
 else if(m.t==='tp'&&L)L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);
 else if(m.t==='end')end(true);
@@ -50,10 +50,9 @@ else if(m.t==='bye')NET.P.delete(m.id);
 else if(m.t==='who'&&G.mode==='title'){NET.P.clear();for(const i of m.l||[])if(i!==NET.id&&i<4)NET.P.set(i,{id:i,x:0,z:0,nx:0,nz:0,yaw:0,nyaw:0,st:0});lobby()}}
 const turn=(o,k)=>{const a=o.nyaw-o.yaw;o.yaw+=atan2(sin(a),cos(a))*k};
 function netTick(dt){if(!NET.on)return;NET.t-=dt;for(const p of NET.P.values()){if(p.nx==null)continue;const k=min(1,dt*11),ox=p.x,oz=p.z;if(hypot(p.nx-p.x,p.nz-p.z)>5){p.x=p.nx;p.z=p.nz}p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;p.ph+=hypot(p.x-ox,p.z-oz)*1.1;turn(p,k)}
-if(client()&&L.k&&G.mode!=='die')for(const o of[E,C])if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz;if(o.trail)o.trail=[]}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k);if(o===C)drag()}
+if(client()&&L.k&&G.mode!=='die'){const o=E;if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k)}}
 if(NET.t<0){NET.t=.08;if(NET.host)cast(snap());else if(NET.sd)cast({t:'p',sd:NET.sd,a:pack()})}
 if(client()&&performance.now()-NET.last>4000&&G.mode==='play'&&!(cap.t>0))cap0('Waiting for the host’s phone…',1.5)}
-function drag(){if(!C.trail.length||hypot(C.x-C.trail[0][0],C.z-C.trail[0][1])>.12){C.trail.unshift([C.x,C.z]);if(C.trail.length>60)C.trail.pop()}}
 
 // ---- whose turn it is to be hunted ----
 const SW=['x','z','yaw','duck','crawl','noise','torch','hf'];
@@ -62,11 +61,11 @@ const seen=(x,z)=>NET.ps.some(p=>{const dx=x-p.x,dz=z-p.z,d=hypot(dx,dz);return(
 function as(p,f){if(p.id===NET.id)return f();const o={};for(const k of SW){o[k]=G[k];G[k]=p[k]}NET.tgt=p;try{f()}finally{Object.assign(G,o);NET.tgt=null}}
 function shared(f){if(!NET.host||NET.ai)return f();NET.ai=true;try{f()}finally{NET.ai=false;const q=NET.q;NET.q=[];q.forEach(g=>g())}}
 function brains(dt){if(client()){NET.ps=[];return}NET.ps=crew();const near=o=>NET.ps.reduce((a,p)=>!a||hypot(p.x-o.x,p.z-o.z)<hypot(a.x-o.x,a.z-o.z)?p:a,null);
-shared(()=>{for(const p of NET.ps)if(p.noise)noise(p.x,p.z,p.noise);if(!NET.ps.length)return;
-if(E.on&&L.k){let t=NET.ps.find(p=>p.id===E.tg);if(!t||E.mode!=='hunt'||E.lost>1.5)t=near(E);if(E.tg!==t.id)L.pt=-1;E.tg=t.id;as(t,()=>foe(dt))}if(C.on&&!NET.post)as(near(C),()=>creep(dt))});
+shared(()=>{if(!NET.ps.length)return;
+if(E.on&&L.k){let t=NET.ps.find(p=>p.id===E.tg);if(!t||E.mode!=='hunt'||E.lost>1.5)t=near(E);if(E.tg!==t.id)L.pt=-1;E.tg=t.id;as(t,()=>foe(dt))}});
 const p=NET.post;NET.post=null;if(p)p();
 if(NET.host&&!NET.ps.length&&!(G.inv>0)&&![...NET.P.values()].some(p=>p.st!==1)){NET.wipe=(NET.wipe||0)+dt;if(NET.wipe>2.5){NET.wipe=0;enter(G.k,G.ending,L.brk.map(b=>b.on).sort((a,b)=>b-a))}}else NET.wipe=0}
-function caught(by){if(NET.on){if(by==='lou'){E.mode='leave';E.t=0}else{C.mode='drift';C.map=null}}const p=NET.tgt;if(p){const o=NET.P.get(p.id);if(o)o.st=1;NET.ps=NET.ps.filter(q=>q!==p);put(NET.conns.find(c=>c.pid===p.id)||{},{t:'die',by});snd(CN[p.id]+' stopped screaming',p.x,p.z)}else NET.post=()=>die(by)}
+function caught(by){if(NET.on){E.mode='leave';E.t=0}const p=NET.tgt;if(p){const o=NET.P.get(p.id);if(o)o.st=1;NET.ps=NET.ps.filter(q=>q!==p);put(NET.conns.find(c=>c.pid===p.id)||{},{t:'die',by});snd(CN[p.id]+' stopped screaming',p.x,p.z)}else NET.post=()=>die(by)}
 
 // a crew member: overalls, cap, torch
 function person(p,fake){const dn=p.st===1,T=dn?xf(p.x,.22,p.z,p.yaw,PI/2-.1):xf(p.x,0,p.z,p.yaw),c=COL[p.id]||COL[0],lo=p.crawl?.42:p.duck?.62:1,ph=p.ph*PI,suit=[.2,.22,.27],skin=[.62,.44,.34],P=(x,y,z)=>ap(T,x,y,z),h=.88*lo,s2=1.38*lo,ln=lo<1?-.22:0;
