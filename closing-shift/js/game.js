@@ -1,7 +1,7 @@
 /* ---------- audio ---------- */
 let ten=null,ac=null,mas,hum,drone,wet,nb;const opt={k:.8,f:matchMedia('(prefers-reduced-motion:reduce)').matches,c:true,s:1,v:.8};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('shift-opt')||'{}'))}catch{}
-function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
+function audio(){try{navigator.audioSession.type='playback'}catch{}if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
 mas=ac.createGain();mas.gain.value=opt.v;const cp=ac.createDynamicsCompressor();mas.connect(cp);cp.connect(ac.destination);
 nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;
 hum=ac.createGain();hum.gain.value=0;hum.connect(mas);for(const[f,g,t]of[[120,.05,'sawtooth'],[240,.03,'square'],[361,.012,'sawtooth'],[7100,.0015,'sine']]){const o=ac.createOscillator(),k=ac.createGain(),b=ac.createBiquadFilter();o.type=t;o.frequency.value=f;k.gain.value=g;b.type='lowpass';b.frequency.value=f>1e3?9e3:900;o.connect(b);b.connect(k);k.connect(hum);o.start()}
@@ -57,9 +57,9 @@ function resetC(far=20){const m=bfs2(G.x,G.z),b=spot(far,m)||spot(10,m)||[G.x+9,
 const m2=[];function bfs2(x,z,o){o=o||(m2[L.k]?.length===L.N*L.N?m2[L.k]:m2[L.k]=new Int16Array(L.N*L.N));bfs(x,z,o,true);return o}
 
 function enter(k,ending=false,keep=null,sd=0){if(client()&&!sd){cast({t:'go',k,e:ending});G.mode='wait';$('fade').style.opacity=1;setTimeout(()=>{if(G.mode==='wait'){G.mode='play';$('fade').style.opacity=0}},5000);return}
-sd=sd||(random()*1e9|0)+1;if(NET.host){NET.sd=sd;for(const p of NET.P.values())p.st=0;cast({t:'go',k,e:ending,keep,sd})}G.down=0;$('fade').style.opacity=1;$('fade').textContent=k===1?'Building the rooms…':'';G.mode='load';setTimeout(()=>{seed=sd;NET.sd=sd;G.ending=ending;G.k=k;gen(k,ending);if(keep)keep.slice(0,L.brk.length).forEach((o,i)=>L.brk[i].on=L.brk[i].a=o);place();show(null);$('fade').style.opacity=0;$('fade').textContent='';
+if(keep||k===0&&!ending)G.duck=false;sd=sd||(random()*1e9|0)+1;if(NET.host){NET.sd=sd;for(const p of NET.P.values())p.st=0;cast({t:'go',k,e:ending,keep,sd})}G.down=0;$('fade').style.opacity=1;$('fade').textContent=k===1?'Building the rooms…':'';G.mode='load';setTimeout(()=>{seed=sd;NET.sd=sd;G.ending=ending;G.k=k;gen(k,ending);if(keep)keep.slice(0,L.brk.length).forEach((o,i)=>L.brk[i].on=L.brk[i].a=o);place();show(null);$('fade').style.opacity=0;$('fade').textContent='';
  cap(k===1?'This is not the stockroom. That carpet is ours, though.':k===2?'It copied the shop. It got the words backwards.':ending?'The shop. The plinth is empty.':'Closing time. Something fell over in the stockroom, at the back.',5)},560)}
-function place(){[G.x,G.z,G.yaw]=L.start;if(NET.on){G.x+=[0,.5,-.5,0][NET.id];G.z+=[0,.15,.15,.6][NET.id];}G.pi=0;G.duck=false;G.sta=1;G.inv=NET.on?2:0;G.wv=null;G.tk=1;G.gl=0;G.pw=1;G.st=.35;G.red=0;G.ty=G.yaw;G.tp=0;G.rip=L.k===1?1:0;G.dark=0;later.length=0;E.on=C.on=Vf.on=false;Vf.cd=25;Vf.done=false;G.evt=L.k?14:5;G.hard=0;
+function place(){[G.x,G.z,G.yaw]=L.start;if(NET.on){G.x+=[0,.5,-.5,0][NET.id];G.z+=[0,.15,.15,.6][NET.id];}G.pi=0;G.sta=1;G.inv=NET.on?2:0;G.wv=null;G.tk=1;G.gl=0;G.pw=1;G.st=.35;G.red=0;G.ty=G.yaw;G.tp=0;G.rip=L.k===1?1:0;G.dark=0;later.length=0;E.on=C.on=Vf.on=false;Vf.cd=25;Vf.done=false;G.evt=L.k?14:5;G.hard=0;
  if(client()&&L.k)bfs(G.x,G.z,L.pd);else if(L.k){resetE(22);if(L.k===2||done()>1)resetC(24)}else if(!G.ending)Object.assign(E,{on:true,x:L.plinth[0],z:L.plinth[1],yaw:PI,mode:'statue',fold:1,lamp:0,ph:0,open:0,tilt:0,base:.34});
  G.mode='play';goal();btns()}
 function show(id){for(const s of['title','menu','dead','lob'])$(s).hidden=s!==id;$('hud').hidden=!!id;if(id&&document.pointerLockElement)document.exitPointerLock()}
@@ -103,7 +103,7 @@ for(let i=later.length;i--;)if(later[i][0]<G.t){const f=later.splice(i,1)[0];if(
 G.inv=max(0,(G.inv||0)-dt);
 let mx=inp.x+(K.d?1:0)-(K.a?1:0),my=inp.y+(K.w?1:0)-(K.s?1:0),l=hypot(mx,my);if(l>1){mx/=l;my/=l;l=1}if(G.down||G.mode!=='play')mx=my=l=0;
 G.crawl=hgt(G.x,G.z)<1.2;
-let run=(inp.run||K.shift)&&l>.5&&!G.tired&&!G.crawl;if(run&&G.duck){G.duck=false;btns()}
+let run=(inp.run||K.shift)&&l>.5&&!G.tired&&!G.duck;
 if(run){G.sta-=dt/6.5;if(G.sta<=0){G.tired=true;snd('you are out of breath')}}else{G.sta=min(1,G.sta+dt/(l>.1?10:6.5));if(G.sta>.35)G.tired=false}
 const sp=G.crawl?1.45:G.duck?1.2:run?4.4:2.45,s=sin(G.yaw),c=cos(G.yaw),ox=G.x,oz=G.z;G.x+=(mx*c+my*s)*sp*dt;G.z+=(mx*s-my*c)*sp*dt;collide(G,.27);
 const mv=hypot(G.x-ox,G.z-oz)/dt;G.ph+=mv*dt*(run?1.35:1.75);if(floor(G.ph)!==bt){bt=floor(G.ph);if(mv>.4){if(G.crawl)S.crawl();else if(!G.duck)S.step(run,L.k!==1&&L.Fs[floor(G.z)*L.N+floor(G.x)]<3)}}
@@ -190,7 +190,7 @@ if(L.lift){const l=L.lift,o=l.open,T=xf(l.x,0,l.z+(l.shut?-.06:.06),atan2(l.nx,-
 for(const[x,z,y]of L.tape){const T=xf(x,.012,z,y),c=[.25,.55,.95];box(T,0,0,.05,.07,.004,.6,c);for(const s of[-1,1])box(mul(T,xf(s*.1,0,-.16,s*-.75)),0,0,0,.07,.005,.34,c)}
 if(E.on&&hypot(E.x-G.x,E.z-G.z)<36)mascot();if(C.on&&hypot(C.x-G.x,C.z-G.z)<30)culture();if(Vf.on){if(Vf.id!=null)person({...Vf,st:0,torch:0,pi:0},1);else figure()}for(const p of NET.P.values())if(p.nx!=null&&G.mode!=='title')person(p)}
 let fw=0,fh=0,ms,fb,ft,mfb,rq=1,shq=true,dt2,gt,gf,tw=0,th=0;
-function size(){const q=min(devicePixelRatio||1,1.6)*rq,w=max(2,Math.round(innerWidth*q)),h=max(2,Math.round(innerHeight*q));if(w===fw&&h===fh)return;fw=cv.width=w;fh=cv.height=h;
+function size(){const q=min(devicePixelRatio||1,1.6)*rq,w=max(2,Math.round((cv.clientWidth||innerWidth)*q)),h=max(2,Math.round((cv.clientHeight||innerHeight)*q));if(w===fw&&h===fh)return;fw=cv.width=w;fh=cv.height=h;
 for(const x of ms||[])gl.deleteRenderbuffer(x);for(const x of[ft,dt2,gt])if(x)gl.deleteTexture(x);if(gf)gl.deleteFramebuffer(gf);if(fb){gl.deleteFramebuffer(fb);gl.deleteFramebuffer(mfb)}
 const n=min(4,gl.getParameter(gl.MAX_SAMPLES));ms=[gl.createRenderbuffer(),gl.createRenderbuffer()];mfb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,mfb);[[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]].forEach(([f,a],i)=>{gl.bindRenderbuffer(gl.RENDERBUFFER,ms[i]);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,f,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,ms[i])});
 ft=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ft);gl.texStorage2D(gl.TEXTURE_2D,1+floor(Math.log2(max(w,h))),gl.RGBA8,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0);
@@ -227,7 +227,7 @@ show('title');$('cont').hidden=save<2;$('fade').style.opacity=0}
 const joy=$('joy'),nub=joy.firstElementChild;let jp=null,lp=null;
 cv.addEventListener('pointerdown',e=>{if(G.mode!=='play')return;e.preventDefault();if(e.pointerType!=='mouse')try{cv.setPointerCapture(e.pointerId)}catch{}
 if(e.pointerType==='mouse'){lp={id:e.pointerId,x:e.clientX,y:e.clientY};try{const p=cv.requestPointerLock();p?.catch?.(()=>{})}catch{}}
-else if(e.clientX<innerWidth*.45&&!jp){jp={id:e.pointerId,x:e.clientX,y:e.clientY};joy.style.left=e.clientX+'px';joy.style.bottom=innerHeight-e.clientY+'px';joy.style.opacity=1}
+else if(e.clientX<innerWidth*.45&&!jp){jp={id:e.pointerId,x:e.clientX,y:e.clientY};joy.style.left=e.clientX+'px';joy.style.bottom='auto';joy.style.top=e.clientY+'px';joy.style.margin='-60px 0 0 -60px';joy.style.opacity=1}
 else if(!lp)lp={id:e.pointerId,x:e.clientX,y:e.clientY}});
 const look=(dx,dy,k)=>{G.yaw+=dx*k*opt.s;G.pi=clamp(G.pi-dy*k*opt.s,-1.3,1.3)};
 addEventListener('pointermove',e=>{if(document.pointerLockElement===cv){if(G.mode==='play')look(e.movementX,e.movementY,.0024);return}
@@ -255,5 +255,10 @@ $('again').onclick=()=>{if(G.won)fresh(0);else enter(G.k,false,L.brk.map(b=>b.on
 $('oF').checked=opt.f;$('oC').checked=opt.c;$('oS').value=opt.s;$('oV').value=opt.v;$('oK').value=opt.k;
 const so=()=>{opt.k=+$('oK').value;opt.f=$('oF').checked;opt.c=$('oC').checked;opt.s=+$('oS').value;opt.v=+$('oV').value;if(mas)mas.gain.value=opt.v;try{localStorage.setItem('shift-opt',JSON.stringify(opt))}catch{}};for(const i of['oF','oC','oS','oV','oK'])$(i).oninput=so;
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
+// iPhone web app: bring sound back after a call or app switch, keep the screen on, no pinch zoom
+let wl=null;const awake=async()=>{try{if(!wl||wl.released)wl=await navigator.wakeLock.request('screen')}catch{}};
+addEventListener('pointerup',()=>{if(ac&&ac.state!=='running'&&G.mode!=='pause')ac.resume().catch(()=>{});if(G.mode==='play')awake()});
+for(const t of['gesturestart','gesturechange','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+$('lin').addEventListener('blur',()=>scrollTo(0,0));
 title();requestAnimationFrame(frame);
 {const c=new URLSearchParams(location.search).get('code');if(c&&/^[A-Za-z]{5}$/.test(c)){$('lin').value=c.toUpperCase();lobby();show('lob');say('Tap Join to enter your friend’s game.')}}

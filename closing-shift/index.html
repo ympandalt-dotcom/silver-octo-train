@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Closing shift</title>
 <meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. Play alone or in online co-op for up to four. A foam-headed store mascot hunts by sight and a giant germ colony hunts by sound. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Closing shift">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#161205">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <canvas id="c" aria-label="First-person game view"></canvas>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;font:17px/1.25 'VCR OSD Mono',VT323,monospace;color:#fff;text-shadow:0 1px 3px #000}
+#hud{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);pointer-events:none;font:17px/1.25 'VCR OSD Mono',VT323,monospace;color:#fff;text-shadow:0 1px 3px #000}
 #tl{position:absolute;left:16px;top:14px}#tl i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:7px}
 #tr{position:absolute;right:16px;top:14px;text-align:right}
 #bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:8px;vertical-align:-3px}
@@ -43,10 +43,10 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #sta{position:absolute;left:50%;bottom:30px;width:120px;margin-left:-60px;height:4px;background:#fff3;opacity:0;transition:opacity .3s}#sta b{display:block;height:100%;background:#fff}
 #date{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;white-space:pre}
 #use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:52px;padding:0 22px;border:0;border-radius:6px;background:var(--y);color:#1b1503}
-#btn{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:26px;display:flex;gap:10px}
+#btn{position:absolute;right:14px;bottom:26px;display:flex;gap:10px}
 #btn button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #fff9;background:#0006;font-size:13px;padding:0}
 #btn button.on{background:#fbf3d3;color:#1b1503}
-#joy{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;left:92px;bottom:96px;margin:0 0 -60px -60px;opacity:.5}
+#joy{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;left:calc(92px + env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0 0 -60px -60px;opacity:.5}
 #joy.run{border-color:var(--red)}#joy b{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff8}
 #keys{position:absolute;left:16px;bottom:14px;font-size:14px;opacity:.8}
 @media(hover:hover) and (pointer:fine){#joy,#btn{display:none}}
@@ -64,12 +64,12 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div id="date"></div>
   <div id="sta"><b></b></div>
   <div id="joy"><b></b></div>
-  <div id="btn"><button id="bT">Tape</button><button id="bC">Duck</button><button id="bL" class="on">Light</button></div>
-  <div id="keys">WASD move, Shift run, C duck, F light, T tape, E use</div>
+  <div id="btn"><button id="bT">Tape</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button><button id="bL" class="on">Light</button></div>
+  <div id="keys">WASD move, Shift run, C crawl on/off, F light, T tape, E use</div>
 </div>
 
 <style>
-.scr{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(20px,5vw) 26px;background:linear-gradient(#0000 20%,#120e02e8 68%)}
+.scr{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + env(safe-area-inset-top,0px)) calc(max(20px,5vw) + env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) calc(max(20px,5vw) + env(safe-area-inset-left,0px));background:linear-gradient(#0000 20%,#120e02e8 68%)}
 .scr>div{max-width:560px;width:100%}
 .scr h1{font:400 clamp(38px,11vw,72px)/1 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 12px}
 .scr h2{font:400 26px/1.15 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 10px}
@@ -104,7 +104,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 <section class="scr full" id="menu" hidden><div>
   <h2>Paused</h2>
   <p id="netp" hidden>Your friends are still playing. You can be caught while this is open.</p>
-  <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. Lou hunts by sight: duck behind furniture, or crawl where he can’t fit. The Culture hunts by sound: stop, duck and let it pass. Tape an arrow on the floor so you know where you have been.</p>
+  <p>Left thumb walks; push the stick to its edge to run. Crawl stays on until you tap it again. Right thumb looks. Lou hunts by sight: duck behind furniture, or crawl where he can’t fit. The Culture hunts by sound: stop, duck and let it pass. Tape an arrow on the floor so you know where you have been.</p>
   <label><input type="checkbox" id="oF">Reduce flashing and shaking</label>
   <label><input type="checkbox" id="oC" checked>Sound captions</label>
   <label for="oS">Look speed <input type="range" id="oS" min="0.4" max="2.2" step="0.1" value="1"></label>
@@ -117,10 +117,10 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js"></script>
-<script src="js/world.js"></script>
-<script src="js/foes.js"></script>
-<script src="js/net.js"></script>
-<script src="js/game.js"></script>
+<script src="js/gfx.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
+<script src="js/foes.js?v=5"></script>
+<script src="js/net.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>
