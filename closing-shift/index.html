@@ -5,10 +5,10 @@
 <title>Closing shift</title>
 <meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. Play alone or in online co-op for up to four. A foam-headed store mascot hunts by sight. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="https://ympandalt-dotcom.github.io/silver-octo-train/closing-shift/lou-icon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="lou-icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Closing shift">
@@ -41,6 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #cap span{background:#000a;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #snd{position:absolute;left:16px;right:16px;top:92px;text-align:center;font-size:15px;color:var(--y)}
 #sta{position:absolute;left:50%;bottom:30px;width:120px;margin-left:-60px;height:4px;background:#fff3;opacity:0;transition:opacity .3s}#sta b{display:block;height:100%;background:#fff}
+#fire{pointer-events:auto;touch-action:none;position:absolute;right:20px;bottom:108px;width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#b3261bcc;font-size:18px}
 #date{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;white-space:pre}
 #use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:52px;padding:0 22px;border:0;border-radius:6px;background:var(--y);color:#1b1503}
 #btn{position:absolute;right:14px;bottom:26px;display:flex;gap:10px}
@@ -62,6 +63,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div id="cap" role="status"></div>
   <button id="use" hidden>Use</button>
   <div id="date"></div>
+  <button id="fire" hidden>FIRE</button>
   <div id="sta"><b></b></div>
   <div id="joy"><b></b></div>
   <div id="btn"><button id="bT">Tape</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button><button id="bL" class="on">Light</button></div>
@@ -96,6 +98,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 #cps{justify-content:flex-start}#cps>div{margin-block:auto}
 #cpl{display:grid;gap:8px;margin:0 0 14px}
 #cpl button{min-height:50px;padding:8px 14px;text-align:left;border:2px solid #e9d27c66;border-radius:6px;background:#0005}
+#cpl button:disabled{opacity:.4;border-style:dashed}
 #cpl button.last{background:var(--y);color:#1b1503;border-color:var(--y)}
 </style>
 <section class="scr full" id="cps" hidden><div>
@@ -128,11 +131,12 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js?v=13"></script>
-<script src="js/world.js?v=13"></script>
-<script src="js/foes.js?v=13"></script>
-<script src="js/story.js?v=13"></script>
-<script src="js/net.js?v=13"></script>
-<script src="js/game.js?v=13"></script>
+<script src="js/gfx.js?v=14"></script>
+<script src="js/world.js?v=14"></script>
+<script src="js/foes.js?v=14"></script>
+<script src="js/story.js?v=14"></script>
+<script src="js/finale.js?v=14"></script>
+<script src="js/net.js?v=14"></script>
+<script src="js/game.js?v=14"></script>
 </body>
 </html>

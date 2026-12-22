@@ -32,14 +32,15 @@ if(k===4){// a street that somebody built indoors
  for(const x of[11.4,32.2])for(const z of[7,10,13,16])p('arm',x,z,x<20?-PI/2:PI/2);p('sofa',16,6.2,PI,.6);p('sofa',28,6.2,PI,.6);off();
  toys(18.6,33.5,25.4,35,8);toys(12.6,24.2,31,29.8,46);toys(6.5,22.6,10.5,30.4,20);toys(33.5,26,39.5,30.4,18);toys(12.6,6,31.6,17.6,60);
  sign(xf(22,2.25,33.05,PI),3,.38,'nap');sign(xf(16,1.95,22.04,PI),2.6,.65,'kid');sign(xf(28,1.95,22.04,PI),2.6,.65,'kid');sign(xf(22,2.6,5.05,PI),5,.63,'nap');stopSign(xf(24.6,1.6,22.05,PI),0,.34);L.hole=[22,8.6];
-}else{// home
+}else if(k>8)finBuild(k);else{// home
  room(1,1,58,58,16,5,6,4);rct(27,1,32,58,i=>L.Fs[i]=4);rct(25,1,26,58,i=>L.Fs[i]=2);rct(33,1,34,58,i=>L.Fs[i]=2);L.start=[23,51,.35];for(let z=2;z<58;z+=2.8)box(I,30,.008,z,.13,.008,1.5,[.85,.65,.15]);
  const tree=(x,z,s=1)=>{const T=xf(x,0,z,R()*6);hose([[x,0,z],[x+.05,1.2*s,z],[x+.12,2.6*s,z+.05]],[.2*s,.15*s,.1*s],9,[.34,.24,.16],3);for(let i=0;i<6;i++){const a=R()*6.3,r=i?.75*s:0;ell(T,cos(a)*r,(2.6+R()*1.3)*s,sin(a)*r,(.85+R()*.4)*s,(.75+R()*.3)*s,(.85+R()*.4)*s,[.24+R()*.1,.42+R()*.12,.16],8,11,7)}L.circ.push([x,z,.26*s])};
  const house=(x,z,f,c)=>{const T=xf(x,0,z,f*PI/2);for(let y=0;y<3;y+=.25)box(T,0,y+.125,0,6.4,.24,5,shade(c,.92+R()*.12));for(const s of[-1,1]){const m=mul(T,xf(0,3.75,s*1.42,0,s*.5));box(m,0,0,0,7.1,.14,3.5,[.3,.24,.23],8)}for(let i=0;i<7;i++)for(const s of[-1,1])box(T,s*3.12,3.1+i*.22,0,.12,.23,5*(1-i/7.4),shade(c,.95));
   box(T,0,1.05,-2.53,.95,2.1,.08,[.42,.2,.14]);box(T,.36,1,-2.6,.06,.06,.06,[.85,.7,.3]);for(const s of[-1,1]){box(T,s*2,1.55,-2.53,1.3,1.2,.06,[.93,.92,.88]);box(T,s*2,1.55,-2.57,1.1,1,.03,[.3,.42,.5]);box(T,s*2,1.55,-2.6,.06,1,.03,[.93,.92,.88]);box(T,s*2,1.55,-2.6,1.1,.06,.03,[.93,.92,.88])}box(T,0,.08,-3.1,1.5,.16,1.1,[.6,.58,.55]);L.rects.push([x-2.6,z-3.3,x+2.6,z+3.3])};
+ box(I,17.62,1.04,32,.05,2.06,.96,[.015,.012,.01],4,0,0);box(I,17.63,2.1,32,.06,.06,1.06,[1,.8,.45],4,0,0);for(const s of[-1,1])box(I,17.63,1.04,32+s*.51,.06,2.1,.05,[1,.8,.45],4,0,0);L.home=[17.9,32];
  for(const[z,c]of[[8,[.72,.76,.7]],[20,[.82,.74,.58]],[32,[.62,.7,.78]],[44,[.8,.66,.6]]])house(15,z,1,c);for(const[z,c]of[[6,[.84,.8,.7]],[17,[.66,.72,.62]],[29,[.8,.7,.72]],[41,[.72,.72,.76]],[53,[.8,.76,.62]]])house(45,z,-1,c);
  for(let i=0;i<34;i++){const s=R()<.5,x=s?2.5+R()*8:49.5+R()*8,z=2+R()*56;tree(x,z,.9+R()*.6)}for(const[x,z]of[[22,14],[22.4,26],[22,38],[37.6,12],[37.8,23],[37.4,35],[38,47],[20.5,55]])tree(x,z,.85);
- for(let z=3;z<58;z+=1.1)for(const x of[23.6,36.2])if(z%12>2.5&&!(x<30&&z>46)){box(I,x,.42,z,.05,.84,.12,[.9,.89,.84]);if(z%2.2<1.1)box(I,x,.62,z+.55,.04,.07,2.2,[.9,.89,.84])}
+ for(let z=3;z<58;z+=1.1)for(const x of[23.6,36.2])if(z%12>2.5&&!(x<30&&(z>46||abs(z-32)<1.9))){box(I,x,.42,z,.05,.84,.12,[.9,.89,.84]);if(z%2.2<1.1)box(I,x,.62,z+.55,.04,.07,2.2,[.9,.89,.84])}
  for(const z of[10,30,50]){limb([25.4,0,z],[25.4,4.6,z],.1,[.3,.32,.32]);limb([25.4,4.6,z],[26.8,4.75,z],.07,[.3,.32,.32]);rb(I,26.9,4.68,z,.6,.12,.24,.04,[.4,.42,.42],3)}
  for(let i=0;i<900;i++){const x=R()<.5?2+R()*22:36+R()*21,z=2+R()*56,h=.07+R()*.1;spike([x,0,z],[x+(R()-.5)*.08,h,z+(R()-.5)*.08],.018,[.3,.5,.18],8)}
  for(let i=0;i<70;i++){const x=R()<.5?17.8+R()*6:36.5+R()*5,z=2+R()*56,c=pick([[.95,.8,.2],[.95,.93,.9],[.85,.35,.5]]);ell(I,x,.13,z,.035,.03,.035,c,3,6,4)}}
@@ -54,19 +55,22 @@ function props(){if(!L||L.k<4)return;const t=G.t;
 if(L.k===4&&ST.s<2)cat(L.cat[0],L.cat[1],atan2(G.x-L.cat[0],-(G.z-L.cat[1])),ST.s===1);
 if(Q.on)mascot(Q);
 if(L.k===6&&ST.hole>0){const[x,z]=L.hole,r=1.05*ST.hole,T=xf(x,.012,z);disc(T,r,.004,28,[0,0,0],4);for(let i=0;i<22;i++){const a=i/22*6.283,w=.08+.05*sin(t*6+i*2);spike(ap(T,cos(a)*r*1.06,.01,sin(a)*r*1.06),ap(T,cos(a+.1)*r*(.75-w),.02,sin(a+.1)*r*(.75-w)),.05,pick([[1,.9,.6],[1,.8,.4]]),4)}}
-if(L.k===8&&E.on&&E.hand){const h=E.hand;stopSign(xf(h[0],2.35,h[2],E.yaw,0,.05*sin(t*2)),2.35,.44)}}
+if(L.k===8&&E.on&&E.hand){const h=E.hand;stopSign(xf(h[0],2.35,h[2],E.yaw,0,.05*sin(t*2)),2.35,.44)}
+if(L.k>8)finProps()}
 
 /* ---------- what happens ---------- */
 const COU=['"Nice road. Weird spot for it."','"I count signs. I’m at a lot."','"You walk good. I like walking."','"I was the cat, yeah. Don’t make it weird."','"Fou lives past the last corner."','"We can go slow. Nobody’s timing us."'];
-function storyStart(){ST.s=0;ST.t=0;ST.n=0;ST.c=6;ST.hole=0;ST.h={};G.frz=0;G.fallT=0;E.wave=0;E.hand=null;if(L.k<4){Q.on=false;return}
+function storyStart(){ST.s=0;ST.t=0;ST.n=0;ST.c=6;ST.hole=0;ST.h={};G.frz=0;G.fallT=0;E.wave=0;E.hand=null;if(L.k<4){Q.on=false;$('fire').hidden=true;G.armed=0;return}
 if(L.k===4){Q.on=false;E.on=false}
 if(L.k===6){Object.assign(Q,{on:true,skin:'cou',x:23.3,z:39.8,yaw:0,mode:'stroll',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0});E.on=false}
 if(L.k===8){Q.on=false;G.torch=false;G.frz=1;G.y=.3;E.on=false}else G.torch=true;
+if(L.k>8){finStart();goal();btns();return}$('fire').hidden=true;
 L.goal=L.k===4?'See who is on the road':L.k===6?'Look around with Cou':'';goal();btns()}
 const once=(k,f)=>{if(!ST.h[k]){ST.h[k]=1;f()}};
 function stroll(o,tx,tz,sp,dt,near){const d=hypot(tx-o.x,tz-o.z);o.rt=(o.rt||0)-dt;if(o.rt<0||!o.map||o.map.length!==L.N*L.N){o.rt=.35;if(!o.map||o.map.length!==L.N*L.N)o.map=new Int16Array(L.N*L.N).fill(-1);const i=floor(tz)*L.N+floor(tx);if(!L.B[i])bfs(tx,tz,o.map)}let m=0;if(d>near)m=follow(o,o.map,sp,dt,6);else{let a=atan2(tx-o.x,-(tz-o.z))-o.yaw;o.yaw+=atan2(sin(a),cos(a))*min(1,dt*4)}o.ph+=m*1.1;o.gait=mix(o.gait||0,m>0?1:0,min(1,dt*8));return d}
 function storyTick(dt){if(L.k<4)return;ST.t+=dt;for(const p of G.pt){p.vy-=5*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.a+=dt*p.vx*3;if(p.y<p.s*.4){p.y=p.s*.4;p.vx=p.vz=p.vy=0}}
 const poof=(x,z,c)=>{for(let i=0;i<46;i++){const a=random()*6.3,v=.6+random()*2.4;G.pt.push({x,y:.3+random()*1.2,z,vx:cos(a)*v,vz:sin(a)*v,vy:1+random()*2.6,s:.04+random()*.08,a,c:pick(c)})}};
+if(L.k>8){finTick(dt,poof);return}
 if(L.k===4){
  if(ST.s===0){const[x,z]=L.cat,d=hypot(x-G.x,z-G.z);if((ST.c-=dt)<0){ST.c=5+random()*4;S.meow(x,z);snd('meow',x,z)}if(d<6)once('cat',()=>{cap('A cat?',2.5);L.goal='Pet the cat';goal()});if(d<1.5)G.use={t:'pet',lab:'Pet the cat'}}
  else if(ST.s===1){if((ST.p=(ST.p||0)-dt)<0){ST.p=.5;S.purr(...L.cat)}if(ST.t>2.8){ST.s=2;ST.t=0;const[x,z]=L.cat;poof(x,z,[[.95,.9,.8],[.9,.6,.3],[1,.85,.4]]);S.pop(x,z);S.toy(x,z);G.st=opt.f?.1:.4;Object.assign(Q,{on:true,skin:'cou',x,z,yaw:atan2(G.x-x,-(G.z-z)),mode:'show',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0,map:null,wave:1});cap('OH MY— ',1.4)}}
@@ -87,5 +91,7 @@ if(L.k===8){G.pw=1;if(ST.s===0){G.y=.3;G.pi=.35-ST.t*.09;if(ST.t>1.2)once('a',()
  if((ST.c-=dt)<0){ST.c=1.2+random()*3.2;const a=random()*6.3;S.bird(G.x+sin(a)*9,G.z+cos(a)*9)}
  if(ST.s===1){if(ST.t>2)once('b',()=>cap('The sky goes all the way up.',3));if(ST.t>9)once('c',()=>cap('Thank you, Cou.',3));
   if(ST.t>6&&G.z<43||ST.t>40){const a=[30,G.z-21];if(a[1]<3)a[1]=3;if(!E.on)Object.assign(E,{on:true,fou:true,skin:'fou',x:a[0],z:a[1],yaw:PI,mode:'show',fold:1,lamp:0,ph:0,open:0,tilt:.15,base:0,fall:0,wave:1});E.yaw=atan2(G.x-E.x,-(G.z-E.z));if(inView(E.x,E.z)){ST.s=2;ST.t=0;L.goal='';goal();cap('Wait.',2);S.toy(E.x,E.z)}}}
- if(ST.s===2){E.yaw=atan2(G.x-E.x,-(G.z-E.z));E.tilt=.16*sin(ST.t*2.4);if(ST.t>2.4)once('w',()=>{cap('"Bye bye!"',3);S.giggle(E.x,E.z)});if(ST.t>4.6)once('q',()=>{ST.c=1e9});if(ST.t>6.2||hypot(E.x-G.x,E.z-G.z)<8){ST.s=3;S.glitch();G.st=1;end()}}}}
+ if(ST.s===2){E.yaw=atan2(G.x-E.x,-(G.z-E.z));E.tilt=.16*sin(ST.t*2.4);if(ST.t>2.4)once('w',()=>{cap('"Bye bye!"',3);S.giggle(E.x,E.z)});if(ST.t>6.2||hypot(E.x-G.x,E.z-G.z)<8){ST.s=3;ST.t=0;S.glitch();G.st=opt.f?.4:1;E.on=false}}
+ if(ST.s===3){const[hx,hz]=L.home;say3(1.2,'h1','He’s gone.',2);if(ST.t>3.4)once('h2',()=>{S.meow(hx,hz);snd('a weak meow',hx,hz);cap('That house. The door is open.',3.4);L.goal='Go into the lit house';goal();ST.mw=5});if(ST.h.h2){if((ST.mw-=dt)<0){ST.mw=5;S.meow(hx,hz);snd('a weak meow',hx,hz)}if(hypot(hx-G.x,hz-G.z)<1.05)enter(10)}}}}
+const say3=(t,k,s,d)=>{if(ST.t>t)once(k,()=>cap(s,d))};
 function petCat(){if(ST.s===0){ST.s=1;ST.t=0;S.purr(...L.cat);cap('It is so soft.',2.4);snd('purring')}}
