@@ -1,6 +1,19 @@
 // Finishing pass: glow, sun rays, colour grade and vignette, plus sky reflections for shiny surfaces.
 import * as T from 'three';
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+// Haze that glows toward the sun and thickens near the ground, for every lit surface
+T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+#ifdef FOG_EXP2
+float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+#else
+float fogFactor=smoothstep(fogNear,fogFar,vFogDepth);
+#endif
+vec3 fogC=fogColor;
+#if defined(STANDARD)&&NUM_DIR_LIGHTS>0
+float fogS=max(dot(normalize(-vViewPosition),directionalLights[0].direction),0.);fogC+=directionalLights[0].color*(pow(fogS,6.)*.075+pow(fogS,2.)*.018);
+#endif
+gl_FragColor.rgb=mix(gl_FragColor.rgb,fogC,fogFactor);
+#endif`;
 export class Post {
   constructor(R, Q) { this.R = R; this.Q = Q; const o = { type: T.HalfFloatType, depthBuffer: false }; this.main = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: Q === 'high' ? 4 : 0 }); if (Q === 'high') { this.main.depthTexture = new T.DepthTexture(4, 4); this.main.depthTexture.type = T.UnsignedIntType; this.ao = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }); this.ao2 = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }); } this.ldr = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }); this.b = [0, 1, 2, 3].map(() => new T.WebGLRenderTarget(4, 4, o)); this.ray = new T.WebGLRenderTarget(4, 4, o); this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new T.Mesh(new T.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.sc = new T.Scene().add(this.q);
     const m = (fs, un) => new T.ShaderMaterial({ vertexShader: VS, fragmentShader: 'varying vec2 u;' + fs, uniforms: un, depthTest: false, depthWrite: false });
@@ -8,7 +21,7 @@ export class Post {
     this.blur = m('uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,u).rgb*.227;c+=(texture2D(t,u+d*1.385).rgb+texture2D(t,u-d*1.385).rgb)*.316;c+=(texture2D(t,u+d*3.231).rgb+texture2D(t,u-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { t: { value: null }, d: { value: new T.Vector2() } });
     this.rays = m('uniform sampler2D t;uniform vec2 s;void main(){vec2 d=(s-u)/22.*.85;vec2 p=u;float w=1.;vec3 c=vec3(0.);for(int i=0;i<22;i++){c+=min(texture2D(t,p).rgb,vec3(3.))*w;w*=.93;p+=d;}gl_FragColor=vec4(c/12.,1.);}', { t: { value: null }, s: { value: new T.Vector2() } });
     this.comp = m(`uniform sampler2D t,b1,b2,ry,ao;uniform float rs,hurt,tm,am;vec3 aces(vec3 x){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x*1.05/.6;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(b*x,0.,1.);}
-void main(){vec3 c=max(texture2D(t,u).rgb,vec3(0.));c*=mix(1.,texture2D(ao,u).r,am);c+=texture2D(b1,u).rgb*.34+texture2D(b2,u).rgb*.42;c+=texture2D(ry,u).rgb*rs;c=aces(c);float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.14);c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.96,.99,1.06),vec3(1.03,1.,.96),smoothstep(.1,.7,l));vec2 q=u-.5;c*=1.-dot(q,q)*.5;c=mix(12.92*c,1.055*pow(max(c,vec3(.0031)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, b1: { value: null }, b2: { value: null }, ry: { value: null }, ao: { value: null }, am: { value: 0 }, rs: { value: 0 }, hurt: { value: 0 }, tm: { value: 0 } }); this.v = new T.Vector3();
+void main(){vec3 c=max(texture2D(t,u).rgb,vec3(0.));c*=mix(1.,texture2D(ao,u).r,am);c+=texture2D(b1,u).rgb*.36+texture2D(b2,u).rgb*.5;c+=texture2D(ry,u).rgb*rs;c=aces(c);float l=dot(c,vec3(.21,.72,.07));c=mix(vec3(l),c,1.14+.12*(1.-smoothstep(.0,.5,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)))));c=mix(c,c*c*(3.-2.*c),.22);c*=mix(vec3(.96,.99,1.06),vec3(1.03,1.,.96),smoothstep(.1,.7,l));vec2 q=u-.5;c*=1.-dot(q,q)*.5;c=mix(12.92*c,1.055*pow(max(c,vec3(.0031)),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;gl_FragColor=vec4(c,1.);}`, { t: { value: null }, b1: { value: null }, b2: { value: null }, ry: { value: null }, ao: { value: null }, am: { value: 0 }, rs: { value: 0 }, hurt: { value: 0 }, tm: { value: 0 } }); this.v = new T.Vector3();
     // soft contact shadows where surfaces meet
     this.aoM = m(`uniform sampler2D d;uniform vec2 px,nf;uniform vec4 pr;float z(vec2 p){float q=texture2D(d,p).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}vec3 vp(vec2 p){float q=z(p);return vec3((p*2.-1.)*pr.xy*q,-q);}
 void main(){float q=z(u);if(q>120.){gl_FragColor=vec4(1.);return;}vec3 p=vp(u);vec3 dx=vp(u+vec2(px.x,0.))-p,ex=p-vp(u-vec2(px.x,0.)),dy=vp(u+vec2(0.,px.y))-p,ey=p-vp(u-vec2(0.,px.y));vec3 n=normalize(cross(abs(dx.z)<abs(ex.z)?dx:ex,abs(dy.z)<abs(ey.z)?dy:ey));float a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283,R=.9,o=0.;for(int i=0;i<12;i++){float f=(float(i)+.5)/12.,t=a+float(i)*2.4;vec2 s=u+vec2(cos(t),sin(t))*f*R/q/pr.xy*.5;vec3 v=vp(s)-p;float l=length(v)+1e-4;o+=max(0.,dot(n,v)/l-.12)*smoothstep(R*2.2,0.,l);}gl_FragColor=vec4(vec3(mix(clamp(1.-o/12.*2.6,0.,1.),1.,smoothstep(70.,120.,q))),1.);}`, { d: { value: null }, px: { value: new T.Vector2() }, nf: { value: new T.Vector2() }, pr: { value: new T.Vector4() } });

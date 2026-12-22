@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 36 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 78 skins in 8 rarities. Modes: the island, Last Claw Royale, Find da Dino's and maps made by players.
+A 3D dinosaur survival game for phone and computer browsers. Tame and ride 36 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 80 skins in 8 rarities. The world is 10 km across, with Egypt, giant mansions, a candy land and a royale island of its own. Modes: the island, Last Claw Royale (40 fighters), Horde, Grand Prix, Dino Brawl, Find da Dino's and maps made by players.
 
 ## Put it online
 
@@ -16,6 +16,9 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/world.js` | Island, sea, sky and plants |
 | `js/places.js` | Camps, houses, Area 51, winter village, boss arena, royale towns |
 | `js/action.js` | Guns, raiders, chests, the Drowned King, both extra modes |
+| `js/lands.js` | Egypt, Goldcrest Hills, Sugarfang, Titan Island and the sky cannons |
+| `js/modes.js` | Horde, Dino Brawl and the Grand Prix |
+| `js/crazy.js` | Meteors, golden dinosaurs, jetpack, giant dinosaurs, the palace |
 | `js/maker.js` | Map Maker pieces, share codes and the ready-made maps |
 | `js/community.js` | Player skins and maps you have accepted into the game |
 | `lan-server.js` | Play on one network with no internet |
@@ -44,14 +47,15 @@ Players email codes to the address in `js/data.js` (`SUBMIT`). Paste a skin code
 
 ## Fangtide PLUS
 
-PLUS is a real-money membership, so the seller account must belong to an adult. Payments run through Gumroad, which charges the buyer, emails them a membership key, and pays you.
+PLUS is a real-money membership, so the seller account must belong to an adult. Payments run through [Polar](https://polar.sh), which charges the buyer, handles sales tax, gives them a membership key and pays you. Its starter plan takes 5% + 50 cents of each payment, plus 1.5% for cards from outside the US, so $2 a month leaves you about $1.40.
 
-1. On Gumroad make a **membership** product with a monthly and a yearly price.
-2. In its content, add the **License key** block. Gumroad shows the product ID there.
-3. In `js/config.js` fill in `plus.productId`, both prices and the product link, then commit.
-4. Buy one yourself, or use a 100% discount code, and paste the key into Shop > PLUS to test it.
+1. On Polar make an organization, then a benefit of the type **License Keys**. Leave the activation limit off.
+2. Make two subscription products, $2 monthly and $24 yearly, and add that benefit to both.
+3. Make a checkout link for each product.
+4. In `js/config.js` fill in `organizationId`, `benefitId`, both links and your portal address, then commit.
+5. Buy one yourself with a 100% discount code and paste the key into Shop > PLUS to test it.
 
-Perks: one free skin a day, 100 coins per 10 minutes of play, and 10,000 coins every 30 days. The numbers are at the top of `js/plus.js`. The game checks each key with Gumroad once a day and ends the perks when the membership ends. Coins from PLUS cannot be spent on capsules or wheels, because selling random prizes, above all to children, is restricted in some countries. Progress is stored in the player's browser, so someone technical can cheat their own save.
+Perks: one free skin a day, 100 coins per 10 minutes of play, and 10,000 coins every 30 days. The numbers are at the top of `js/plus.js`. The game checks each key with Polar once a day and ends the perks when the membership ends. Coins from PLUS cannot be spent on capsules or wheels, because selling random prizes, above all to children, is restricted in some countries. Progress is stored in the player's browser, so someone technical can cheat their own save.
 
 ## Sign in with Apple
 
