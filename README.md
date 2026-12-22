@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 36 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 81 skins in 8 rarities. The world is 10 km across, with Egypt, giant mansions, a candy land and a royale island of its own. Modes: the island, Last Claw Royale (40 fighters), Horde, Grand Prix, Dino Brawl, Find da Dino's and maps made by players.
+A 3D dinosaur survival game for phone and computer browsers. Tame and ride 42 species, raid houses, camps and a giant furniture warehouse, walk through rift gates into three dimensions, fight bosses, and collect 81 skins in 8 rarities. There are three worlds with 19 islands and 7 dimensions, joined by gates, boats and teleports. Modes: the island, Last Claw Royale (40 fighters), Horde, Grand Prix, Dino Brawl, Find da Dino's and maps made by players.
 
 ## Put it online
 
@@ -17,6 +17,7 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/places.js` | Camps, houses, Area 51, winter village, boss arena, royale towns |
 | `js/action.js` | Guns, raiders, chests, the Drowned King, both extra modes |
 | `js/lands.js` | Egypt, Goldcrest Hills, Sugarfang, Titan Island and the sky cannons |
+| `js/boats.js` | Boats and floating treasure |
 | `js/modes.js` | Horde, Dino Brawl and the Grand Prix |
 | `js/crazy.js` | Meteors, golden dinosaurs, jetpack, giant dinosaurs, the palace |
 | `js/maker.js` | Map Maker pieces, share codes and the ready-made maps |
