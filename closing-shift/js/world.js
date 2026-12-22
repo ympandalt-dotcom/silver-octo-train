@@ -20,7 +20,7 @@ function pile(x,z){const y=R()*6,at=(dx,h,dz,a=R()*6,p=0,r=0)=>mul(xf(x,0,z,y),x
 F.crate(at(.25,0,.1,.1));F.arm(at(-.4,0,-.35,.3));pick([F.draw,F.cab])(at(.45,0,.55,PI));F.cab(at(-.45,0,.5,PI/2));pick([F.tv,F.draw])(at(.3,.73,0));F.chair(at(-.35,.85,-.2,R()*6,PI*.9,.3));F.chair(at(-.5,1.2,.5,R()*6,.4));F.chair(at(.45,1.2,.3,R()*6,-.9,.5));if(R()<.7)F.table(at(0,1.05,.15,R()*6,.35,.25));if(R()<.5)F.lamp(at(.1,1.1,.1,R()*6,.5,.3));if(R()<.7)F.chair(at(-.85,0,-.05,R()*6,1.55))}
 
 let L=null;
-const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.92,.64],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:3,spd:3.65}];
+const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:3,spd:3.65}];
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const tile=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?1:L.T[z*L.N+x]};
 const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*L.N+x]};
@@ -90,7 +90,7 @@ const wide=bfs(dx+.5,Z0+5.5,new Int16Array(N*N),true),keep=new Uint8Array(N*N);w
 const faces=main.filter(plain).map(i=>{const x=i%N,z=i/N|0,w=D4.filter(([a,b])=>tile(x+a,z+b)===1&&tile(x-a,z-b)===0&&!L.C[(z+b)*N+x+a]);return w.length?{x,z,d:pick(w)}:null}).filter(Boolean);
 const pts=[{x:dx,z:Z0+5}],far=f0=>{let b=null,bs=-1;const q=f0?faces.filter(f0):faces;for(let i=0;i<90;i++){const f=pick(q);if(!f)return null;const s=min(...pts.map(p=>hypot(p.x-f.x,p.z-f.z)));if(s>bs){bs=s;b=f}}pts.push(b);return b};
 const mk=f=>({x:f.x+.5+f.d[0]*.5,z:f.z+.5+f.d[1]*.5,nx:-f.d[0],nz:-f.d[1],tx:f.x,tz:f.z,on:0,a:0});
-const s=far(f=>hypot(f.x-dx,f.z-Z0)>46);if(!s)return false;
+const s=far(f=>(q=>q>27&&q<44)(hypot(f.x-dx,f.z-Z0)));if(!s)return false;
 let nb=null;for(const[a,b]of nests.sort((p,q)=>hypot(q[0]-s.x,q[1]-s.z)-hypot(p[0]-s.x,p[1]-s.z)))for(let z=b-1;z<=b+1&&!nb;z++)for(let x=a-1;x<=a+1&&!nb;x++){if(tile(x,z)||L.C[z*N+x]!==2)continue;const w=D4.find(([p,q])=>tile(x+p,z+q)===1);if(w)nb={x,z,d:w}}
 if(!nb)return false;L.brk.push({...mk(nb),nest:1});pts.push(nb);for(let i=0;i<3;i++)L.brk.push(mk(far()));
 L.start=[s.x+.5,s.z+.5,atan2(-s.d[0],s.d[1])];L.lift={x:dx+.5,z:Z0+3,nx:0,nz:1,tx:dx,tz:Z0+3,open:0,glass:1};L.face=[dx+.5,Z0+3];
@@ -100,19 +100,23 @@ let np=0;for(let i=0;i<2500&&np<30;i++){const x=ri(3,N-4),z=ri(3,N-4);if(!free(x
 for(let i=0,n=0;i<2500&&n<100;i++){const x=ri(2,N-3),z=ri(2,N-3);if(!free(x,z,1))continue;n++;L.B[z*N+x]=1;const y=R()*6,f=pick(['chair','chair','chair','arm','arm','sofa','lamp','tv','draw','table','cab']);const sunk=R()<.2,up=R()<.06;F[f](up?xf(x+.5,2.69,z+.5,y,PI):xf(x+.5,sunk?-.28:0,z+.5,y,sunk?.2:0));if(!up)L.circ.push([x+.5,z+.5,f==='sofa'||f==='table'?.7:f==='arm'?.5:.33]);if(f==='chair'&&R()<.3&&!up)F.chair(xf(x+.5,.48,z+.5,y+.2,.06))}
 for(let i=0;i<N*N;i++)if(L.B[i]===2)L.B[i]=0;
 const z0=Array.from({length:225},()=>R()),zn=(x,z)=>{const a=x/8,b=z/8,i=floor(a),j=floor(b),f=a-i,g=b-j,q=(p,r)=>z0[(r*15+p)%225];return mix(mix(q(i,j),q(i+1,j),f),mix(q(i,j+1),q(i+1,j+1),f),g)};
-const pan=(x,z,f,y=2.7)=>{L.lights.push([x,z,f,1,1,.48]);y-=.012;const c=f===2?[.2,.18,.12]:[1,.98,.86];quad([[x-.48,y,z-.23],[x+.48,y,z-.23],[x+.48,y,z+.23],[x-.48,y,z+.23]],[0,-1,0],c,f===2?3:4,f===2?.5:1,f===1?1:f===2?.5:0)};
+const pan=(x,z,f,y=2.7)=>{L.lights.push([x,z,f,1,1,.48]);y-=.012;const c=f===2?[.2,.18,.12]:[1,.98,.86];quad([[x-.48,y,z-.23],[x+.48,y,z-.23],[x+.48,y,z+.23],[x-.48,y,z+.23]],[0,-1,0],c,f===2?3:4,f===2?.5:1,f===1?1:f===2?.5:0);const Q=xf(x,y,z);for(const s of[-1,1]){box(Q,0,-.006,s*.24,1.02,.03,.035,[.78,.75,.64]);box(Q,s*.495,-.006,0,.035,.03,.5,[.78,.75,.64])}};
 for(let z=2;z<N;z+=3)for(let x=2;x<N;x+=3)if(plain(z*N+x)){const near=hypot(x-L.start[0],z-L.start[1])<8,q=zn(x,z);if(near||q<.18+L.on*.55)pan(x+.5,z+.25,!near&&R()<.16?1:0);else if(R()<.6)pan(x+.5,z+.25,2)}
 for(const[x,z]of nests)L.lights.push([x+.5,z+.5,1,.35,0,0]);
 // storefront copy: an invented red barn front, lettering reversed
 const fx=dx+.5,fz=Z0+3,I=xf(fx,0,fz,PI),red=[.5,.13,.1],wh=[.8,.75,.62],prof=y=>y<2.9?7:y<4.2?mix(7,5.2,(y-2.9)/1.3):mix(5.2,2.2,(y-4.2)/1.2);
 for(let y=0;y<5.35;y+=.24){const w=prof(y+.1);if(y<2.4){for(const s of[-1,1])box(I,s*(1.35+w)/2,y+.12,-.16,w-1.35,.235,.3,shade(red,.85+R()*.25))}else box(I,0,y+.12,-.16,w*2,.235,.3,shade(red,.85+R()*.25))}
 for(const s of[-1,1]){box(I,s*7,1.45,-.24,.3,2.9,.42,wh);limb(ap(I,s*7,2.9,-.26),ap(I,s*5.2,4.2,-.26),.26,wh,.42);limb(ap(I,s*5.2,4.2,-.26),ap(I,s*2.2,5.38,-.26),.26,wh,.42);box(I,s*1.45,1.25,-.3,.22,2.5,.34,wh);
- for(const x of[3.1,5.1]){box(I,s*x,1.35,-.3,1.5,1.5,.05,[.03,.035,.04],3,.5,.5);for(const q of[-.78,0,.78])box(I,s*x+q,1.35,-.34,.09,1.62,.08,wh);for(const y of[.56,1.35,2.14])box(I,s*x,y,-.34,1.62,.09,.08,wh)}for(const[q,h]of[[4,0],[5.2,0],[4.6,.5]])rb(I,s*q,.25+h,-.85,1.1,.5,.62,.07,[.68,.52,.24]);L.circ.push([fx+4*s,fz+.85,.55],[fx+5.2*s,fz+.85,.55]);
- tube(mul(I,xf(s*2.1,2.75,-.5)),.16,.07,0,.18,12,[.15,.2,.15]);L.lights.push([fx+s*1.6,fz+1.1,0,1.1,0,0])}
+ for(const x of[3.1,5.1]){box(I,s*x,1.35,-.3,1.5,1.5,.05,[.03,.035,.04],3,.5,.5);for(const q of[-.78,0,.78])box(I,s*x+q,1.35,-.34,.09,1.62,.08,wh);for(const y of[.56,1.35,2.14])box(I,s*x,y,-.34,1.62,.09,.08,wh)}for(const[q,h]of[[4,0],[5.2,0],[4.6,.5]])rb(I,s*q,.25+h,-.85,1.1,.5,.62,.07,[.68,.52,.24]);L.circ.push([fx+4*s,fz+.85,.55],[fx+5.2*s,fz+.85,.55]);rct(floor(fx+4.6*s-1.7),fz,floor(fx+4.6*s+1.7),fz+1,i=>L.B[i]=1);
+ tube(mul(I,xf(s*2.1,2.75,-.5)),.16,.07,0,.18,12,[.15,.2,.15]);L.lights.push([fx+s*1.6,fz+1.1,0,2.3,0,0],[fx+s*5,fz+3.4,0,.8,0,0])}
 box(I,0,2.52,-.3,3.1,.16,.36,wh);for(let i=0;i<3;i++)L.rects.push([fx-7,fz-1,fx-1.35,fz+.32],[fx+1.35,fz-1,fx+7,fz+.32]);L.rects.length=2;
 quad([[fx-1.6,.02,fz+.5],[fx+1.6,.02,fz+.5],[fx+1.6,.02,fz+2],[fx-1.6,.02,fz+2]],[0,1,0],[.25,.2,.14],8);
 // an audience of armchairs, all facing the doors
-for(let r=0;r<5;r++)for(let q=-4;q<=4;q++){if(!q||R()<.14)continue;const x=fx+q*1.85+(R()-.5)*.25,z=fz+6.6+r*2.3+(R()-.5)*.3,y=atan2(fx-x,z-fz)+(R()-.5)*.25,sk=R()<.16;if(tile(x,z))continue;(R()<.8?F.arm:F.chair)(xf(x,sk?-.3:0,z,y,sk?.18:0));L.circ.push([x,z,.52]);L.B[floor(z)*N+floor(x)]=1;L.V[floor(z)*N+floor(x)]=1}
+for(let r=0;r<5;r++)for(let q=-4;q<=4;q++){if(!q||R()<.14)continue;const x=fx+q*1.85+(R()-.5)*.25,z=fz+6.6+r*2.3+(R()-.5)*.3,y=atan2(fx-x,z-fz)+(R()-.5)*.25,sk=R()<.16;if(tile(x,z))continue;(R()<.8?F.arm:F.chair)(xf(x,sk?-.3:0,z,y,sk?.18:0));L.circ.push([x,z,.52]);L.V[floor(z)*N+floor(x)]=1;rct(floor(x-1),floor(z-1),floor(x+1),floor(z+1),(i,p,q)=>{if(hypot(p+.5-x,q+.5-z)<.8)L.B[i]=1})}
+// a trail of the shop's red carpet and backwards signs leads from the start to the copy
+{const P=[];let x=s.x,z=s.z;const m=new Int16Array(N*N);bfs(dx+.5,Z0+5.5,m);while(P.length<400){const d=m[z*N+x];P.push([x,z,d]);if(d<=0)break;const n=D4.find(([a,b])=>m[(z+b)*N+x+a]===d-1);if(!n)break;x+=n[0];z+=n[1]}
+let ls=-9;P.forEach(([x,z,d],i)=>{const nx=P[i+1];if(!nx||L.Fs[z*N+x]===4)return;const near=d<34;if(near||i%9<5)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const j=(z+b)*N+x+a;if(!T[j]&&!L.C[j]&&L.Fs[j]===0&&((!a&&!b)||near&&R()<.93||R()<.6)){L.Fs[j]=3;if(near&&d<26)L.St[j]=1}}
+ if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hypot(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
 return true}
 
 function gen(k,ending){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===1?420000:260000);base(k);if(k===1?maze():(store(k===2,ending),true))break}

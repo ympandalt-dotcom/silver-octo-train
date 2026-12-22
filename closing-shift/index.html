@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Closing shift</title>
-<meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. A foam-headed store mascot hunts by sight and a giant germ colony hunts by sound. Grainy camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
+<meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. A foam-headed store mascot hunts by sight and a giant germ colony hunts by sound. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Bowlby+One&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--y:#e9d27c;--ink:#fbf3d3;--bg:#161205;--red:#e5402a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'VCR OSD Mono',VT323,monospace;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:700 16px Archivo,system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:400 15px 'VCR OSD Mono',VT323,monospace;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 </style>
@@ -20,36 +21,38 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <canvas id="c" aria-label="First-person game view"></canvas>
 
 <style>
-#hud{position:fixed;inset:0;pointer-events:none;font:22px/1.1 VT323,monospace;color:#fff;text-shadow:0 1px 3px #000}
+#hud{position:fixed;inset:0;pointer-events:none;font:17px/1.25 'VCR OSD Mono',VT323,monospace;color:#fff;text-shadow:0 1px 3px #000}
 #tl{position:absolute;left:16px;top:14px}#tl i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:7px}
 #tr{position:absolute;right:16px;top:14px;text-align:right}
 #bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:8px;vertical-align:-3px}
 #bars b{width:6px;background:#fff;opacity:.25}#bars b.on{opacity:1}
-#pause{pointer-events:auto;position:absolute;right:8px;top:34px;width:72px;height:44px;border:0;background:none;font:22px VT323,monospace;text-shadow:0 1px 3px #000}
+#pause{pointer-events:auto;position:absolute;right:8px;top:34px;width:72px;height:44px;border:0;background:none;font:17px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000}
 #goal{position:absolute;left:16px;top:42px;max-width:60vw}
-#cap{position:absolute;left:16px;right:16px;top:120px;text-align:center;font-size:24px}
+#cap{position:absolute;left:16px;right:16px;top:120px;text-align:center;font-size:18px}
 #cap span{background:#000a;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#snd{position:absolute;left:16px;right:16px;top:92px;text-align:center;font-size:20px;color:var(--y)}
-#sta{position:absolute;left:50%;bottom:14px;width:120px;margin-left:-60px;height:4px;background:#fff3;opacity:0;transition:opacity .3s}#sta b{display:block;height:100%;background:#fff}
+#snd{position:absolute;left:16px;right:16px;top:92px;text-align:center;font-size:15px;color:var(--y)}
+#sta{position:absolute;left:50%;bottom:30px;width:120px;margin-left:-60px;height:4px;background:#fff3;opacity:0;transition:opacity .3s}#sta b{display:block;height:100%;background:#fff}
+#date{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;white-space:pre}
 #use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:52px;padding:0 22px;border:0;border-radius:6px;background:var(--y);color:#1b1503}
 #btn{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:26px;display:flex;gap:10px}
-#btn button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #fff9;background:#0006;font-size:14px;padding:0}
+#btn button{pointer-events:auto;width:62px;height:62px;border-radius:50%;border:2px solid #fff9;background:#0006;font-size:13px;padding:0}
 #btn button.on{background:#fbf3d3;color:#1b1503}
 #joy{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;left:92px;bottom:96px;margin:0 0 -60px -60px;opacity:.5}
 #joy.run{border-color:var(--red)}#joy b{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff8}
-#keys{position:absolute;left:16px;bottom:14px;font-size:20px;opacity:.8}
+#keys{position:absolute;left:16px;bottom:14px;font-size:14px;opacity:.8}
 @media(hover:hover) and (pointer:fine){#joy,#btn{display:none}}
 @media(hover:none),(pointer:coarse){#keys{display:none}}
 @media(max-height:480px){#cap{top:84px}#snd{top:116px}#use{top:50%}}
 </style>
 <div id="hud" hidden>
-  <div id="tl"><i></i>REC <span id="clk">00:00</span></div>
+  <div id="tl"><i></i>REC SP <span id="clk">00:00</span></div>
   <div id="goal"></div>
   <button id="pause" aria-label="Pause">Pause</button>
   <div id="tr"><span>Signal<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></span></div>
   <div id="snd" role="status"></div>
   <div id="cap" role="status"></div>
   <button id="use" hidden>Use</button>
+  <div id="date"></div>
   <div id="sta"><b></b></div>
   <div id="joy"><b></b></div>
   <div id="btn"><button id="bT">Tape</button><button id="bC">Duck</button><button id="bL" class="on">Light</button></div>
@@ -59,15 +62,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <style>
 .scr{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(20px,5vw) 26px;background:linear-gradient(#0000 20%,#120e02e8 68%)}
 .scr>div{max-width:560px;width:100%}
-.scr h1{font:400 clamp(44px,13vw,84px)/.95 "Bowlby One",Archivo,sans-serif;color:var(--y);margin:0 0 12px}
-.scr h2{font:400 34px/1.05 "Bowlby One",Archivo,sans-serif;color:var(--y);margin:0 0 10px}
+.scr h1{font:400 clamp(38px,11vw,72px)/1 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 12px}
+.scr h2{font:400 26px/1.15 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 10px}
 .scr p{margin:0 0 14px;max-width:46ch}
 .scr .go{min-height:54px;padding:0 26px;border:0;border-radius:6px;background:var(--y);color:#1b1503;font-size:18px;margin:0 8px 10px 0}
 .scr .alt{min-height:54px;padding:0 20px;border:2px solid #e9d27c99;border-radius:6px;background:#0005;margin:0 0 10px}
-.scr small{display:block;font-size:14px;color:#d8cc9f;margin-top:6px}
+.scr small{display:block;font-size:13px;color:#d8cc9f;margin-top:6px}
 .full{background:#0c0902e6;justify-content:center}
 label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width:22px;height:22px;accent-color:var(--y)}label input[type=range]{flex:1;height:44px;max-width:240px}
-#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;font:22px VT323,monospace;color:#e9d27c}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;font:22px 'VCR OSD Mono',VT323,monospace;color:#e9d27c}
 </style>
 <div id="fade"></div>
 <section class="scr" id="title"><div>
@@ -83,6 +86,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <label><input type="checkbox" id="oC" checked>Sound captions</label>
   <label for="oS">Look speed <input type="range" id="oS" min="0.4" max="2.2" step="0.1" value="1"></label>
   <label for="oV">Volume <input type="range" id="oV" min="0" max="1" step="0.05" value="0.8"></label>
+  <label for="oK">Tape effect <input type="range" id="oK" min="0" max="1" step="0.05" value="0.8"></label>
   <button class="go" id="res">Resume</button><button class="alt" id="quit">Quit to title</button>
 </div></section>
 <section class="scr full" id="dead" hidden><div>

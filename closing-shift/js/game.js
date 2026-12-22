@@ -1,5 +1,5 @@
 /* ---------- audio ---------- */
-let ac=null,mas,hum,drone,wet,nb;const opt={f:matchMedia('(prefers-reduced-motion:reduce)').matches,c:true,s:1,v:.8};
+let ac=null,mas,hum,drone,wet,nb;const opt={k:.8,f:matchMedia('(prefers-reduced-motion:reduce)').matches,c:true,s:1,v:.8};
 try{Object.assign(opt,JSON.parse(localStorage.getItem('shift-opt')||'{}'))}catch{}
 function audio(){if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
 mas=ac.createGain();mas.gain.value=opt.v;const cp=ac.createDynamicsCompressor();mas.connect(cp);cp.connect(ac.destination);
@@ -35,13 +35,13 @@ gulp(){if(!ac)return;S.roar(G.x,G.z,1.6);nz(mas,1,900,1.7,2.2,'lowpass',2,0,90);
 warp(){if(ac){nz(mas,1,200,2.2,1.4,'bandpass',2,0,2600);tn(mas,1,60,2.4,.7,'sine',0,240)}}};
 
 /* ---------- state ---------- */
-const G={mode:'title',x:0,z:0,y:1.6,yaw:0,pi:0,ph:0,duck:false,torch:true,sta:1,t:0,time:0,st:0,pw:1,flk:1,k:1,deaths:0,rip:0,near:0,red:0,ty:0,tp:0};let save=1;
+const G={mode:'title',ex:1,x:0,z:0,y:1.6,yaw:0,pi:0,ph:0,duck:false,torch:true,sta:1,t:0,time:0,st:0,pw:1,flk:1,k:1,deaths:0,rip:0,near:0,red:0,ty:0,tp:0};let save=1;
 try{save=+localStorage.getItem('shift-lvl')||1}catch{}
 const inp={x:0,y:0,run:false},K={};
 const cap=(s,d=4)=>{$('cap').innerHTML='<span></span>';$('cap').firstChild.textContent=s;cap.t=d};
 const snd=(s,x,z)=>{if(!opt.c)return;let w='';if(x!=null){const a=atan2(x-G.x,-(z-G.z))-G.yaw,c=cos(a),q=sin(a);w=c>.7?', ahead':c<-.7?', behind you':q>0?', right':', left'}$('snd').textContent='['+s+w+']';snd.t=2.2};
 const later=[],wait=(s,f)=>later.push([G.t+s,f,G.k]),done=()=>L.brk.filter(b=>b.on).length;
-function goal(){const n=done(),m=L.brk.length;let s;if(L.k===0)s=G.ending?'Leave by the front door':'Check the noise in the stockroom';else if(n<m)s=(L.k===1?'Find the breakers ':'Find the shop keys ')+n+'/'+m;else s=L.k===1?'Go to the barn doors':L.lift.open?'Get to the soft wall':'Open the stockroom';$('goal').textContent=s;$('tr').style.visibility=L.k?'visible':'hidden'}
+function goal(){const n=done(),m=L.brk.length;let s;if(L.k===1&&!L.found&&!n)s='Follow the red carpet';else if(L.k===0)s=G.ending?'Leave by the front door':'Check the noise in the stockroom';else if(n<m)s=(L.k===1?'Shop doors: no power. Breakers ':'Find the shop keys ')+n+'/'+m;else s=L.k===1?'Go to the barn doors':L.lift.open?'Get to the soft wall':'Open the stockroom';$('goal').textContent=s;$('tr').style.visibility=L.k?'visible':'hidden'}
 
 function spot(far,map,near){const N=L.N;let b=null,bs=-1e9;for(let i=0;i<400;i++){const x=floor(random()*N),z=floor(random()*N),d=map[z*N+x];if(d<far||los(x+.5,z+.5,G.x,G.z))continue;const s=-abs(d-far-(near||6))-random()*8;if(s>bs){bs=s;b=[x+.5,z+.5]}}return b}
 function resetE(far=16){bfs(G.x,G.z,L.pd);const b=spot(far,L.pd)||spot(8,L.pd)||[L.start[0],L.start[1]];Object.assign(E,{on:true,x:b[0],z:b[1],yaw:0,mode:'stalk',fold:1,lamp:0,ph:0,t:0,lost:0,keep:12,seen:0,open:0,tilt:0,step:0,base:0,map:null})}
@@ -49,7 +49,7 @@ function resetC(far=20){const m=bfs2(G.x,G.z),b=spot(far,m)||spot(10,m)||[G.x+9,
 const m2=[];function bfs2(x,z,o){o=o||(m2[L.k]?.length===L.N*L.N?m2[L.k]:m2[L.k]=new Int16Array(L.N*L.N));bfs(x,z,o,true);return o}
 
 function enter(k,ending=false,keep=null){$('fade').style.opacity=1;$('fade').textContent=k===1?'Building the rooms…':'';G.mode='load';setTimeout(()=>{seed=(random()*1e9)|0;G.ending=ending;G.k=k;gen(k,ending);if(keep)keep.slice(0,L.brk.length).forEach((o,i)=>L.brk[i].on=L.brk[i].a=o);place();show(null);$('fade').style.opacity=0;$('fade').textContent='';
- cap(k===1?'This is not the stockroom.':k===2?'It copied the shop. It got the words backwards.':ending?'The shop. The plinth is empty.':'Closing time. Something fell over in the stockroom, at the back.',5)},560)}
+ cap(k===1?'This is not the stockroom. That carpet is ours, though.':k===2?'It copied the shop. It got the words backwards.':ending?'The shop. The plinth is empty.':'Closing time. Something fell over in the stockroom, at the back.',5)},560)}
 function place(){[G.x,G.z,G.yaw]=L.start;G.pi=0;G.duck=false;G.sta=1;G.pw=1;G.st=.35;G.red=0;G.ty=G.yaw;G.tp=0;G.rip=L.k===1?1:0;G.dark=0;later.length=0;E.on=C.on=Vf.on=false;Vf.cd=25;Vf.done=false;G.evt=L.k?14:5;G.hard=0;
  if(L.k){resetE(22);if(L.k===2||done()>1)resetC(24)}else if(!G.ending)Object.assign(E,{on:true,x:L.plinth[0],z:L.plinth[1],yaw:PI,mode:'statue',fold:1,lamp:0,ph:0,open:0,tilt:0,base:.34});
  G.mode='play';goal();btns()}
@@ -69,6 +69,7 @@ function use(){const u=G.use;if(!u||G.mode!=='play')return;
  if(u.t==='l'){L.lift.open=.01;S.clunk(u.o.x,u.o.z);snd(L.k===1?'the doors slide open':'the shutter rolls up');noise(u.o.x,u.o.z,18);if(L.door){for(const i of L.door.i)L.T[i]=0;goal()}}
  if(u.t==='x'){if(G.ending)end();else cap('Locked for the night. The noise came from the stockroom, behind Lou.')}}
 function end(){G.mode='end';S.sting();$('fade').style.opacity=1;try{localStorage.setItem('shift-lvl',1)}catch{}save=1;setTimeout(()=>{$('dh').textContent='You made it outside';$('dp').textContent='The street is carpeted. It has always been carpeted, hasn’t it? Time: '+clk()+'. Caught '+G.deaths+(G.deaths===1?' time.':' times.');$('again').textContent='Play again';G.won=true;show('dead')},1600)}
+const stamp=()=>{const m=23*60+12+floor(G.time/60),h=floor(m/60)%24;return'OCT.'+(m>=1440?14:13)+' 1990  '+(h<12?'AM':'PM')+String(h%12||12).padStart(2,' ')+':'+String(m%60).padStart(2,'0')};
 const clk=()=>String(G.time/60|0).padStart(2,'0')+':'+String(G.time%60|0).padStart(2,'0');
 function die(by){G.mode='die';G.by=by;G.dt=0;G.deaths++;if(by==='lou'){S.scream();E.fold=0;E.lamp=1;E.yaw=G.yaw+PI;E.x=G.x+sin(G.yaw)*.86;E.z=G.z-cos(G.yaw)*.86;C.on=false}else{S.gulp();C.yaw=G.yaw+PI;C.trail=[];C.x=G.x+sin(G.yaw)*1.7;C.z=G.z-cos(G.yaw)*1.7;E.on=false}try{navigator.vibrate?.(600)}catch{}}
 function died(){G.won=false;const n=done(),w=L.k===1?'breaker':'key',l=G.by==='lou';$('dh').textContent=l?'Lou thinks you look tired':'You are part of the Culture';$('dp').textContent=(n?'You keep the '+(n===1?w:n+' '+w+'s')+' you found. ':'')+(l?'Lou hunts by sight. Break his line of sight, duck behind something low, or crawl: he does not fit.':'The Culture is blind. It hears running from far away and walking up close. Stop, duck and let it pass.');$('again').textContent='Try again';show('dead')}
@@ -106,11 +107,13 @@ $('use').hidden=!G.use;if(G.use)$('use').textContent=G.use.lab;
 G.near=0;if(G.noise)noise(G.x,G.z,G.noise);
 if(E.on&&L.k)foe(dt);if(G.mode!=='play')return;if(C.on)creep(dt);if(G.mode!=='play')return;
 if(L.k)scares(dt);
+if(L.k===1&&!L.found&&hypot(G.x-L.face[0],G.z-L.face[1])<21&&hgt(G.x,G.z)>5&&los(G.x,G.z,L.face[0],L.face[1]+1)){L.found=1;goal();S.sting();cap('That is our shop. Down here. With the sign on backwards.',6)}
+{const q=clamp(1.42-lightAt(G.x,G.z)*G.pw*.75,.8,1.4);G.ex+=(q-G.ex)*min(1,dt*1.6)}
 if((hb-=dt)<0){hb=mix(1.1,.38,G.near);if(G.near>.05)S.beat(.25+G.near*.8)}
 L.tick-=dt;if(L.k&&L.tick<0){L.tick=.2;let o=null,d=1e9;const rest=L.brk.filter(b=>!b.on);for(const q of rest.length?rest:[L.k===2&&L.lift.open?L.soft:L.lift]){const e=hypot(q.x-G.x,q.z-G.z);if(e<d){d=e;o=q}}const f=((o.x-G.x)*s-(o.z-G.z)*c)/(d||1),v=clamp(1.08-d/(L.k===1?62:34))*(.4+.6*(f*.5+.5))*(d<3?1.4:1)-G.st*.3;[...$('bars').children].forEach((b,i)=>b.className=v*5>i+.35?'on':'');bz-=.2;if(bz<0){bz=.9;if(d<13&&rest.length)L.k===1?S.buzz(o.x,o.z):S.key(o.x,o.z,.35)}}
 if(ac){const q=lightAt(G.x,G.z)*G.pw,n=ac.currentTime;hum.gain.setTargetAtTime(clamp(q*.9,.03,.6)*(L.k===1?1:.55),n,.12);drone.gain.setTargetAtTime(.12+G.near*.7,n,.3);const d=C.on?hypot(C.x-G.x,C.z-G.z):99,w=clamp(1.1-d/13);wet.g.gain.setTargetAtTime(w*w*(.5+.4*sin(G.t*5)),n,.08);wet.g2.gain.setTargetAtTime(w*w*1.6,n,.1)}
 G.st+=((G.near>.35?(G.near-.35)*.7:0)-G.st)*min(1,dt*3);
-$('clk').textContent=clk();$('sta').style.opacity=G.sta<.98?1:0;$('sta').firstChild.style.width=G.sta*100+'%';$('sta').firstChild.style.background=G.tired?'#e5402a':'#fff'}
+$('clk').textContent='0:'+clk();$('date').textContent=stamp();$('sta').style.opacity=G.sta<.98?1:0;$('sta').firstChild.style.width=G.sta*100+'%';$('sta').firstChild.style.background=G.tired?'#e5402a':'#fff'}
 
 // quiet things in the real shop
 function shop(dt){const v=E.on&&inView(E.x,E.z)&&los(E.x,E.z,G.x,G.z);
@@ -156,14 +159,17 @@ for(const b of L.brk){if(b.key){if(b.on)continue;const T=xf(b.x,.72+.03*sin(G.t*
  const T=xf(b.x,1.35,b.z,atan2(b.nx,-b.nz));rb(T,0,0,-.06,.44,.62,.12,.02,[.4,.42,.4],3);rb(T,0,0,-.125,.36,.54,.02,.01,[.27,.29,.28],3);for(const s of[-1,1])box(T,s*.12,.18,-.14,.07,.03,.01,[.8,.75,.5]);const h=mul(T,xf(0,0,-.13,0,mix(-.7,.7,b.a)));box(h,0,0,-.1,.05,.05,.2,[.7,.12,.08]);rb(h,0,0,-.2,.17,.06,.06,.025,[.8,.14,.09],3);box(T,0,.36,-.05,.12,.1,.1,b.on?[.2,1,.35]:shade([1,.13,.05],sin(G.t*4)>0||opt.f?1:.35),4,0,0)}
 if(L.lift){const l=L.lift,o=l.open,T=xf(l.x,0,l.z+(l.shut?-.06:.06),atan2(l.nx,-l.nz));if(l.shut){for(let i=0;i<10;i++){const y=.105+i*.21+o*2.1;if(y<2.2)rb(T,0,y,0,2,.2,.05,.02,[.5,.5,.47],3)}box(T,1.25,1.3,-.03,.16,.26,.06,all?[.3,1,.4]:[.9,.12,.05],4,0,0)}
  else{for(const s of[-1,1]){const x=s*(.62+o*1.1),k=all?[.95,.8,.5]:[.035,.04,.05];if(o<.98){box(T,x,1.2,-.02,1.2,2.4,.03,k,all?4:3,0,0);for(const q of[-.58,.58])box(T,x+q,1.2,-.04,.08,2.4,.08,[.72,.68,.56]);for(const y of[.08,1.05,2.36])box(T,x,y,-.04,1.2,.1,.08,[.72,.68,.56]);box(T,s*(.12+o*1.1),1.15,-.12,.04,.5,.05,[.85,.75,.45])}}if(o)box(T,0,1.2,.05,2.6,2.4,.01,[1,.9,.62],4,0,0);
-  sign(xf(l.x,3.28,l.z+.36,PI),5.6,1.4,'main',true,all?1.4+.2*sin(G.t*17)*(opt.f?0:1):0)}}
+  sign(xf(l.x,3.28,l.z+.36,PI),5.6,1.4,'main',true,all?1.5+.2*sin(G.t*17)*(opt.f?0:1):1.55)}}
 for(const[x,z,y]of L.tape){const T=xf(x,.012,z,y),c=[.25,.55,.95];box(T,0,0,.05,.07,.004,.6,c);for(const s of[-1,1])box(mul(T,xf(s*.1,0,-.16,s*-.75)),0,0,0,.07,.005,.34,c)}
 if(E.on&&hypot(E.x-G.x,E.z-G.z)<36)mascot();if(C.on&&hypot(C.x-G.x,C.z-G.z)<30)culture();if(Vf.on)figure()}
-let fw=0,fh=0,ms,fb,ft,mfb,rq=1,shq=true;
+let fw=0,fh=0,ms,fb,ft,mfb,rq=1,shq=true,dt2,gt,gf,tw=0,th=0;
 function size(){const q=min(devicePixelRatio||1,1.6)*rq,w=max(2,Math.round(innerWidth*q)),h=max(2,Math.round(innerHeight*q));if(w===fw&&h===fh)return;fw=cv.width=w;fh=cv.height=h;
-for(const x of ms||[])gl.deleteRenderbuffer(x);if(ft)gl.deleteTexture(ft);if(fb){gl.deleteFramebuffer(fb);gl.deleteFramebuffer(mfb)}
+for(const x of ms||[])gl.deleteRenderbuffer(x);for(const x of[ft,dt2,gt])if(x)gl.deleteTexture(x);if(gf)gl.deleteFramebuffer(gf);if(fb){gl.deleteFramebuffer(fb);gl.deleteFramebuffer(mfb)}
 const n=min(4,gl.getParameter(gl.MAX_SAMPLES));ms=[gl.createRenderbuffer(),gl.createRenderbuffer()];mfb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,mfb);[[gl.RGBA8,gl.COLOR_ATTACHMENT0],[gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT]].forEach(([f,a],i)=>{gl.bindRenderbuffer(gl.RENDERBUFFER,ms[i]);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,f,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,a,gl.RENDERBUFFER,ms[i])});
-ft=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ft);gl.texStorage2D(gl.TEXTURE_2D,1+floor(Math.log2(max(w,h))),gl.RGBA8,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0)}
+ft=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ft);gl.texStorage2D(gl.TEXTURE_2D,1+floor(Math.log2(max(w,h))),gl.RGBA8,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0);
+const T2=(u,f,w,h,m)=>{const x=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,x);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,m],[gl.TEXTURE_MAG_FILTER,m],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return x};
+dt2=T2(8,gl.DEPTH_COMPONENT24,w,h,gl.NEAREST);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dt2,0);
+const q2=min(1,960/max(w,h));tw=Math.round(w*q2);th=Math.round(h*q2);gt=T2(9,gl.RGBA8,tw,th,gl.LINEAR);gf=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,gf);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,gt,0)}
 function scene(x,z,yaw,far){gl.bindVertexArray(vao);const s=sin(yaw),c=cos(yaw);for(const[a,b,o,n]of L.ch){const dx=a-x,dz=b-z,d=hypot(dx,dz);if(d>far+9||(d>10&&dx*s-dz*c<-8.6))continue;gl.drawArrays(gl.TRIANGLES,o,n)}if(DYN.n){gl.bindVertexArray(dao);gl.drawArrays(gl.TRIANGLES,0,DYN.n)}}
 function draw(){if(!L)return;size();const asp=fw/fh,vf=(asp<1?76:62)*PI/180,py=1/Math.tan(vf/2),px=py/asp;G.hf=Math.atan(1/px);
 const sh=opt.f?.2:1,dg=G.mode==='die';let yaw=G.yaw,pi=G.pi,ro=sin(G.ph*PI)*.006*sh+sin(G.t*.6)*.006,ey=G.y+sin(G.ph*PI*2)*.032*(G.duck?.5:1)*sh,ex=G.x,ez=G.z;if(dg){pi=mix(G.pi,0,clamp(G.dt*9));const a=G.by==='cul'?.05:.07;yaw+=(random()-.5)*a*sh;pi+=(random()-.5)*a*sh;ro+=(random()-.5)*.09*sh;if(G.by==='cul'){const m=sst(.25,1.3,G.dt)*1.5;ex+=sin(G.yaw)*m;ez-=cos(G.yaw)*m}}
@@ -173,11 +179,12 @@ const k60=.6*2;gl.enable(gl.DEPTH_TEST);
 if(tOn&&shq){gl.bindFramebuffer(gl.FRAMEBUFFER,smf);gl.viewport(0,0,SMS,SMS);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P3.p);const u=P3.u;v3(u.eye,to);v3(u.cR,TD.r);v3(u.cU,TD.u);v3(u.cF,neg(TD.b));gl.uniform2f(u.pr,k60,k60);scene(ex,ez,G.ty,15)}
 gl.bindFramebuffer(gl.FRAMEBUFFER,mfb);gl.viewport(0,0,fw,fh);gl.clearColor(0,0,0,1);gl.clear(16640);gl.useProgram(P1.p);const u=P1.u;
 v3(u.eye,[ex,ey,ez]);v3(u.cR,D.r);v3(u.cU,D.u);v3(u.cF,neg(D.b));v3(u.tint,L.tint);v3(u.lampP,E.on&&E.lp||[0,-99,0]);v3(u.lampC,[1,.5,.2]);v3(u.tp,to);v3(u.tR,TD.r);v3(u.tU,TD.u);v3(u.tF,neg(TD.b));gl.uniform2f(u.pr,px,py);
-for(const[k,v]of Object.entries({siz:L.N,t:G.t%1000,pw:G.pw,flk:G.flk,torch:tOn*(dg?.8:1),lampI:E.on?E.lamp*(dg?1.4:.8):0,here:clamp(.2+lightAt(clamp(G.x,0,L.N-1),clamp(G.z,0,L.N-1))),rip:G.rip*(opt.f?.1:.5),shOn:shq?1:0,stripH:L.strip}))gl.uniform1f(u[k],v);
+for(const[k,v]of Object.entries({siz:L.N,t:G.t%1000,pw:G.pw,flk:G.flk,torch:tOn*(dg?.8:1),lampI:E.on?E.lamp*(dg?1.4:.8):0,here:clamp(.2+lightAt(clamp(G.x,0,L.N-1),clamp(G.z,0,L.N-1))),rip:G.rip*(opt.f?.1:.5),shOn:shq?1:0,stripH:L.strip,expo:G.mode==='title'?1:G.ex}))gl.uniform1f(u[k],v);
 for(const[k,v]of[['tW',1],['tC',2],['tL',3],['tM',4],['tS',5],['tE',6],['tD',7]])gl.uniform1i(u[k],v);
 scene(ex,ez,yaw,64);
-gl.bindFramebuffer(gl.READ_FRAMEBUFFER,mfb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb);gl.blitFramebuffer(0,0,fw,fh,0,0,fw,fh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ft);gl.generateMipmap(gl.TEXTURE_2D);
-gl.useProgram(P2.p);const w=P2.u;gl.uniform1i(w.s,0);gl.uniform1f(w.t,G.t%60);gl.uniform1f(w.st,(dg?clamp(G.dt-.9)*1.8+.1:G.st)*(opt.f?.35:1));gl.uniform1f(w.red,dg?clamp(G.dt-.5)*.7:0);gl.uniform2f(w.rs,fw,fh);gl.drawArrays(gl.TRIANGLES,0,3)}
+gl.bindFramebuffer(gl.READ_FRAMEBUFFER,mfb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fb);gl.blitFramebuffer(0,0,fw,fh,0,0,fw,fh,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,gf);gl.viewport(0,0,tw,th);gl.disable(gl.DEPTH_TEST);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,ft);gl.generateMipmap(gl.TEXTURE_2D);
+gl.useProgram(P2.p);let w=P2.u;gl.uniform1i(w.s,0);gl.uniform1i(w.z,8);gl.uniform1f(w.ao,shq?1:0);gl.uniform2f(w.pr,px,py);gl.uniform1f(w.red,dg?clamp(G.dt-.5)*.7:0);gl.uniform2f(w.rs,fw,fh);gl.drawArrays(gl.TRIANGLES,0,3);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,fw,fh);gl.useProgram(P4.p);w=P4.u;gl.uniform1i(w.s,9);gl.uniform1f(w.t,G.t%600);gl.uniform1f(w.k,opt.k);gl.uniform1f(w.calm,opt.f?.25:1);gl.uniform1f(w.st,(dg?clamp(G.dt-.9)*1.8+.1:G.st)*(opt.f?.35:1));gl.uniform2f(w.rs,tw,th);gl.drawArrays(gl.TRIANGLES,0,3)}
 
 let last=0,slow=0,held=false;
 function frame(n){requestAnimationFrame(frame);if(held)return;const raw=(n-last)/1000;last=n;
@@ -216,7 +223,7 @@ $('pause').onclick=pause;$('res').onclick=resume;
 const quit=()=>{ac?.resume();if(ac){hum.gain.value=.1;wet.g.gain.value=wet.g2.gain.value=0}$('fade').style.opacity=1;G.mode='load';setTimeout(title,500)};$('quit').onclick=$('dq').onclick=quit;
 const fresh=k=>{audio();G.time=0;G.deaths=0;G.told=G.told2=0;Vf.a=0;enter(k)};$('start').onclick=()=>fresh(0);$('cont').onclick=()=>fresh(2);
 $('again').onclick=()=>{if(G.won)fresh(0);else enter(G.k,false,L.brk.map(b=>b.on).sort((a,b)=>b-a))};
-$('oF').checked=opt.f;$('oC').checked=opt.c;$('oS').value=opt.s;$('oV').value=opt.v;
-const so=()=>{opt.f=$('oF').checked;opt.c=$('oC').checked;opt.s=+$('oS').value;opt.v=+$('oV').value;if(mas)mas.gain.value=opt.v;try{localStorage.setItem('shift-opt',JSON.stringify(opt))}catch{}};for(const i of['oF','oC','oS','oV'])$(i).oninput=so;
+$('oF').checked=opt.f;$('oC').checked=opt.c;$('oS').value=opt.s;$('oV').value=opt.v;$('oK').value=opt.k;
+const so=()=>{opt.k=+$('oK').value;opt.f=$('oF').checked;opt.c=$('oC').checked;opt.s=+$('oS').value;opt.v=+$('oV').value;if(mas)mas.gain.value=opt.v;try{localStorage.setItem('shift-opt',JSON.stringify(opt))}catch{}};for(const i of['oF','oC','oS','oV','oK'])$(i).oninput=so;
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
 title();requestAnimationFrame(frame);
