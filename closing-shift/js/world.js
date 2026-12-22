@@ -39,6 +39,9 @@ const N=L.N,mx=x=>copy?N-x:x,my=y=>copy?-y:y,rm=(a,b,c,d,...r)=>{const x0=copy?N
 rm(6,14,37,37,4.4,1,3,1);rm(20,14,23,37,4.4,1,1,1);rm(6,26,37,29,4.4,1,1,1);rm(6,36,37,37,4.4,1,1,1);
 rm(6,4,19,11,3,2,2,2);rm(11,12,12,13,2.1,2,2,2);
 L.soft={x:mx(copy?12:15),z:4};L.exit={x:mx(22),z:38,nx:0,nz:-1};L.start=ending?[mx(15),5.6,PI]:[22,copy?34.3:36.2,0];
+const kids=ending&&!copy,ks=kids?.62:1,F0={...F},FB0=FB.slice(),WD0=WD.slice();
+if(kids){rct(6,14,37,37,i=>{L.St[i]=4;if(L.Fs[i]===3)L.Fs[i]=5});FB.splice(0,9,[.92,.36,.4],[.3,.62,.85],[.98,.76,.25],[.45,.75,.45],[.72,.5,.82],[.98,.58,.35]);WD.splice(0,9,[.95,.9,.8],[.98,.8,.4],[.55,.8,.85],[.95,.6,.6]);
+ for(const k in F0)F[k]=(T,...a)=>F0[k]({r:shade(T.r,ks),u:shade(T.u,ks),b:shade(T.b,ks),t:T.t},...a)} // everything child-sized
 const I=xf(0,0,0);
 // ceiling strips, trusses, columns
 for(const sx of[8.5,13,17.5,26.5,31,35.5]){const f=copy?(R()<.17?1:0):(sx===35.5?1:0),x=mx(sx);box(I,x,3.86,26,.34,.1,22.6,[.6,.58,.5]);if(f<2)quad([[x-.13,3.8,14.8],[x+.13,3.8,14.8],[x+.13,3.8,37.2],[x-.13,3.8,37.2]],[0,-1,0],[1,.99,.9],4,1,f);for(let z=16;z<38;z+=2.6)L.lights.push([x,z,f,copy?1.15:.72,.26,2.6])}
@@ -46,18 +49,20 @@ for(let z=15.5;z<38;z+=3){box(I,22,4.3,z,32,.07,.07,[.7,.68,.6]);box(I,22,4.02,z
 for(const x of[14,30])for(const z of[19,25,31.5]){box(I,mx(x),2.2,z,.42,4.4,.42,[.8,.77,.68],8);box(I,mx(x),.5,z,.46,1,.46,[.5,.14,.1],8);L.rects.push([mx(x)-.23,z-.23,mx(x)+.23,z+.23])}
 const hang=(x,z,k,y=3)=>{const X=mx(x);for(const s of[-.6,.6])limb([X+s,y+.4,z],[X+s,3.95,z],.012,[.3,.3,.3]);const r=copy?(R()-.5)*.5:0;for(const s of[0,PI])sign(xf(X,y,z+(s?-.012:.012),PI+s+0,0,s?-r:r),1.7,.85,k,copy)};
 hang(18,33,'a');hang(26,33,'c');hang(11,28,'d');hang(33,28,'b');hang(18,21,'c');hang(26,21,'a');hang(11,18,'a');hang(33,18,'d');
-if(copy)sign(xf(mx(12),2.85,14.04,PI),2.3,.64,'exit',false,1.8);else sign(xf(mx(12),2.55,14.02,PI),1.9,.48,'stock',false);sign(xf(22,3.55,14.03,PI),6.4,.8,'lou',copy);
+if(copy)sign(xf(mx(12),2.85,14.04,PI),2.3,.64,'exit',false,1.8);else sign(xf(mx(12),2.55,14.02,PI),1.9,.48,'stock',false);sign(xf(22,3.55,14.03,PI),6.4,.8,kids?'nap':'lou',copy);if(kids)sign(xf(15.5,3.45,14.04,PI),3.2,.8,'kid');
 // front doors and windows, black outside
 for(let x=8;x<37;x+=2){const X=mx(x);if(abs(x-22)<1.5)continue;box(I,X,1.5,37.97,1.9,2.8,.03,[.03,.035,.05],3,.5,.5);box(I,X+.97,1.5,37.94,.07,2.9,.08,[.7,.68,.62]);box(I,X,.08,37.93,2,.16,.1,[.7,.68,.62]);box(I,X,2.93,37.93,2,.08,.1,[.7,.68,.62])}
 for(const s of[-.52,.52]){box(I,22+s,1.12,37.95,.94,2.14,.05,[.04,.045,.06],3,.5,.5);box(I,22+s*.18,1.1,37.86,.04,.5,.06,[.8,.75,.55]);for(const q of[-.48,.48])box(I,22+s+q,1.12,37.93,.06,2.24,.07,[.72,.7,.64])}box(I,22,2.27,37.93,2.1,.1,.08,[.72,.7,.64]);sign(xf(22,2.62,37.9,0),.9,.26,'exit',copy,1.5);
 // merchandise
-const put=(f,x,z,y=PI,r=.6,low=1,...a)=>{let X=mx(x),Y=my(y),T;if(copy){const q=R();if(q<.12)return;X+=(R()-.5)*.4;Y+=(R()-.5)*1.1;if(q<.2)T=xf(X,4.38,z,Y,PI,0);else if(q<.34)T=xf(X,-.25,z,Y,(R()-.5)*.5,(R()-.5)*.4);else T=xf(X,0,z,Y);f(T,...a);if(q<.2)return}else f(xf(X,0,z,Y),...a);L.circ.push([X,z,r]);if(low)L.V[floor(z)*N+floor(X)]=1};
-const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.8);const T=xf(mx(x),y,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
+const put=(f,x,z,y=PI,r=.6,low=1,...a)=>{let X=mx(x),Y=my(y),T;if(copy){const q=R();if(q<.12)return;X+=(R()-.5)*.4;Y+=(R()-.5)*1.1;if(q<.2)T=xf(X,4.38,z,Y,PI,0);else if(q<.34)T=xf(X,-.25,z,Y,(R()-.5)*.5,(R()-.5)*.4);else T=xf(X,0,z,Y);f(T,...a);if(q<.2)return}else f(xf(X,0,z,Y),...a);L.circ.push([X,z,r*(kids?.7:1)]);if(low)L.V[floor(z)*N+floor(X)]=1};
+const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.8);const T=xf(mx(x),y*ks,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
 for(const z of[16.2,20.2,23.4,31.4])for(const x of[8.4,12,16.4]){if(z>30&&x<11||copy&&z<22&&x===12)continue;put(F.bed,x,z,PI,1);if(!copy||R()<.5){F.draw(xf(mx(x+1.35),0,z-.75,PI));L.circ.push([mx(x+1.35),z-.75,.42]);lit(x+1.35,z-.75,.87,R()<.75)}}
 for(const z of[17,21.4,24.4,32.6])for(const x of[27,33.4]){const c=pick(FB);put(F.sofa,x,z,PI,.85,1,c);put(F.low,x,z+1.25,0,.5,1);put(F.arm,x+1.75,z+.9,PI+.9,.5,1,c);lit(x-1.35,z,0,R()<.7)}
 for(const x of[20.4,22,23.6])put(F.arm,x,31.2,PI+(22-x)*.2,.5);
-put(F.cab,7,33,-PI/2,.5);put(F.cab,7,34,-PI/2,.5);F.table(xf(mx(9.5),0,33.4,0),[.4,.23,.12]);F.table(xf(mx(9.5),0,34.1,0),[.4,.23,.12]);L.circ.push([mx(9.5),33.7,.75]);F.tv(xf(mx(9.3),.76,33.7,PI));
+put(F.cab,7,33,-PI/2,.5);put(F.cab,7,34,-PI/2,.5);F.table(xf(mx(9.5),0,33.4,0),[.4,.23,.12]);F.table(xf(mx(9.5),0,34.1,0),[.4,.23,.12]);L.circ.push([mx(9.5),33.7,.75]);F.tv(xf(mx(9.3),.76*ks,33.7,PI));
 tube(xf(22,0,16.6),.95,.9,0,.34,24,[.5,.14,.1],8);disc(xf(22,0,16.6),.9,.34,24,[.62,.2,.14],8);L.circ.push([22,16.6,.98]);L.plinth=[22,16.6];
+if(kids){for(let i=0;i<90;i++){const x=7+R()*29,z=15+R()*20;if(x>19.3&&x<24.7||z>25.6&&z<29.6||z<15.6)continue;const c=pick(FB);if(R()<.5){const s=.16+R()*.12,T=xf(x,s/2,z,R()*6);rb(T,0,0,0,s,s,s,.02,c,3);if(R()<.4)rb(xf(x+.02,s*1.45,z,R()*6),0,0,0,s*.9,s*.9,s*.9,.02,pick(FB),3)}else ell(xf(x,.1,z),0,0,0,.1,.1,.1,c,3,12,8)}
+ Object.assign(F,F0);FB.splice(0,9,...FB0);WD.splice(0,9,...WD0)}
 // stockroom
 for(let i=0;i<6;i++)F.rug(xf(mx(6.4+i*.27),0,4.3+R()*.2,0,.06,-.05+R()*.1));L.circ.push([mx(7),4.3,.85]);
 for(let i=0;i<7;i++){const x=6.6+(i%4)*.68;F.cart(xf(mx(x),i>3?.5:0,10.9+R()*.1,R()*.3))}L.circ.push([mx(7),11,.5],[mx(8.2),11,.5]);F.arm(xf(mx(17.8),0,10.6,.5));L.circ.push([mx(17.8),10.6,.6]);F.crate(xf(mx(19),0,5,.2));F.crate(xf(mx(19),.73,5,.5));L.circ.push([mx(19),5,.75]);F.sofa(xf(mx(9),0,7.6,1.5));L.circ.push([mx(9),7.6,.75]);

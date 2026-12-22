@@ -29,12 +29,14 @@ if(m<.5){H=M.y;float s=M.z;
   if(uv.y<.12){a=vec3(.64,.52,.31)*(uv.y>.108?.45:.9+.1*vn(uv*vec2(3.,60.)));ht=uv.y>.1?0.:.2;}}
  else if(s<1.5){float g=texture(tC,uv*.6).g;a=uv.y<1.?mix(vec3(.45,.3,.2),vec3(.52,.36,.24),step(.5,fract(uv.x*4.))):uv.y<1.07?vec3(.8,.72,.55):uv.y<3.1?vec3(.83,.78,.66):vec3(.36,.16,.13);a*=.86+.2*g;a*=1.-.3*smoothstep(.5,.9,st);if(uv.y<.12)a=vec3(.2,.16,.13);ht=g*.4;bk=.02;if(uv.y<1.&&fract(uv.x*4.)<.05)a*=.6;}
  else if(s<2.5){float g=texture(tC,uv*.35).g;a=vec3(.56,.58,.6)*(.62+.55*g)*(.75+.4*fb(uv*1.3));vec2 b=vec2(uv.x*2.5+.5*floor(mod(uv.y*5.,2.)),uv.y*5.);vec2 e=min(fract(b),1.-fract(b))/vec2(2.5,5.);float j=smoothstep(.004,.014,min(e.x,e.y));a*=mix(.62,1.,j);ht=j*.6+g*.3;bk=.03;}
- else{float g=vn(vec2(uv.x*3.,uv.y*46.+sin(uv.x*4.)*2.));a=vec3(.5,.36,.21)*(.6+.5*g)*(.6+.6*fb(uv*3.));ht=g;bk=.02;if(fract(uv.x)<.05)a=vec3(.22,.15,.09);}
+ else if(s<3.5){float g=vn(vec2(uv.x*3.,uv.y*46.+sin(uv.x*4.)*2.));a=vec3(.5,.36,.21)*(.6+.5*g)*(.6+.6*fb(uv*3.));ht=g;bk=.02;if(fract(uv.x)<.05)a=vec3(.22,.15,.09);}
+ else{float g=texture(tC,uv*.6).g;vec2 q=uv*1.6;q.x+=.5*floor(mod(q.y,2.));vec2 id=floor(q);float dt=smoothstep(.2,.17,length(fract(q)-.5));vec3 dc=mix(vec3(.98,.55,.6),mix(vec3(1.,.85,.35),vec3(.45,.75,.95),step(.5,h21(id+3.))),step(.33,h21(id)));a=uv.y<.9?mix(vec3(.45,.78,.7),vec3(.95,.93,.85),step(.5,fract(uv.x*2.))):uv.y<1.?vec3(1.,.8,.3):mix(vec3(.72,.86,.95),dc,dt);a*=.84+.22*g;ht=g*.3;bk=.015;}
 }else if(m<1.5){float s=M.y;
  if(s<.5){vec3 f=texture(tC,P.xz*.7).rgb;ht=f.g*1.5;bk=.03;float q=fb(P.xz*.55);a=f*mix(vec3(1.),vec3(.62,.52,.36),smoothstep(.5,.8,q)*.75);}
  else if(s<1.5){vec2 q=P.xz*2.,e=min(fract(q),1.-fract(q))*.5;float j=smoothstep(.004,.011,min(e.x,e.y));a=mix(vec3(.45,.42,.33),vec3(.8,.76,.64)*(.9+.12*h21(floor(q)))*(.92+.1*fb(P.xz*3.)),j);gl=j*(.75+.25*fb(P.xz*1.3));spw=70.;}
  else if(s<2.5){float g=texture(tC,P.xz*.4).g;a=vec3(.42,.43,.44)*(.6+.5*g)*(.7+.45*fb(P.xz*.8));ht=g;bk=.02;gl=.1;}
  else if(s<3.5){float g=texture(tC,P.xz*.9).g;a=mix(vec3(.4,.19,.17),vec3(.5,.25,.2),step(.5,vn(floor(P.xz*7.)*1.7)))*(.55+.6*g);ht=g*1.4;bk=.03;}
+ else if(s>4.5){vec2 q=P.xz,i=floor(q),f=fract(q);float k=mod(i.x+i.y*2.,4.);a=k<.5?vec3(.93,.4,.42):k<1.5?vec3(.98,.8,.3):k<2.5?vec3(.35,.68,.88):vec3(.5,.8,.5);float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))+.018*sin((q.x+q.y)*25.);a*=mix(.5,1.,smoothstep(.0,.025,e));float g=texture(tC,P.xz*2.).g;a*=.75+.35*g;ht=g*.4;bk=.015;gl=.15;}
  else{float g=texture(tC,P.xz*1.3).g;a=vec3(.19,.185,.18)*(.4+1.*g);ht=g*2.;bk=.04;gl=smoothstep(.55,.75,fb(P.xz*.4))*.8;spw=60.;}
 }else if(m<2.5){float s=M.y;
  if(s<.5){a=texture(tL,P.xz).rgb;ht=dot(a,vec3(.33));bk=.03;a*=mix(vec3(1.),vec3(.74,.62,.42),smoothstep(.62,.8,fb(P.xz*.6)));}
@@ -124,6 +126,7 @@ put('a',0,256,512,256,'#f3ead0','#b3261b',['SIT-DOWN','SALE'],undefined,'#b3261b
 put('c',0,512,512,256,'#e8b530','#3a1a10',['STAY','A WHILE'],undefined,'#3a1a10');put('d',512,512,512,256,'#b3261b','#f3ead0',['LAST DAY','(AGAIN)'],undefined,'#f3ead0');
 put('stock',0,768,512,128,'#3b3b38','#e6e2d2',['STOCKROOM'],'900 62px "Arial Black",Impact,sans-serif');put('exit',512,768,512,128,'#0d5a2b','#c9ffd9',['EXIT'],'900 92px "Arial Black",Impact,sans-serif');
 put('wayR',0,1024,1024,256,'#c9b98a','#9c1f17',['SHOP >>>'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');put('wayL',0,1280,1024,256,'#c9b98a','#9c1f17',['<<< SHOP'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');
+put('kid',0,1536,1024,256,'#ffe9a8','#2f7fb8',['FOU KIDS'],'900 150px "Arial Black",Impact,sans-serif','#e8606a');put('nap',0,1792,1024,128,'#4fa9c9','#fff6d8',['FOU SAYS: NAP TIME!'],'900 74px "Arial Black",Impact,sans-serif');
 put('lou',0,896,1024,128,'#9c1f17','#f3ead0',['LOU SAYS: YOU LOOK TIRED'],'900 62px "Arial Black",Impact,sans-serif')},8));
 const lm=gl.createTexture(),emt=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,lm);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
 // flashlight shadow map

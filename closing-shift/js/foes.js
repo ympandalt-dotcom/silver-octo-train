@@ -1,7 +1,7 @@
 // The two hunters. Lou sees you. The Culture hears you.
 const E={},C={},Vf={};
-const FOAM=[.86,.68,.45],PLD=[.62,.16,.12],GLV=[.8,.77,.68],GUM=[.42,.04,.05],TOOTH=[.93,.87,.66];
-function mascot(){const die=G.mode==='die'&&G.by==='lou',bk=die?.62:0,T=xf(E.x-sin(E.yaw)*bk,E.base||0,E.z+cos(E.yaw)*bk,E.yaw),q=floor(G.t*14)/14,pl=E.mode==='plead'&&!die,hu=E.mode==='hunt'||die||pl,wk=E.mode==='wake'||hu,f=E.fold,j=k=>wk?sin(q*37+k*5.3)*.022:0;
+const GUM=[.42,.04,.05],TOOTH=[.93,.87,.66];
+function mascot(){const fo=E.fou,FOAM=fo?[.5,.76,.9]:[.86,.68,.45],PLD=fo?[.95,.72,.22]:[.62,.16,.12],GLV=fo?[.95,.55,.6]:[.8,.77,.68];const die=G.mode==='die'&&G.by==='lou',bk=die?.62:0,T0=xf(E.x-sin(E.yaw)*bk,(E.base||0)+(E.fall||0)*.2,E.z+cos(E.yaw)*bk,E.yaw,(E.fall||0)*1.5),fs=fo?.8:1,T={r:shade(T0.r,fs),u:shade(T0.u,fs),b:shade(T0.b,fs),t:T0.t},q=floor(G.t*14)/14,pl=E.mode==='plead'&&!die,hu=E.mode==='hunt'||die||pl,wk=E.mode==='wake'||hu,f=E.fold,j=k=>wk?sin(q*37+k*5.3)*.022:0;
 const ph=E.ph*PI,sw=pl?(E.run?1:0):hu?1:0,bob=abs(sin(ph))*.07*sw,P=(x,y,z)=>ap(T,x+j(x*9+y),y+j(z*5+y*3),z+j(x+z*2)),lean=mix(-.24,0,f),hip=.92+bob;
 for(const s of[-1,1]){const a=sin(ph+(s>0?PI:0)),b=max(0,cos(ph+(s>0?PI:0))),fz=-a*.5*sw,fy=b*.24*sw,hp=[.17*s,hip,.03],k=[.23*s+.04*s*sw,hip*.53+fy*.7,fz*.5-.12*sw-.02],t=[.2*s,.12+fy,fz+.03];
  hose([P(...hp),P(...lp3(hp,k,.5)),P(...k),P(...lp3(k,t,.5)),P(...t)],[.17,.15,.125,.12,.14],10,[.16,.19,.3],8);const S=mul(T,xf(t[0],fy,t[2]-.08,s*-.12,-fy*1.2));ell(S,0,.09,-.06,.13,.1,.25,[.3,.15,.07],3,12,7);
@@ -25,8 +25,11 @@ if(op>.02){ell(JB,0,0,0,r*.93,r*.88,r*.87,GUM,6,16,5,0,cut,true);ell(HT,0,-.046,
 else for(let i=0;i<13;i++){const a=PI*1.5+(i-6)*.135;for(const k of[0,1]){const v=cut+.014-k*.05,y=-cos(v*PI)*r*.95+abs(i-6)*.013,m=sin(v*PI)*r*1.004;rb(HT,cos(a)*m,y-.012,sin(a)*m*.945,.043,.042,.02,.008,[.93,.89,.76],3)}}
 for(const s of[-1,1]){ell(HT,s*.145,.1,-.345,.085,.115,.05,[.94,.92,.84],3,14,8);ell(HT,s*.14,.085,-.387,.045,.06,.022,[.01,.01,.01],3,10,6);if(E.lamp>.05)ell(HT,s*.14,.09,-.408,.017*(1+j(s)*8),.017,.008,shade([1,.75,.35],E.lamp),4,8,5);ell(HT,s*.29,-.02,-.27,.075,.06,.05,[.82,.33,.24],8,10,6);const br=wk?-.28:.22;box(mul(HT,xf(s*.15,.255,-.335,s*-.3,0,s*br)),0,0,0,.17,.035,.04,[.24,.13,.06])}
 ell(HT,0,.0,-.42,.06,.055,.06,[.8,.42,.26],8,10,7);for(const s of[-1,1])ell(HT,s*.41,.03,0,.05,.09,.07,FOAM,8,8,6);
-const HA=mul(HT,xf(0,.3,.03,0,.09,.05)),st=[.82,.66,.34];tube(HA,.5,.47,-.005,.03,24,st,8);disc(HA,.47,.03,24,st,8);disc(HA,.5,-.005,24,shade(st,.6),8,-1);tube(HA,.3,.25,.03,.24,20,st,8);disc(HA,.25,.24,20,st,8);tube(HA,.306,.296,.04,.09,20,[.5,.12,.09],8);
-for(let i=0;i<9;i++){const a=i*2.4;limb(ap(HA,cos(a)*.47,.01,sin(a)*.47),ap(HA,cos(a)*.58,-.05+.04*sin(i*5),sin(a)*.58),.008,st)}
+if(fo){// Fou: a propeller cap instead of the straw hat, and freckles
+const B=mul(HT,xf(0,.2,.02)),pc=[[.92,.3,.35],[.98,.8,.3],[.35,.7,.45],[.3,.5,.85]];ell(B,0,0,0,.36,.25,.35,[.92,.3,.35],8,16,6,.5,1);tube(B,.37,.365,-.02,.05,18,[.98,.8,.3],8);tube(B,.015,.015,.22,.36,6,[.3,.3,.3]);const W=mul(B,xf(0,.36,0,G.t*(E.mode==='hunt'?14:3)));for(const s of[-1,1])rb(W,s*.12,0,0,.22,.018,.07,.008,pc[s>0?2:3],3);
+for(const s of[-1,1])for(let k=0;k<3;k++)ell(HT,s*(.2+k*.035),-.005-(k%2)*.035,-.352+k*.012,.012,.012,.01,[.25,.45,.62],3,6,4)}
+else{const HA=mul(HT,xf(0,.3,.03,0,.09,.05)),st=[.82,.66,.34];tube(HA,.5,.47,-.005,.03,24,st,8);disc(HA,.47,.03,24,st,8);disc(HA,.5,-.005,24,shade(st,.6),8,-1);tube(HA,.3,.25,.03,.24,20,st,8);disc(HA,.25,.24,20,st,8);tube(HA,.306,.296,.04,.09,20,[.5,.12,.09],8);
+for(let i=0;i<9;i++){const a=i*2.4;limb(ap(HA,cos(a)*.47,.01,sin(a)*.47),ap(HA,cos(a)*.58,-.05+.04*sin(i*5),sin(a)*.58),.008,st)}}
 E.lp=ap(Q0,0,.05,-.62)}
 
 // The Culture: a chain of swollen cells dragging itself along on whips
@@ -49,3 +52,10 @@ for(let i=0;i<6;i++){const a=i/6*2*PI+.3,s=op*1.15+.12*sin(t*4+i*2),l=.42,W=[];f
 // arms of whoever it kept
 for(let i=0;i<4;i++){const a=[.5,2.6,3.9,5.5][i],w=sin(t*2.4+i*2)*.12,re=.35+hot*.4+(die?.1:0),y0=sin(a)*R0*.8,x0=cos(a)*R0*.85,e=[x0*1.6+w,y0*1.3+.1,-.18-re*.4],g=[x0*(die?.8:1.1)-w,y0*.9+w*.5-.02,-.25-re],A=[ap(M,x0,y0,.05),ap(M,...e),ap(M,...g)].map(p=>[p[0],max(.05,p[1]),p[2]]);hose([A[0],lp3(A[0],A[1],.5),A[1],lp3(A[1],A[2],.5),A[2]],[.06,.055,.045,.043,.032],8,[.78,.66,.58],6);const f=nm(sub(A[2],A[1])),sd=nm(cr(f,[0,1,.1]));for(let k=0;k<4;k++){const o=(k-1.5)*.026,c=.08+.05*sin(t*5+k+i),b=[A[2][0]+sd[0]*o+f[0]*.05,A[2][1]+sd[1]*o+f[1]*.05,A[2][2]+sd[2]*o+f[2]*.05],m=[b[0]+f[0]*.07+sd[0]*o*.6,b[1]+f[1]*.07+.02,b[2]+f[2]*.07+sd[2]*o*.6];hose([A[2],b,m,[m[0]+f[0]*.06,m[1]-c*.7,m[2]+f[2]*.06]],[.024,.017,.014,.006],5,[.78,.66,.58],6)}}}
 function figure(){const T=xf(Vf.x,0,Vf.z,Vf.yaw),c=[.78,.72,.6],P=(...a)=>ap(T,...a);for(const s of[-1,1]){hose([P(.1*s,.92,0),P(.12*s,.5,-.02),P(.12*s,.06,0)],[.09,.065,.045],8,c,3);ell(T,.12*s,.04,-.05,.045,.04,.12,c,3,8,5);hose([P(.2*s,1.42,0),P(.28*s,1.1,.02),P(.26*s,.76,-.05)],[.055,.045,.035],8,c,3)}hose([P(0,.88,0),P(0,1.08,0),P(0,1.3,-.01),P(0,1.47,0),P(0,1.6,0)],[.16,.13,.18,.13,.05],12,c,3);ell(mul(T,xf(0,1.74,-.01,0,0,.3)),0,0,0,.095,.135,.11,c,3,14,10)}
+
+// what the player pulls out in the last room, and what comes out of Fou
+function weapon(ey){const k=G.gun;if(!(k>0))return;const rc=G.rec||0,C0=xf(G.x,ey,G.z,G.yaw,G.pi),T=mul(C0,xf(innerWidth<innerHeight?.075:.15,-.17-.4*(1-k)+rc*.03,-.42+rc*.09,.03,rc*.5-(1-k)*.9)),m=[.1,.1,.11],m2=[.17,.17,.18];
+rb(T,0,.035,-.05,.036,.042,.235,.007,m2,3);rb(T,0,.004,-.03,.032,.03,.19,.006,m,3);rb(mul(T,xf(0,-.055,.045,0,-.25)),0,0,0,.032,.11,.05,.01,[.16,.1,.07],3);box(T,0,.06,-.155,.006,.01,.008,m);box(T,0,.06,.055,.02,.01,.01,m);tube(mul(T,xf(0,.036,-.17,0,-PI/2)),.011,.011,-.01,.01,8,[.02,.02,.02]);limb(ap(T,0,-.012,-.035),ap(T,0,-.035,-.012),.006,m);
+const sk=[.62,.44,.34];ell(T,.004,-.055,.058,.034,.045,.04,sk,8,10,7);for(let i=0;i<3;i++)hose([ap(T,.028,-.03-i*.024,.055),ap(T,.022,-.03-i*.024,.015),ap(T,-.012,-.032-i*.024,.012)],[.012,.012,.009],6,sk,8);hose([ap(T,.01,-.075,.09),ap(T,.05,-.14,.24),ap(T,.1,-.24,.42)],[.036,.05,.062],10,[.2,.22,.27],8);
+G.mz=ap(T,0,.036,-.22);if(G.mf>0){const q=mul(T,xf(0,.036,-.2,0,0,random()*3));for(let i=0;i<5;i++){const a=i*1.26;spike(ap(q,0,0,0),ap(q,cos(a)*.09,sin(a)*.09,-.05),.012,[1,.8,.35],4)}spike(ap(q,0,0,0),ap(q,0,0,-.2),.025,[1,.95,.7],4)}}
+function fluff(){for(const p of G.pt||[])rb(xf(p.x,p.y,p.z,p.a,p.a*.7),0,0,0,p.s,p.s*.7,p.s*.8,p.s*.3,p.c)}
