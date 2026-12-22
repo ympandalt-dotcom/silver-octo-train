@@ -19,12 +19,14 @@ stool(T){tube(T,.17,.17,.48,.54,14,[.45,.3,.18]);disc(T,.17,.54,14,[.5,.34,.2]);
 function pile(x,z){const y=R()*6,at=(dx,h,dz,a=R()*6,p=0,r=0)=>mul(xf(x,0,z,y),xf(dx,h,dz,a,p,r));
 F.crate(at(.25,0,.1,.1));F.arm(at(-.4,0,-.35,.3));pick([F.draw,F.cab])(at(.45,0,.55,PI));F.cab(at(-.45,0,.5,PI/2));pick([F.tv,F.draw])(at(.3,.73,0));F.chair(at(-.35,.85,-.2,R()*6,PI*.9,.3));F.chair(at(-.5,1.2,.5,R()*6,.4));F.chair(at(.45,1.2,.3,R()*6,-.9,.5));if(R()<.7)F.table(at(0,1.05,.15,R()*6,.35,.25));if(R()<.5)F.lamp(at(.1,1.1,.1,R()*6,.5,.3));if(R()<.7)F.chair(at(-.85,0,-.05,R()*6,1.55))}
 
+// exact on every phone, so everyone in a co-op game builds the same maze
+const hyp=(x,y)=>sqrt(x*x+y*y);
 let L=null;
 const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:3,spd:3.65}];
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const tile=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?1:L.T[z*L.N+x]};
 const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*L.N+x]};
-function los(ax,az,bx,bz,low,cr){const d=hypot(bx-ax,bz-az),n=max(1,ceil(d/.18)),N=L.N,T=L.T,H=L.H;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n|0,z=az+(bz-az)*i/n|0,j=z*N+x;if(x<0||z<0||x>=N||z>=N||T[j]===1||(!cr&&H[j]<1.2)||(low&&L.V[j]))return false}return true}
+function los(ax,az,bx,bz,low,cr){const d=hyp(bx-ax,bz-az),n=max(1,ceil(d/.18)),N=L.N,T=L.T,H=L.H;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n|0,z=az+(bz-az)*i/n|0,j=z*N+x;if(x<0||z<0||x>=N||z>=N||T[j]===1||(!cr&&H[j]<1.2)||(low&&L.V[j]))return false}return true}
 // flood distances; wide also goes through crawl spaces
 function bfs(sx,sz,out,wide){const N=L.N,q=[floor(sz)*N+floor(sx)];out.fill(-1);out[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],x=i%N,z=i/N|0;for(const[a,b]of D4){const X=x+a,Z=z+b,j=Z*N+X;if(X<0||Z<0||X>=N||Z>=N||out[j]>=0||L.T[j]===1||L.B[j]||(!wide&&L.C[j]))continue;out[j]=out[i]+1;q.push(j)}}return q}
 function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T:U().fill(1),H:new Float64Array(n2).fill(2.7),B:U(),V:U(),C:U(),St:U(),Fs:U(),Cs:U(),halfs:[],rects:[],circ:[],lights:[],brk:[],tape:[],pd:new Int16Array(n2),lift:null,soft:null,exit:null,tick:0,door:null}}
@@ -59,9 +61,9 @@ tube(xf(22,0,16.6),.95,.9,0,.34,24,[.5,.14,.1],8);disc(xf(22,0,16.6),.9,.34,24,[
 for(let i=0;i<6;i++)F.rug(xf(mx(6.4+i*.27),0,4.3+R()*.2,0,.06,-.05+R()*.1));L.circ.push([mx(7),4.3,.85]);
 for(let i=0;i<7;i++){const x=6.6+(i%4)*.68;F.cart(xf(mx(x),i>3?.5:0,10.9+R()*.1,R()*.3))}L.circ.push([mx(7),11,.5],[mx(8.2),11,.5]);F.arm(xf(mx(17.8),0,10.6,.5));L.circ.push([mx(17.8),10.6,.6]);F.crate(xf(mx(19),0,5,.2));F.crate(xf(mx(19),.73,5,.5));L.circ.push([mx(19),5,.75]);F.sofa(xf(mx(9),0,7.6,1.5));L.circ.push([mx(9),7.6,.75]);
 for(const[x,z,f]of[[9.5,8,0],[15,8.5,1]]){const X=mx(x);quad([[X-.6,2.98,z-.12],[X+.6,2.98,z-.12],[X+.6,2.98,z+.12],[X-.6,2.98,z+.12]],[0,-1,0],[1,.98,.86],4,1,f);L.lights.push([X,z,f,.7,1.2,.24])}
-for(const[x,z,r]of L.circ)rct(floor(x-r-.3),floor(z-r-.3),floor(x+r+.3),floor(z+r+.3),(i,a,b)=>{if(hypot(a+.5-x,b+.5-z)<r+.32)L.B[i]=1});for(const[a,b]of L.rects)L.B[floor(b+.2)*N+floor(a+.2)]=1;
+for(const[x,z,r]of L.circ)rct(floor(x-r-.3),floor(z-r-.3),floor(x+r+.3),floor(z+r+.3),(i,a,b)=>{if(hyp(a+.5-x,b+.5-z)<r+.32)L.B[i]=1});for(const[a,b]of L.rects)L.B[floor(b+.2)*N+floor(a+.2)]=1;
 L.B[floor(L.start[1])*N+floor(L.start[0])]=0;
-if(copy){const o=new Int16Array(N*N),q=bfs(L.start[0],L.start[1],o).filter(i=>i/N>14.5&&o[i]>7),ks=[];for(let j=0;j<L.br;j++){let b=0,bs=-1;for(let t=0;t<80;t++){const i=pick(q),s=ks.length?min(...ks.map(p=>hypot(p%N-i%N,(p/N|0)-(i/N|0)))):(i/N|0)<20?9:R()*4;if(s>bs){bs=s;b=i}}ks.push(b);const x=b%N+.5,z=(b/N|0)+.5;F.stool(xf(x,0,z,R()*6));L.circ.push([x,z,.2]);L.brk.push({x,z,nx:0,nz:1,tx:b%N,tz:b/N|0,on:0,a:0,key:1})}
+if(copy){const o=new Int16Array(N*N),q=bfs(L.start[0],L.start[1],o).filter(i=>i/N>14.5&&o[i]>7),ks=[];for(let j=0;j<L.br;j++){let b=0,bs=-1;for(let t=0;t<80;t++){const i=pick(q),s=ks.length?min(...ks.map(p=>hyp(p%N-i%N,(p/N|0)-(i/N|0)))):(i/N|0)<20?9:R()*4;if(s>bs){bs=s;b=i}}ks.push(b);const x=b%N+.5,z=(b/N|0)+.5;F.stool(xf(x,0,z,R()*6));L.circ.push([x,z,.2]);L.brk.push({x,z,nx:0,nz:1,tx:b%N,tz:b/N|0,on:0,a:0,key:1})}
  L.door={i:[0,1].flatMap(j=>[0,1].map(q=>(12+j)*N+(N-1-(11+q)))),x:mx(12),z:13.7,open:0};L.lift={x:mx(12),z:14,nx:0,nz:1,tx:floor(mx(12)),tz:14,open:0,shut:1}}
 }
 
@@ -77,7 +79,7 @@ const open=(x,z,dx,dz)=>{for(let s=0;s<9;s++){let hit=0;for(let j=-1;j<=1;j++){c
 open(X0+6,Z1+1,0,1);open(X1-6,Z1+1,0,1);open(X0-1,Z0+9,-1,0);open(X0-1,Z1-4,-1,0);
 // solid blocks riddled with crawl spaces, each with a hidden nest
 const nests=[],hit=(l)=>l[2]>X0-6&&l[1]<Z1+6;
-for(const l of leaves.filter(l=>{const w=l[2]-l[0]+1,h=l[3]-l[1]+1;return min(w,h)>=5&&w*h>=35&&w*h<=130&&!hit(l)&&l[0]>1&&l[1]>1}).sort(()=>R()-.5).slice(0,7)){
+for(const l of leaves.filter(l=>{const w=l[2]-l[0]+1,h=l[3]-l[1]+1;return min(w,h)>=5&&w*h>=35&&w*h<=130&&!hit(l)&&l[0]>1&&l[1]>1}).map(l=>[R(),l]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).slice(0,7)){
  const[x0,z0,x1,z1]=l,nx=(x1-x0>>1)+1,nz=(z1-z0>>1)+1;rct(x0,z0,x1,z1,i=>{T[i]=1;rsv[i]=1});const cr=(x,z)=>{const i=z*N+x;T[i]=0;H[i]=.95;L.C[i]=1;L.St[i]=3;L.Fs[i]=2;L.Cs[i]=3;rsv[i]=1};
  const seen=new Set(),st=[[ri(0,nx-1),ri(0,nz-1)]];seen.add(st[0].join());cr(x0+st[0][0]*2,z0+st[0][1]*2);while(st.length){const[a,b]=st[st.length-1],o=D4.filter(([p,q])=>a+p>=0&&b+q>=0&&a+p<nx&&b+q<nz&&!seen.has([a+p,b+q].join()));if(!o.length||R()<.08){st.pop();continue}const[p,q]=pick(o);cr(x0+a*2+p,z0+b*2+q);cr(x0+(a+p)*2,z0+(b+q)*2);seen.add([a+p,b+q].join());st.push([a+p,b+q])}
  const cx=x0+(nx>>1)*2,cz=z0+(nz>>1)*2;rct(max(x0,cx-1),max(z0,cz-1),min(x1,cx+1),min(z1,cz+1),i=>{T[i]=0;H[i]=1.95;L.C[i]=2;L.St[i]=3;L.Fs[i]=0;L.Cs[i]=3});
@@ -88,10 +90,10 @@ for(let i=0;i<220;i++){const x=ri(3,N-4),z=ri(3,N-4);if(free(x,z,1)){T[z*N+x]=1;
 const dx=X0+13,o=new Int16Array(N*N),main=bfs(dx+.5,Z0+5.5,o);if(main.length<N*N*.42)return false;
 const wide=bfs(dx+.5,Z0+5.5,new Int16Array(N*N),true),keep=new Uint8Array(N*N);wide.forEach(j=>keep[j]=1);for(let i=0;i<N*N;i++)if(!keep[i])T[i]=1;
 const faces=main.filter(plain).map(i=>{const x=i%N,z=i/N|0,w=D4.filter(([a,b])=>tile(x+a,z+b)===1&&tile(x-a,z-b)===0&&!L.C[(z+b)*N+x+a]);return w.length?{x,z,d:pick(w)}:null}).filter(Boolean);
-const pts=[{x:dx,z:Z0+5}],far=f0=>{let b=null,bs=-1;const q=f0?faces.filter(f0):faces;for(let i=0;i<90;i++){const f=pick(q);if(!f)return null;const s=min(...pts.map(p=>hypot(p.x-f.x,p.z-f.z)));if(s>bs){bs=s;b=f}}pts.push(b);return b};
+const pts=[{x:dx,z:Z0+5}],far=f0=>{let b=null,bs=-1;const q=f0?faces.filter(f0):faces;for(let i=0;i<90;i++){const f=pick(q);if(!f)return null;const s=min(...pts.map(p=>hyp(p.x-f.x,p.z-f.z)));if(s>bs){bs=s;b=f}}pts.push(b);return b};
 const mk=f=>({x:f.x+.5+f.d[0]*.5,z:f.z+.5+f.d[1]*.5,nx:-f.d[0],nz:-f.d[1],tx:f.x,tz:f.z,on:0,a:0});
-const s=far(f=>(q=>q>27&&q<44)(hypot(f.x-dx,f.z-Z0)));if(!s)return false;
-let nb=null;for(const[a,b]of nests.sort((p,q)=>hypot(q[0]-s.x,q[1]-s.z)-hypot(p[0]-s.x,p[1]-s.z)))for(let z=b-1;z<=b+1&&!nb;z++)for(let x=a-1;x<=a+1&&!nb;x++){if(tile(x,z)||L.C[z*N+x]!==2)continue;const w=D4.find(([p,q])=>tile(x+p,z+q)===1);if(w)nb={x,z,d:w}}
+const s=far(f=>(q=>q>27&&q<44)(hyp(f.x-dx,f.z-Z0)));if(!s)return false;
+let nb=null;for(const[a,b]of nests.sort((p,q)=>hyp(q[0]-s.x,q[1]-s.z)-hyp(p[0]-s.x,p[1]-s.z)))for(let z=b-1;z<=b+1&&!nb;z++)for(let x=a-1;x<=a+1&&!nb;x++){if(tile(x,z)||L.C[z*N+x]!==2)continue;const w=D4.find(([p,q])=>tile(x+p,z+q)===1);if(w)nb={x,z,d:w}}
 if(!nb)return false;L.brk.push({...mk(nb),nest:1});pts.push(nb);for(let i=0;i<3;i++)L.brk.push(mk(far()));
 L.start=[s.x+.5,s.z+.5,atan2(-s.d[0],s.d[1])];L.lift={x:dx+.5,z:Z0+3,nx:0,nz:1,tx:dx,tz:Z0+3,open:0,glass:1};L.face=[dx+.5,Z0+3];
 for(const p of pts.slice(1))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=(p.z+b)*N+p.x+a;if(T[i]===0)L.B[i]=2}
@@ -101,7 +103,7 @@ for(let i=0,n=0;i<2500&&n<100;i++){const x=ri(2,N-3),z=ri(2,N-3);if(!free(x,z,1)
 for(let i=0;i<N*N;i++)if(L.B[i]===2)L.B[i]=0;
 const z0=Array.from({length:225},()=>R()),zn=(x,z)=>{const a=x/8,b=z/8,i=floor(a),j=floor(b),f=a-i,g=b-j,q=(p,r)=>z0[(r*15+p)%225];return mix(mix(q(i,j),q(i+1,j),f),mix(q(i,j+1),q(i+1,j+1),f),g)};
 const pan=(x,z,f,y=2.7)=>{L.lights.push([x,z,f,1,1,.48]);y-=.012;const c=f===2?[.2,.18,.12]:[1,.98,.86];quad([[x-.48,y,z-.23],[x+.48,y,z-.23],[x+.48,y,z+.23],[x-.48,y,z+.23]],[0,-1,0],c,f===2?3:4,f===2?.5:1,f===1?1:f===2?.5:0);const Q=xf(x,y,z);for(const s of[-1,1]){box(Q,0,-.006,s*.24,1.02,.03,.035,[.78,.75,.64]);box(Q,s*.495,-.006,0,.035,.03,.5,[.78,.75,.64])}};
-for(let z=2;z<N;z+=3)for(let x=2;x<N;x+=3)if(plain(z*N+x)){const near=hypot(x-L.start[0],z-L.start[1])<8,q=zn(x,z);if(near||q<.18+L.on*.55)pan(x+.5,z+.25,!near&&R()<.16?1:0);else if(R()<.6)pan(x+.5,z+.25,2)}
+for(let z=2;z<N;z+=3)for(let x=2;x<N;x+=3)if(plain(z*N+x)){const near=hyp(x-L.start[0],z-L.start[1])<8,q=zn(x,z);if(near||q<.18+L.on*.55)pan(x+.5,z+.25,!near&&R()<.16?1:0);else if(R()<.6)pan(x+.5,z+.25,2)}
 for(const[x,z]of nests)L.lights.push([x+.5,z+.5,1,.35,0,0]);
 // storefront copy: an invented red barn front, lettering reversed
 const fx=dx+.5,fz=Z0+3,I=xf(fx,0,fz,PI),red=[.5,.13,.1],wh=[.8,.75,.62],prof=y=>y<2.9?7:y<4.2?mix(7,5.2,(y-2.9)/1.3):mix(5.2,2.2,(y-4.2)/1.2);
@@ -112,11 +114,11 @@ for(const s of[-1,1]){box(I,s*7,1.45,-.24,.3,2.9,.42,wh);limb(ap(I,s*7,2.9,-.26)
 box(I,0,2.52,-.3,3.1,.16,.36,wh);for(let i=0;i<3;i++)L.rects.push([fx-7,fz-1,fx-1.35,fz+.32],[fx+1.35,fz-1,fx+7,fz+.32]);L.rects.length=2;
 quad([[fx-1.6,.02,fz+.5],[fx+1.6,.02,fz+.5],[fx+1.6,.02,fz+2],[fx-1.6,.02,fz+2]],[0,1,0],[.25,.2,.14],8);
 // an audience of armchairs, all facing the doors
-for(let r=0;r<5;r++)for(let q=-4;q<=4;q++){if(!q||R()<.14)continue;const x=fx+q*1.85+(R()-.5)*.25,z=fz+6.6+r*2.3+(R()-.5)*.3,y=atan2(fx-x,z-fz)+(R()-.5)*.25,sk=R()<.16;if(tile(x,z))continue;(R()<.8?F.arm:F.chair)(xf(x,sk?-.3:0,z,y,sk?.18:0));L.circ.push([x,z,.52]);L.V[floor(z)*N+floor(x)]=1;rct(floor(x-1),floor(z-1),floor(x+1),floor(z+1),(i,p,q)=>{if(hypot(p+.5-x,q+.5-z)<.8)L.B[i]=1})}
+for(let r=0;r<5;r++)for(let q=-4;q<=4;q++){if(!q||R()<.14)continue;const x=fx+q*1.85+(R()-.5)*.25,z=fz+6.6+r*2.3+(R()-.5)*.3,y=atan2(fx-x,z-fz)+(R()-.5)*.25,sk=R()<.16;if(tile(x,z))continue;(R()<.8?F.arm:F.chair)(xf(x,sk?-.3:0,z,y,sk?.18:0));L.circ.push([x,z,.52]);L.V[floor(z)*N+floor(x)]=1;rct(floor(x-1),floor(z-1),floor(x+1),floor(z+1),(i,p,q)=>{if(hyp(p+.5-x,q+.5-z)<.8)L.B[i]=1})}
 // a trail of the shop's red carpet and backwards signs leads from the start to the copy
 {const P=[];let x=s.x,z=s.z;const m=new Int16Array(N*N);bfs(dx+.5,Z0+5.5,m);while(P.length<400){const d=m[z*N+x];P.push([x,z,d]);if(d<=0)break;const n=D4.find(([a,b])=>m[(z+b)*N+x+a]===d-1);if(!n)break;x+=n[0];z+=n[1]}
 let ls=-9;P.forEach(([x,z,d],i)=>{const nx=P[i+1];if(!nx||L.Fs[z*N+x]===4)return;const near=d<34;if(near||i%9<5)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const j=(z+b)*N+x+a;if(!T[j]&&!L.C[j]&&L.Fs[j]===0&&((!a&&!b)||near&&R()<.93||R()<.6)){L.Fs[j]=3;if(near&&d<26)L.St[j]=1}}
- if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hypot(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
+ if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hyp(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
 return true}
 
 function gen(k,ending){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===1?420000:260000);base(k);if(k===1?maze():(store(k===2,ending),true))break}
@@ -139,7 +141,7 @@ for(const[lx,lz,f,pw]of L.lights){if(f===2)continue;const R0=6.5,x0=max(0,floor(
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const i=z*M+x;if(!op[i])continue;const X=(x+.5)/S,Z=(z+.5)/S,d2=(X-lx)**2+(Z-lz)**2;if(d2>R0*R0||!los(lx,lz,X,Z))continue;const c=5.5/(5.5+d2),w=c*c*(1-d2/(R0*R0))*.62*pw;o[i]+=w;tl[(z/S|0)*N+(x/S|0)]+=w*(f?.5:1)/(S*S)}}
 let am=tl.slice();for(let p=0;p<14;p++){const n=new Float32Array(N*N);for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++){const i=z*N+x;if(T[i]===1)continue;let s=am[i]*2,c=2;for(const j of[i-1,i+1,i-N,i+N])if(T[j]!==1){s+=am[j];c++}n[i]=s/c*(L.C[i]?.55:.985)}am=n}
 const b=new Float32Array(M*M);for(let z=0;z<M;z++)for(let x=0;x<M;x++){const i=z*M+x;if(!op[i])continue;b[i]=am[(z/S|0)*N+(x/S|0)];let d=1;const q=S*.7|0;for(let e=1;e<=q;e++)if((x>=e&&!op[i-e])||(x+e<M&&!op[i+e])||(z>=e&&!op[i-e*M])||(z+e<M&&!op[i+e*M])){d=.42+e/q*.5;break}ao[i]=d}
-for(const[x,z,q]of L.circ){const e=q+.35;for(let j=floor((z-e)*S);j<(z+e)*S;j++)for(let i=floor((x-e)*S);i<(x+e)*S;i++)if(i>=0&&j>=0&&i<M&&j<M){const d=hypot((i+.5)/S-x,(j+.5)/S-z);if(d<e)ao[j*M+i]*=mix(.3,1,clamp((d-q*.5)/(e-q*.5)))}}
+for(const[x,z,q]of L.circ){const e=q+.35;for(let j=floor((z-e)*S);j<(z+e)*S;j++)for(let i=floor((x-e)*S);i<(x+e)*S;i++)if(i>=0&&j>=0&&i<M&&j<M){const d=hyp((i+.5)/S-x,(j+.5)/S-z);if(d<e)ao[j*M+i]*=mix(.3,1,clamp((d-q*.5)/(e-q*.5)))}}
 const blur=(a,rad,times)=>{for(let p=0;p<times;p++)for(const st of[1,M]){const n=new Float32Array(M*M);for(let i=0;i<M*M;i++){if(!op[i])continue;let s=0,c=0;for(let e=-rad;e<=rad;e++){const j=i+e*st;if(j>=0&&j<M*M&&op[j]){s+=a[j];c++}}n[i]=s/c}a.set(n)}};
 blur(r,1,2);blur(g,1,2);blur(b,3,2);
 let cur=op.slice();const Q=[r,g,b,ao];for(let p=0;p<2;p++){const n=cur.slice();for(let i=M;i<M*M-M;i++){if(cur[i])continue;let c=0,q=[0,0,0,0];for(const j of[i-1,i+1,i-M,i+M])if(cur[j]){c++;for(let k=0;k<4;k++)q[k]+=Q[k][j]}if(c){for(let k=0;k<4;k++)Q[k][i]=q[k]/c;n[i]=1}}cur=n}

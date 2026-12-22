@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>Closing shift</title>
-<meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. A foam-headed store mascot hunts by sight and a giant germ colony hunts by sound. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
+<meta name="claude:search" content="A first-person liminal horror game played in the browser with touch or keyboard. You close up a furniture showroom, slip through a soft stockroom wall into endless yellow rooms and crawl spaces, and find a copy of the shop deep inside. Play alone or in online co-op for up to four. A foam-headed store mascot hunts by sight and a giant germ colony hunts by sound. Heavy VHS camcorder look. Also known as: Backrooms style game, found footage maze, scary escape game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Closing shift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#161205">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
 <style>
@@ -45,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 @media(max-height:480px){#cap{top:84px}#snd{top:116px}#use{top:50%}}
 </style>
 <div id="hud" hidden>
-  <div id="tl"><i></i>REC SP <span id="clk">00:00</span></div>
+  <div id="tl"><i></i><span id="rec">REC SP</span> <span id="clk">00:00</span></div>
   <div id="goal"></div>
   <button id="pause" aria-label="Pause">Pause</button>
   <div id="tr"><span>Signal<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></span></div>
@@ -76,11 +85,25 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 <section class="scr" id="title"><div>
   <h1>Closing shift</h1>
   <p>1990. You close up Big Lou’s Sofa Barn, and one stockroom wall is soft. Lou sees you. The Culture hears you. Only one of them fits in the crawl spaces.</p>
-  <button class="go" id="start">Start shift</button><button class="alt" id="cont" hidden>Continue in the copied shop</button>
+  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont" hidden>Continue in the copied shop</button>
   <small>Headphones on. Contains flashing lights and jump scares; you can reduce flashing in Pause. An original story set in the Backrooms, not connected to the film.</small>
+</div></section>
+<style>
+#lcode{font-size:52px;letter-spacing:.12em;color:#fff;margin:0 0 10px;user-select:text;-webkit-user-select:text}
+#lin{width:170px;height:54px;font:26px 'VCR OSD Mono',VT323,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;margin:0 8px 10px 0;user-select:text;-webkit-user-select:text}
+</style>
+<section class="scr full" id="lob" hidden><div>
+  <h2>Play with friends</h2>
+  <div id="lcode" hidden></div>
+  <p id="who"></p>
+  <div id="lset"><p>Up to 4 people, each on their own phone. One hosts, the others type the code. If you are caught, a friend can pull you up.</p>
+  <button class="go" id="lhost">Host a game</button><br><input id="lin" maxlength="5" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go" id="ljoin">Join</button></div>
+  <p id="lmsg" role="status"></p>
+  <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
 </div></section>
 <section class="scr full" id="menu" hidden><div>
   <h2>Paused</h2>
+  <p id="netp" hidden>Your friends are still playing. You can be caught while this is open.</p>
   <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. Lou hunts by sight: duck behind furniture, or crawl where he can’t fit. The Culture hunts by sound: stop, duck and let it pass. Tape an arrow on the floor so you know where you have been.</p>
   <label><input type="checkbox" id="oF">Reduce flashing and shaking</label>
   <label><input type="checkbox" id="oC" checked>Sound captions</label>
@@ -97,6 +120,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 <script src="js/gfx.js"></script>
 <script src="js/world.js"></script>
 <script src="js/foes.js"></script>
+<script src="js/net.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

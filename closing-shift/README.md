@@ -5,6 +5,7 @@ A first-person liminal horror game for phone and computer browsers. No build ste
 - `js/gfx.js`: shaders, textures and mesh helpers
 - `js/world.js`: the shop, the maze, crawl spaces and baked light
 - `js/foes.js`: models for Lou and the Culture
+- `js/net.js`: online co-op for up to 4 (PeerJS introduces the phones, then they talk directly)
 - `js/game.js`: sound, rules, rendering and controls
 
 The on-screen lettering is VCR OSD Mono by Riciery Leal, loaded from CDNFonts, with VT323 as a fallback.
