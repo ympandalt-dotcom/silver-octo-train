@@ -19,6 +19,7 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/maker.js` | Map Maker pieces, share codes and the ready-made maps |
 | `js/community.js` | Player skins and maps you have accepted into the game |
 | `lan-server.js` | Play on one network with no internet |
+| `js/plus.js` | PLUS membership perks |
 | `js/gear.js` | Hats, armor, wings and other pieces that change a dinosaur's model |
 | `js/city.js` | Saltspire City and the waystones |
 | `js/gfx.js` | Glow, sun rays, colours and reflections |
@@ -40,6 +41,17 @@ It prints an address such as `http://192.168.1.20:8080`. Everyone on the same ne
 ## Add skins and maps players send you
 
 Players email codes to the address in `js/data.js` (`SUBMIT`). Paste a skin code (`FTS1~...`) or map code (`FTM1~...`) into `js/community.js` with the player's name and commit. It then shows up for everyone. Character models arrive as 3D files and need converting to the game's own format first, so check who made them before using them.
+
+## Fangtide PLUS
+
+PLUS is a real-money membership, so the seller account must belong to an adult. Payments run through Gumroad, which charges the buyer, emails them a membership key, and pays you.
+
+1. On Gumroad make a **membership** product with a monthly and a yearly price.
+2. In its content, add the **License key** block. Gumroad shows the product ID there.
+3. In `js/config.js` fill in `plus.productId`, both prices and the product link, then commit.
+4. Buy one yourself, or use a 100% discount code, and paste the key into Shop > PLUS to test it.
+
+Perks: one free skin a day, 100 coins per 10 minutes of play, and 10,000 coins every 30 days. The numbers are at the top of `js/plus.js`. The game checks each key with Gumroad once a day and ends the perks when the membership ends. Coins from PLUS cannot be spent on capsules or wheels, because selling random prizes, above all to children, is restricted in some countries. Progress is stored in the player's browser, so someone technical can cheat their own save.
 
 ## Sign in with Apple
 
