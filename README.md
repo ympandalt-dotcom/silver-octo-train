@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 15 species, gather, craft, build a base, collect coins, unlock 20 skins and 10 perks, and spin a daily wheel.
+A 3D dinosaur survival game for phone and computer browsers. Tame and ride 15 species on a 2 km map with a city, desert, jungle, snow and volcano. Gather, craft, build a base, unlock 36 skins from the shop, capsules or daily wheel, and play with up to 7 friends.
 
 ## Put it online
 
@@ -14,6 +14,9 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/config.js` | Allowed websites and the Sign in with Apple settings |
 | `js/fork.js` | Copy guard |
 | `js/world.js` | Island, sea, sky and plants |
+| `js/city.js` | Saltspire City and the waystones |
+| `js/gfx.js` | Glow, sun rays, colours and reflections |
+| `js/net.js` | Multiplayer connection |
 | `js/game.js` | Rules, dinosaur behaviour, combat, taming |
 | `js/ui.js` | Screens and controls |
 | `js/audio.js` | Sounds and music, all generated live |
@@ -21,6 +24,10 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 ## Sign in with Apple
 
 It stays off until `js/config.js` has a Services ID and return URL. Those need a paid Apple Developer account. Once on, each Apple account gets its own save on the device. Syncing between devices would need a server.
+
+## Multiplayer
+
+On your own site the game connects players with PeerJS and its free public server, loaded from jsDelivr. One player makes a room and shares the five-letter code. The room closes when that player leaves. Players connect directly to each other, so some strict networks may block it. Chat is limited to preset phrases.
 
 ## About the copy guard
 

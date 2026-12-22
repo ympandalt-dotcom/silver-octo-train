@@ -69,7 +69,7 @@ export function buildGeometry(key, def) {
 }
 
 // ---- skins
-const PATTERNS = { plain: 0, stripes: 1, spots: 2, scales: 3, lava: 4, galaxy: 5, metal: 6, zebra: 7, camo: 8, rainbow: 9, ice: 10, bones: 11, circuit: 12 };
+const PATTERNS = { plain: 0, stripes: 1, spots: 2, scales: 3, lava: 4, galaxy: 5, metal: 6, zebra: 7, camo: 8, rainbow: 9, ice: 10, bones: 11, circuit: 12, waves: 13, hex: 14, ombre: 15, bolt: 16, opal: 17 };
 export const clock = { value: 0 };
 export function skinMaterial() {
   const u = { uA: { value: new T.Color() }, uB: { value: new T.Color() }, uC: { value: new T.Color() }, uD: { value: new T.Color() }, uPat: { value: 0 }, uGlow: { value: 0 }, uFlash: { value: 0 }, uTime: clock, uMap: { value: new T.Vector4(0, 1, 2, 3) }, uMap2: { value: 3 }, uDen: { value: 1 } };
@@ -101,7 +101,12 @@ if(sl<.5){c=mix(mix(uB,uA,.45),uA,smoothstep(.0,.5,up+fb(q*9.)*.35-.1));
  else if(uPat<9.5){vec3 r=.5+.5*cos(6.283*(q.z*1.3+uTime*.08+vec3(0.,.33,.67)));c=r*r;gEm=c*.18;}
  else if(uPat<10.5){vec2 k=cell(q*13.);t=1.-smoothstep(.0,.12,k.y-k.x);gEm=uC*t*.35;}
  else if(uPat<11.5){float rb=smoothstep(.35,.6,sin(q.z*70.))*step(.12,vP.y)*step(-.45,vP.z)*step(vP.z,.27);t=max(rb,smoothstep(.55,.62,sin(vP.y*95.))*step(vP.y,.17)*step(.02,vP.y)*.9);gEm=uC*t*.25;}
- else{vec3 g=abs(fract(q*17.)-.5);float l=step(.46,max(g.y,g.z))*step(.45,h3(floor(q*17.)));t=l;gEm=uC*l*(1.+sin(uTime*4.+q.z*30.));}
+ else if(uPat<12.5){vec3 g=abs(fract(q*17.)-.5);float l=step(.46,max(g.y,g.z))*step(.45,h3(floor(q*17.)));t=l;gEm=uC*l*(1.+sin(uTime*4.+q.z*30.));}
+ else if(uPat<13.5){float w=q.y*30.+sin(q.z*26.+uTime*.8)*2.2+fb(q*6.)*4.;t=smoothstep(.55,.8,sin(w));gEm=uC*t*uGlow*(.7+.4*sin(uTime*2.+q.z*18.));}
+ else if(uPat<14.5){vec2 h=q.zy*vec2(24.,20.8);vec2 r=vec2(1.,1.732);vec2 a=mod(h,r)-r*.5,b=mod(h-r*.5,r)-r*.5;vec2 g=dot(a,a)<dot(b,b)?a:b;vec2 id=h-g;float d=max(abs(g.x),dot(abs(g),vec2(.5,.866)));float e=smoothstep(.40,.46,d),fi=step(.72,h3(vec3(id*.37,1.)));t=max(e,fi*.55);gEm=uC*uGlow*(e*.9+fi*.5*(.5+.5*sin(uTime*2.5+id.x)));}
+ else if(uPat<15.5){float k=clamp(q.z+.5+fb(q*4.)*.25-.12,0.,1.);c=mix(mix(uA,uC,smoothstep(.1,.6,k)),uB,smoothstep(.55,1.,k));}
+ else if(uPat<16.5){float n=abs(fb(q*8.+vec3(0.,0.,uTime*.06))-.5);t=1.-smoothstep(.0,.028,n);float fl=.6+.8*step(.82,fract(sin(floor(uTime*9.))*43.7))+.3*sin(uTime*6.);gEm=uC*(t*1.7*fl+(1.-smoothstep(.0,.10,n))*.25);}
+ else{vec3 r=.5+.5*cos(6.283*(fb(q*7.+uTime*.04)*2.2+vec3(0.,.33,.67)));float m=smoothstep(.42,.6,fb(q*11.+4.));c=mix(uA,r,m*.85);gEm=r*m*.28;}
  c=mix(c,uC,t);c*=mix(.78,1.,sc)*(.88+.24*fb(q*20.));}
 else if(sl<1.5){c=mix(uB,uB*1.12,sc);if(uPat>8.5&&uPat<9.5)c=uB;c*=.9+.2*fb(q*18.);}
 else if(sl<2.5){c=uC*(.8+.3*fb(q*14.));gEm=uC*uGlow*.5;}
@@ -111,7 +116,7 @@ else {c=uD;gEm=uD*(.25+uGlow);}
 diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=uPat>5.5&&uPat<6.5?.28:uPat>9.5&&uPat<10.5?.22:mix(.55,.85,gH);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=uPat>5.5&&uPat<6.5?.85:0.;')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);float fade=clamp(1.-length(fwidth(vP))*60.,0.,1.);normal=normalize(abs(dt)*normal-gr*.012*fade*length(dx)/max(length(fwidth(vP)),1e-5)*.12);}')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);float hx=dFdx(gH),hy=dFdy(gH);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(hx*r1+hy*r2);float fade=clamp(1.-length(fwidth(vP))*60.,0.,1.);if(abs(dt)>1e-8)normal=normalize(abs(dt)*normal-gr*.012*fade*length(dx)/max(length(fwidth(vP)),1e-5)*.12);}')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gEm+vec3(1.,.25,.15)*uFlash;');
   };
   m.customProgramCacheKey = () => 'skin1';
@@ -132,8 +137,8 @@ class Actor {
   node(n) { return this.nodes[this.index(n)]; }
   index(n) { n = n.replace(/\W/g, ''); return this.nodes.findIndex(x => x.userData.nm.replace(/\W/g, '') === n); }
   act(n) { const c = this.clips[n]; return c && (this.actions[n] ||= this.mixer.clipAction(c)); }
-  play(n, speed = 1, fade = .18) { if (this.once) return; const a = this.act(n); if (!a) return; a.timeScale = speed; if (this.cur === a) return; a.reset().setLoop(T.LoopRepeat).fadeIn(fade).play(); this.cur?.fadeOut(fade); this.cur = a; }
-  hit(n, speed = 1, hold = false) { const a = this.act(n); if (!a) return; if (this.cur === a) a.stop(); a.reset().setLoop(T.LoopOnce, 1).fadeIn(.08).play(); a.timeScale = speed; a.clampWhenFinished = true; this.cur?.fadeOut(.08); this.cur = a; this.once = hold ? () => {} : () => { this.cur = a; }; if (hold) this.held = true; }
+  play(n, speed = 1, fade = .18) { if (this.once) return; this.anim = n; const a = this.act(n); if (!a) return; a.timeScale = speed; if (this.cur === a) return; a.reset().setLoop(T.LoopRepeat).fadeIn(fade).play(); this.cur?.fadeOut(fade); this.cur = a; }
+  hit(n, speed = 1, hold = false) { this.anim = n; this.hits = (this.hits || 0) + 1; const a = this.act(n); if (!a) return; if (this.cur === a) a.stop(); a.reset().setLoop(T.LoopOnce, 1).fadeIn(.08).play(); a.timeScale = speed; a.clampWhenFinished = true; this.cur?.fadeOut(.08); this.cur = a; this.once = hold ? () => {} : () => { this.cur = a; }; if (hold) this.held = true; }
   release() { this.once = null; this.held = false; }
 }
 export class Dino extends Actor {
