@@ -22,7 +22,7 @@ F.crate(at(.25,0,.1,.1));F.arm(at(-.4,0,-.35,.3));pick([F.draw,F.cab])(at(.45,0,
 // exact on every phone, so everyone in a co-op game builds the same maze
 const hyp=(x,y)=>sqrt(x*x+y*y);
 let L=null;
-const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:0,spd:3.65}];
+const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.95,.78],strip:3.7,br:0,spd:6.6}];
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const tile=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?1:L.T[z*L.N+x]};
 const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*L.N+x]};
@@ -37,21 +37,21 @@ function store(copy,ending,pwr){
 const N=L.N,mx=x=>copy?N-x:x,my=y=>copy?-y:y,rm=(a,b,c,d,...r)=>{const x0=copy?N-1-c:a,x1=copy?N-1-a:c;room(x0,b,x1,d,...r)};
 rm(6,14,37,37,4.4,1,3,1);rm(20,14,23,37,4.4,1,1,1);rm(6,26,37,29,4.4,1,1,1);rm(6,36,37,37,4.4,1,1,1);
 rm(6,4,19,11,3,2,2,2);rm(11,12,12,13,2.1,2,2,2);
-L.soft={x:mx(copy?12:15),z:4};L.exit={x:mx(22),z:38,nx:0,nz:-1};L.start=ending?[mx(15),5.6,PI]:[22,36.2,0];
+L.soft={x:mx(copy?12:15),z:4};L.exit={x:mx(22),z:38,nx:0,nz:-1};L.start=ending?[mx(15),5.6,PI]:[22,copy?34.3:36.2,0];
 const I=xf(0,0,0);
 // ceiling strips, trusses, columns
-for(const sx of[8.5,13,17.5,26.5,31,35.5]){const f=copy?(R()<.68-pwr*.17?2:R()<.7-pwr*.15?1:0):(sx===35.5?1:0),x=mx(sx);box(I,x,3.86,26,.34,.1,22.6,[.6,.58,.5]);if(f<2)quad([[x-.13,3.8,14.8],[x+.13,3.8,14.8],[x+.13,3.8,37.2],[x-.13,3.8,37.2]],[0,-1,0],[1,.99,.9],4,1,f);for(let z=16;z<38;z+=2.6)L.lights.push([x,z,f,.5,.26,2.6])}
+for(const sx of[8.5,13,17.5,26.5,31,35.5]){const f=copy?(R()<.17?1:0):(sx===35.5?1:0),x=mx(sx);box(I,x,3.86,26,.34,.1,22.6,[.6,.58,.5]);if(f<2)quad([[x-.13,3.8,14.8],[x+.13,3.8,14.8],[x+.13,3.8,37.2],[x-.13,3.8,37.2]],[0,-1,0],[1,.99,.9],4,1,f);for(let z=16;z<38;z+=2.6)L.lights.push([x,z,f,copy?1.15:.72,.26,2.6])}
 for(let z=15.5;z<38;z+=3){box(I,22,4.3,z,32,.07,.07,[.7,.68,.6]);box(I,22,4.02,z,32,.05,.05,[.7,.68,.6]);for(let x=6;x<38;x+=1)limb([x,4.02,z],[x+.5,4.3,z],.03,[.66,.64,.56]);for(let x=6.5;x<38;x+=1)limb([x,4.3,z],[x+.5,4.02,z],.03,[.66,.64,.56])}
 for(const x of[14,30])for(const z of[19,25,31.5]){box(I,mx(x),2.2,z,.42,4.4,.42,[.8,.77,.68],8);box(I,mx(x),.5,z,.46,1,.46,[.5,.14,.1],8);L.rects.push([mx(x)-.23,z-.23,mx(x)+.23,z+.23])}
 const hang=(x,z,k,y=3)=>{const X=mx(x);for(const s of[-.6,.6])limb([X+s,y+.4,z],[X+s,3.95,z],.012,[.3,.3,.3]);const r=copy?(R()-.5)*.5:0;for(const s of[0,PI])sign(xf(X,y,z+(s?-.012:.012),PI+s+0,0,s?-r:r),1.7,.85,k,copy)};
 hang(18,33,'a');hang(26,33,'c');hang(11,28,'d');hang(33,28,'b');hang(18,21,'c');hang(26,21,'a');hang(11,18,'a');hang(33,18,'d');
-sign(xf(mx(12),2.55,14.02,PI),1.9,.48,'stock',copy);sign(xf(22,3.55,14.03,PI),6.4,.8,'lou',copy);
+if(copy)sign(xf(mx(12),2.85,14.04,PI),2.3,.64,'exit',false,1.8);else sign(xf(mx(12),2.55,14.02,PI),1.9,.48,'stock',false);sign(xf(22,3.55,14.03,PI),6.4,.8,'lou',copy);
 // front doors and windows, black outside
 for(let x=8;x<37;x+=2){const X=mx(x);if(abs(x-22)<1.5)continue;box(I,X,1.5,37.97,1.9,2.8,.03,[.03,.035,.05],3,.5,.5);box(I,X+.97,1.5,37.94,.07,2.9,.08,[.7,.68,.62]);box(I,X,.08,37.93,2,.16,.1,[.7,.68,.62]);box(I,X,2.93,37.93,2,.08,.1,[.7,.68,.62])}
 for(const s of[-.52,.52]){box(I,22+s,1.12,37.95,.94,2.14,.05,[.04,.045,.06],3,.5,.5);box(I,22+s*.18,1.1,37.86,.04,.5,.06,[.8,.75,.55]);for(const q of[-.48,.48])box(I,22+s+q,1.12,37.93,.06,2.24,.07,[.72,.7,.64])}box(I,22,2.27,37.93,2.1,.1,.08,[.72,.7,.64]);sign(xf(22,2.62,37.9,0),.9,.26,'exit',copy,1.5);
 // merchandise
 const put=(f,x,z,y=PI,r=.6,low=1,...a)=>{let X=mx(x),Y=my(y),T;if(copy){const q=R();if(q<.12)return;X+=(R()-.5)*.4;Y+=(R()-.5)*1.1;if(q<.2)T=xf(X,4.38,z,Y,PI,0);else if(q<.34)T=xf(X,-.25,z,Y,(R()-.5)*.5,(R()-.5)*.4);else T=xf(X,0,z,Y);f(T,...a);if(q<.2)return}else f(xf(X,0,z,Y),...a);L.circ.push([X,z,r]);if(low)L.V[floor(z)*N+floor(X)]=1};
-const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.2+pwr*.1);const T=xf(mx(x),y,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
+const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.8);const T=xf(mx(x),y,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
 for(const z of[16.2,20.2,23.4,31.4])for(const x of[8.4,12,16.4]){if(z>30&&x<11||copy&&z<22&&x===12)continue;put(F.bed,x,z,PI,1);if(!copy||R()<.5){F.draw(xf(mx(x+1.35),0,z-.75,PI));L.circ.push([mx(x+1.35),z-.75,.42]);lit(x+1.35,z-.75,.87,R()<.75)}}
 for(const z of[17,21.4,24.4,32.6])for(const x of[27,33.4]){const c=pick(FB);put(F.sofa,x,z,PI,.85,1,c);put(F.low,x,z+1.25,0,.5,1);put(F.arm,x+1.75,z+.9,PI+.9,.5,1,c);lit(x-1.35,z,0,R()<.7)}
 for(const x of[20.4,22,23.6])put(F.arm,x,31.2,PI+(22-x)*.2,.5);
