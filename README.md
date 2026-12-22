@@ -1,6 +1,6 @@
 # Fangtide
 
-A 3D dinosaur survival game for phone and computer browsers. Tame and ride 15 species on a 2 km map with a city, desert, jungle, snow and volcano. Gather, craft, build a base, unlock 36 skins from the shop, capsules or daily wheel, and play with up to 7 friends.
+A 3D dinosaur survival game for phone and computer browsers. Tame and ride 18 species, raid houses and camps, fight bosses, and collect 68 skins, 32 of which change the dinosaur's model. Three modes: the island, Last Claw Royale and Find da Dino's.
 
 ## Put it online
 
@@ -14,20 +14,27 @@ In this repository on GitHub: Settings > Pages > Deploy from a branch > `main`, 
 | `js/config.js` | Allowed websites and the Sign in with Apple settings |
 | `js/fork.js` | Copy guard |
 | `js/world.js` | Island, sea, sky and plants |
+| `js/places.js` | Camps, houses, Area 51, winter village, boss arena, royale towns |
+| `js/action.js` | Guns, raiders, chests, the Drowned King, both extra modes |
+| `js/gear.js` | Hats, armor, wings and other pieces that change a dinosaur's model |
 | `js/city.js` | Saltspire City and the waystones |
 | `js/gfx.js` | Glow, sun rays, colours and reflections |
 | `js/net.js` | Multiplayer connection |
 | `js/game.js` | Rules, dinosaur behaviour, combat, taming |
 | `js/ui.js` | Screens and controls |
-| `js/audio.js` | Sounds and music, all generated live |
+| `js/audio.js` | Plays the recorded sounds in `sounds/` |
 
 ## Sign in with Apple
 
 It stays off until `js/config.js` has a Services ID and return URL. Those need a paid Apple Developer account. Once on, each Apple account gets its own save on the device. Syncing between devices would need a server.
 
+## Sign in with Google
+
+Free. In Google Cloud Console create an OAuth client of type Web application, add your site's address under Authorized JavaScript origins, and paste the client ID into `js/config.js`.
+
 ## Multiplayer
 
-On your own site the game connects players with PeerJS and its free public server, loaded from jsDelivr. One player makes a room and shares the five-letter code. The room closes when that player leaves. Players connect directly to each other, so some strict networks may block it. Chat is limited to preset phrases.
+On your own site the game connects players with PeerJS and its free public server, loaded from jsDelivr. One player makes a room and shares the five-letter code. The room closes when that player leaves. Players connect directly to each other, so some strict networks may block it. Chat is limited to preset phrases. Raiders, chests and both extra modes run on each player's own device.
 
 ## About the copy guard
 

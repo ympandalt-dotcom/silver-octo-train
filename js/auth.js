@@ -1,5 +1,5 @@
-// Sign in with Apple. It runs only when js/config.js holds the owner's Apple Services ID.
-// Signing in gives each Apple account its own save on this device. Syncing between devices needs a server.
+// Sign in with Apple and Google. Each runs only when js/config.js holds the owner's ID for it.
+// Signing in gives each account its own save on this device. Syncing between devices needs a server.
 const A = window.FANGTIDE_CONFIG.apple; export const ready = () => !!(A.clientId && A.redirectURI);
 let user = null; try { user = JSON.parse(localStorage.getItem('fangtide.user') || 'null'); } catch {}
 export const current = () => user; export const saveKey = () => 'fangtide.save' + (user ? '.' + user.id : '');
@@ -12,3 +12,11 @@ export async function signIn() {
   user = { id: p.sub, name: r.user?.name?.firstName || user?.name || 'Survivor' }; try { localStorage.setItem('fangtide.user', JSON.stringify(user)); } catch {} return user;
 }
 export function signOut() { user = null; try { localStorage.removeItem('fangtide.user'); } catch {} }
+// ---- Google
+const GO = window.FANGTIDE_CONFIG.google || {}; export const googleReady = () => !!GO.clientId;
+const loadG = () => new Promise((ok, no) => { if (window.google?.accounts?.id) return ok(); const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('Google sign-in could not load here.')); document.head.append(s); });
+export async function googleButton(el, done, fail) {
+  await loadG(); const nonce = crypto.randomUUID();
+  google.accounts.id.initialize({ client_id: GO.clientId, nonce, callback: r => { try { const p = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); if (p.nonce !== nonce || p.aud !== GO.clientId || !/^(https:\/\/)?accounts\.google\.com$/.test(p.iss) || p.exp * 1000 < Date.now()) throw 0; user = { id: 'g' + p.sub, name: p.given_name || p.name || 'Survivor', via: 'Google' }; localStorage.setItem('fangtide.user', JSON.stringify(user)); done(user); } catch { fail(new Error('Google returned a sign-in that does not match this game.')); } } });
+  google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with' });
+}

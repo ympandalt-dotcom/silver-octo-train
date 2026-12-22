@@ -1,5 +1,6 @@
 // Loads the 3D models (json, already smoothed) and turns them into animated, re-colourable creatures.
 import * as T from 'three';
+import { dress } from './gear.js';
 const cache = {}, bytes = (s, A) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new A(u.buffer); };
 export async function loadAll(names, onProgress) {
   let n = 0;
@@ -27,7 +28,7 @@ function makeClips(d) {
 
 // ---- geometry: one per species, with rest-pose coordinates (aP) that the skins are painted in
 const V = (x, y, z) => new T.Vector3(x, y, z);
-export function buildGeometry(key, def) {
+export function buildGeometry(key, def, skin) {
   const d = cache[def.model], R = d.R / 32767;
   let pos = Array.from(bytes(d.pos, Int16Array), v => v * R), nor = Array.from(bytes(d.nor, Int8Array), v => v / 127);
   let slot = Array.from(bytes(d.slot, Uint8Array)), col = Array.from(bytes(d.col, Uint8Array), v => (v / 255) ** 2), ji = Array.from(bytes(d.ji, Uint8Array)), jw = Array.from(bytes(d.jw, Uint8Array), v => v / 255), idx = Array.from(bytes(d.idx, Uint16Array));
@@ -43,15 +44,15 @@ export function buildGeometry(key, def) {
   const nearest = p => { let b = 0, bd = 1e9; for (const i of src) { const q = P[i].distanceToSquared(p); if (q < bd) { bd = q; b = i; } } return b; };
   const top = (z, x = 0, tol = .03) => { let b = null; for (const i of src) { const p = P[i]; if (Math.abs(p.z - z) < tol && Math.abs(p.x - x) < tol * 1.2 && (!b || p.y > b.y)) b = p; } return b ? b.clone() : V(x, .2, z); };
   const nose = () => src.reduce((a, i) => P[i].z > a.z ? P[i] : a, P[src[0]]).clone(), tail = () => src.reduce((a, i) => P[i].z < a.z ? P[i] : a, P[src[0]]).clone();
-  const addGeo = (g, sl, anchor) => { // g in P space
+  const addGeo = (g, sl, anchor, hex) => { const hc = hex ? new T.Color(hex) : { r: .5, g: .5, b: .5 }; // g in P space
     g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); const a = g.attributes, base = P.length; const fixed = anchor ? nearest(anchor) : -1;
     for (let i = 0; i < a.position.count; i++) {
       const p = V(a.position.getX(i), a.position.getY(i), a.position.getZ(i)), q = fixed >= 0 ? fixed : nearest(p), inv = skinM(q).invert();
       const w = V(p.x * len + cx, p.y * len + bb.min.y, p.z * len + cz).applyMatrix4(inv), nn = V(a.normal.getX(i), a.normal.getY(i), a.normal.getZ(i)).transformDirection(inv);
-      pos.push(w.x, w.y, w.z); nor.push(nn.x, nn.y, nn.z); slot.push(sl); col.push(.5, .5, .5); for (let k = 0; k < 4; k++) { ji.push(ji[q * 4 + k]); jw.push(jw[q * 4 + k]); } P.push(p); idx.push(base + i);
+      pos.push(w.x, w.y, w.z); nor.push(nn.x, nn.y, nn.z); slot.push(sl); col.push(hc.r, hc.g, hc.b); for (let k = 0; k < 4; k++) { ji.push(ji[q * 4 + k]); jw.push(jw[q * 4 + k]); } P.push(p); idx.push(base + i);
     }
   };
-  def.extra?.({ T, V, addGeo, top, nose, tail, P, src,
+  const kit = { T, V, addGeo, top, nose, tail, P, src,
     cone(at, dir, r, h, sl, anchor) { const g = new T.ConeGeometry(r, h, 7, 2); g.translate(0, h / 2 - r * .3, 0); g.applyQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 1, 0), dir.clone().normalize())); g.translate(at.x, at.y, at.z); addGeo(g, sl, anchor || at); },
     ball(at, rx, ry, rz, sl, anchor) { const g = new T.SphereGeometry(1, 12, 9); g.scale(rx, ry, rz); g.translate(at.x, at.y, at.z); addGeo(g, sl, anchor || at); },
     eye(z, y, r = .011) { let hi = -9, lo = 9; for (const i of src) { const p = P[i]; if (Math.abs(p.z - z) < .028 && Math.abs(p.y - y) < .028) { hi = Math.max(hi, p.x); lo = Math.min(lo, p.x); } } if (hi < -1) return; const f = .82, mid = (hi + lo) / 2, a = V(mid, y, z); for (const s of [1, -1]) { const x = mid + s * (hi - lo) / 2 * f; this.ball(V(x, y, z), r, r, r, 15, a); this.ball(V(x + s * r * .62, y, z + r * .12), r * .5, r * .62, r * .42, 13, a); } },
@@ -60,11 +61,11 @@ export function buildGeometry(key, def) {
       const sub = 4, L = []; for (let i = 0; i < sm.length - 1; i++) for (let s = 0; s < sub; s++) { const f = s / sub; L.push({ p: sm[i].p.clone().lerp(sm[i + 1].p, f), h: sm[i].h * (1 - f) + sm[i + 1].h * f }); } L.push(sm.at(-1));
       for (let i = 0; i < L.length - 1; i++) for (const s of [1, -1]) { const A = L[i], B = L[i + 1]; for (let r = 0; r < 3; r++) { const pt = (o, f) => [o.p.x + s * t * (1 - f), o.p.y - .012 + (o.h + .012) * f, o.p.z]; const a = pt(A, r / 3), b = pt(B, r / 3), c = pt(B, (r + 1) / 3), e = pt(A, (r + 1) / 3); s < 0 ? q(a, b, c, e) : q(b, a, e, c); } }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); addGeo(g, sl);
-    } });
+    } }; def.extra?.(kit); const hgt = Math.max(...src.map(i => P[i].y)); const gear = [...(def.gear || []), ...(skin?.gear || [])]; if (gear.length) dress(gear, def.model, skin || {}, kit);
   const g = new T.BufferGeometry(), F = T.Float32BufferAttribute;
   g.setAttribute('position', new F(pos, 3)); g.setAttribute('normal', new F(nor, 3)); g.setAttribute('color', new F(col, 3)); g.setAttribute('aSlot', new F(slot, 1));
   g.setAttribute('aP', new F(P.flatMap(p => [p.x, p.y, p.z]), 3)); g.setAttribute('skinIndex', new T.Uint16BufferAttribute(ji, 4)); g.setAttribute('skinWeight', new F(jw, 4)); g.setIndex(idx);
-  let h = 0; for (const i of new Set(idx)) h = Math.max(h, P[i].y); const back = top(def.seatZ ?? 0, 0, .05);
+  const h = def.extra ? Math.max(hgt, ...(def.drop || def.model !== 'trex' ? [hgt] : [hgt])) : hgt; const back = top(def.seatZ ?? 0, 0, .05);
   return { g, len, ox: cx, oy: bb.min.y, oz: cz, height: h, back: back.y, backZ: def.seatZ ?? 0 };
 }
 
@@ -112,6 +113,8 @@ else if(sl<1.5){c=mix(uB,uB*1.12,sc);if(uPat>8.5&&uPat<9.5)c=uB;c*=.9+.2*fb(q*18
 else if(sl<2.5){c=uC*(.8+.3*fb(q*14.));gEm=uC*uGlow*.5;}
 else if(sl<3.5){c=vec3(.045,.04,.035);}
 else if(sl<4.5){c=vec3(.86,.82,.7);}
+else if(sl>10.5){c=vColor.rgb;gEm=vColor.rgb*(.9+.25*sin(uTime*3.+vP.z*30.));}
+else if(sl>9.5){c=vColor.rgb*(.86+.2*fb(vP*40.));}
 else {c=uD;gEm=uD*(.25+uGlow);}
 diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=uPat>5.5&&uPat<6.5?.28:uPat>9.5&&uPat<10.5?.22:mix(.55,.85,gH);')
@@ -143,8 +146,8 @@ class Actor {
 }
 export class Dino extends Actor {
   constructor(key, def, skin, size = 1) {
-    const G = geoCache[key] ||= buildGeometry(key, def), d = cache[def.model], s = def.len * size / G.len, mat = skinMaterial();
-    super(d, G.g, mat, s); this.G = G; this.def = def; this.inner.position.set(-G.ox * s, -G.oy * s, -G.oz * s); this.clips = makeClips(d); paint(mat, skin, def);
+    const gk = key + (skin.gear ? '|' + skin.gear + (skin.sc || '') + (skin.cp || '') + (skin.pl || '') : ''), G = geoCache[gk] ||= buildGeometry(key, def, skin), d = cache[def.model], s = def.len * size / G.len, mat = skinMaterial();
+    super(d, G.g, mat, s); this.G = G; this.def = def; this.gk = gk; this.key = key; this.inner.position.set(-G.ox * s, -G.oy * s, -G.oz * s); this.clips = makeClips(d); paint(mat, skin, def);
     this.L = def.len * size; this.H = G.height * this.L; this.mesh.geometry.boundingSphere ||= new T.Sphere(); this.mesh.boundingSphere = new T.Sphere(V(G.ox, G.oy + G.height * G.len * .5, G.oz), G.len * .75);
     if (def.bones) for (const k in def.bones) { const b = this.node(k); if (b) { b.scale.setScalar(def.bones[k]); } }
     if (def.bones) this.clips = d['_c' + key] ||= Object.fromEntries(Object.entries(this.clips).map(([n, c]) => { const drop = Object.keys(def.bones).map(k => this.index(k)).map(i => 'n' + i + '.scale'); return [n, new T.AnimationClip(n, c.duration, c.tracks.filter(t => !drop.includes(t.name)))]; }));
@@ -162,7 +165,7 @@ export class Dino extends Actor {
     this.colorWings();
   }
   colorWings() { const u = this.mesh.material.userData.u; if (!this.wings) return; this.wingMat.color.copy(u.uB.value).lerp(u.uC.value, .45); this.boneMat.color.copy(u.uA.value); this.wingMat.emissive.copy(u.uC.value).multiplyScalar(.12 + u.uGlow.value * .3); }
-  setSkin(s) { paint(this.mesh.material, s, this.def); this.colorWings(); }
+  setSkin(s) { const gk = this.key + (s.gear ? '|' + s.gear + (s.sc || '') + (s.cp || '') + (s.pl || '') : ''); if (gk !== this.gk) { this.gk = gk; this.mesh.geometry = (geoCache[gk] ||= buildGeometry(this.key, this.def, s)).g; } paint(this.mesh.material, s, this.def); this.colorWings(); }
   update(dt) { this.mixer.update(dt); if (this.wings) { this.wt += dt * (4 + 5 * this.flap); const f = this.flap, s = Math.sin(this.wt), s2 = Math.sin(this.wt - .9); for (const { A, B, side } of this.wings) { A.rotation.z = side * (f > .05 ? .15 + s * .55 * f : .85); B.rotation.z = side * (f > .05 ? -.1 + s2 * .5 * f : -2.35); A.rotation.y = side * (f > .05 ? 0 : .5); } } }
   dispose() { this.mesh.material.dispose(); this.mesh.skeleton.dispose(); this.wingMat?.dispose(); this.boneMat?.dispose(); }
 }
