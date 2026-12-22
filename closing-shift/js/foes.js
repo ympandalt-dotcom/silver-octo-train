@@ -1,12 +1,12 @@
 // The two hunters. Lou sees you. The Culture hears you.
 const E={},C={},Vf={};
 const FOAM=[.86,.68,.45],PLD=[.62,.16,.12],GLV=[.8,.77,.68],GUM=[.42,.04,.05],TOOTH=[.93,.87,.66];
-function mascot(){const die=G.mode==='die'&&G.by==='lou',bk=die?.62:0,T=xf(E.x-sin(E.yaw)*bk,E.base||0,E.z+cos(E.yaw)*bk,E.yaw),q=floor(G.t*14)/14,hu=E.mode==='hunt'||die,wk=E.mode==='wake'||hu,f=E.fold,j=k=>wk?sin(q*37+k*5.3)*.022:0;
-const ph=E.ph*PI,sw=hu?1:0,bob=abs(sin(ph))*.07*sw,P=(x,y,z)=>ap(T,x+j(x*9+y),y+j(z*5+y*3),z+j(x+z*2)),lean=mix(-.24,0,f),hip=.92+bob;
+function mascot(){const die=G.mode==='die'&&G.by==='lou',bk=die?.62:0,T=xf(E.x-sin(E.yaw)*bk,E.base||0,E.z+cos(E.yaw)*bk,E.yaw),q=floor(G.t*14)/14,pl=E.mode==='plead'&&!die,hu=E.mode==='hunt'||die||pl,wk=E.mode==='wake'||hu,f=E.fold,j=k=>wk?sin(q*37+k*5.3)*.022:0;
+const ph=E.ph*PI,sw=pl?(E.run?1:0):hu?1:0,bob=abs(sin(ph))*.07*sw,P=(x,y,z)=>ap(T,x+j(x*9+y),y+j(z*5+y*3),z+j(x+z*2)),lean=mix(-.24,0,f),hip=.92+bob;
 for(const s of[-1,1]){const a=sin(ph+(s>0?PI:0)),b=max(0,cos(ph+(s>0?PI:0))),fz=-a*.5*sw,fy=b*.24*sw,hp=[.17*s,hip,.03],k=[.23*s+.04*s*sw,hip*.53+fy*.7,fz*.5-.12*sw-.02],t=[.2*s,.12+fy,fz+.03];
  hose([P(...hp),P(...lp3(hp,k,.5)),P(...k),P(...lp3(k,t,.5)),P(...t)],[.17,.15,.125,.12,.14],10,[.16,.19,.3],8);const S=mul(T,xf(t[0],fy,t[2]-.08,s*-.12,-fy*1.2));ell(S,0,.09,-.06,.13,.1,.25,[.3,.15,.07],3,12,7);
  // arms: far too long
- const sh=[.36*s,1.52+bob,lean*.8],up=wk?1:0,wv=s<0&&!wk?1:0,re=hu?(die?1.15:.75):0,el=wv?[.62*s,1.4,-.12]:[(.58+.1*sw)*s,1.1+re*.32,lean-.12+a*.3*sw-re*.34],hd=wv?[.66*s,1.9+(E.mode==='show'?0:sin(G.t*2)*0),-.2]:[(.5+.02*sw)*s-re*.1*s,.5+re*(die?1.25:.95),lean-.2+a*.5*sw-re*(die?.2:.85)];
+ const sh=[.36*s,1.52+bob,lean*.8],up=wk?1:0,wv=s<0&&!wk?1:0,re=hu?(die?1.15:.75):0,el=wv?[.62*s,1.4,-.12]:[(.58+.1*sw)*s,1.1+re*.32,lean-.12+a*.3*sw-re*.34],hd=wv?[.66*s,1.9+(E.mode==='show'?0:sin(G.t*2)*0),-.2]:[(.5+.02*sw)*s-re*.1*s,.5+re*(die?1.25:.95),lean-.2+a*.5*sw-re*(die?.2:.85)];if(pl&&!sw){const g=sin(G.t*(3+s)+s*2);el[0]=.24*s;el[1]=1.28+.06*g;el[2]=lean-.5;hd[0]=.07*s+.03*g;hd[1]=(s>0?1.42:1.05)+.09*g;hd[2]=lean-1.12-.14*g}
  hose([P(...sh),P(...lp3(sh,el,.5)),P(...el),P(...lp3(el,hd,.55)),P(...hd)],[.14,.12,.105,.095,.1],10,PLD,9);
  const d=nm(sub(hd,el)),H=P(...hd);ell(T,hd[0]+d[0]*.09,hd[1]+d[1]*.09,hd[2]+d[2]*.09,.1,.12,.1,GLV,8,10,7);
  for(let i=0;i<4;i++){const o=(i-1.5)*.062,l=wk?.3:.17,g=[hd[0]+o+d[0]*.14,hd[1]+d[1]*.16,hd[2]+d[2]*.15],m=[g[0]+o*.8+d[0]*l*.5,g[1]+d[1]*l*.5+.02,g[2]+d[2]*l*.5-.03],e=[m[0]+o*.3+d[0]*l*.4,m[1]+d[1]*l*.45-(wk?.05:0),m[2]+d[2]*l*.45-.03];hose([P(...g),P(...m),P(...e)],[.036,.033,.022],6,GLV,8);if(wk)spike(P(...lp3(m,e,.85)),P(e[0]+(e[0]-m[0])*.6,e[1]+(e[1]-m[1])*.6-.03,e[2]+(e[2]-m[2])*.6),.016,[.12,.08,.05])}}

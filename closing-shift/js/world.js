@@ -22,7 +22,7 @@ F.crate(at(.25,0,.1,.1));F.arm(at(-.4,0,-.35,.3));pick([F.draw,F.cab])(at(.45,0,
 // exact on every phone, so everyone in a co-op game builds the same maze
 const hyp=(x,y)=>sqrt(x*x+y*y);
 let L=null;
-const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:3,spd:3.65}];
+const LV=[{N:44,S:8,tint:[1,.98,.88],strip:3.7},{N:84,S:5,tint:[1,.93,.7],strip:2.69,br:4,on:.7,spd:3.35},{N:44,S:8,tint:[1,.9,.62],strip:3.7,br:0,spd:3.65}];
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const tile=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?1:L.T[z*L.N+x]};
 const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*L.N+x]};
@@ -33,14 +33,14 @@ function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T
 const rct=(x0,z0,x1,z1,f)=>{for(let z=max(0,z0);z<=min(L.N-1,z1);z++)for(let x=max(0,x0);x<=min(L.N-1,x1);x++)f(z*L.N+x,x,z)};
 const room=(x0,z0,x1,z1,h,st,fs,cs)=>rct(x0,z0,x1,z1,i=>{L.T[i]=0;L.H[i]=h;L.St[i]=st;L.Fs[i]=fs;L.Cs[i]=cs});
 
-function store(copy,ending){
+function store(copy,ending,pwr){
 const N=L.N,mx=x=>copy?N-x:x,my=y=>copy?-y:y,rm=(a,b,c,d,...r)=>{const x0=copy?N-1-c:a,x1=copy?N-1-a:c;room(x0,b,x1,d,...r)};
 rm(6,14,37,37,4.4,1,3,1);rm(20,14,23,37,4.4,1,1,1);rm(6,26,37,29,4.4,1,1,1);rm(6,36,37,37,4.4,1,1,1);
 rm(6,4,19,11,3,2,2,2);rm(11,12,12,13,2.1,2,2,2);
-L.soft={x:mx(15),z:4};L.exit={x:mx(22),z:38,nx:0,nz:-1};L.start=ending?[mx(15),5.6,PI]:[22,36.2,0];
+L.soft={x:mx(copy?12:15),z:4};L.exit={x:mx(22),z:38,nx:0,nz:-1};L.start=ending?[mx(15),5.6,PI]:[22,36.2,0];
 const I=xf(0,0,0);
 // ceiling strips, trusses, columns
-for(const sx of[8.5,13,17.5,26.5,31,35.5]){const f=copy?(R()<.45?2:1):(sx===35.5?1:0),x=mx(sx);box(I,x,3.86,26,.34,.1,22.6,[.6,.58,.5]);if(f<2)quad([[x-.13,3.8,14.8],[x+.13,3.8,14.8],[x+.13,3.8,37.2],[x-.13,3.8,37.2]],[0,-1,0],[1,.99,.9],4,1,f);for(let z=16;z<38;z+=2.6)L.lights.push([x,z,f,.5,.26,2.6])}
+for(const sx of[8.5,13,17.5,26.5,31,35.5]){const f=copy?(R()<.68-pwr*.17?2:R()<.7-pwr*.15?1:0):(sx===35.5?1:0),x=mx(sx);box(I,x,3.86,26,.34,.1,22.6,[.6,.58,.5]);if(f<2)quad([[x-.13,3.8,14.8],[x+.13,3.8,14.8],[x+.13,3.8,37.2],[x-.13,3.8,37.2]],[0,-1,0],[1,.99,.9],4,1,f);for(let z=16;z<38;z+=2.6)L.lights.push([x,z,f,.5,.26,2.6])}
 for(let z=15.5;z<38;z+=3){box(I,22,4.3,z,32,.07,.07,[.7,.68,.6]);box(I,22,4.02,z,32,.05,.05,[.7,.68,.6]);for(let x=6;x<38;x+=1)limb([x,4.02,z],[x+.5,4.3,z],.03,[.66,.64,.56]);for(let x=6.5;x<38;x+=1)limb([x,4.3,z],[x+.5,4.02,z],.03,[.66,.64,.56])}
 for(const x of[14,30])for(const z of[19,25,31.5]){box(I,mx(x),2.2,z,.42,4.4,.42,[.8,.77,.68],8);box(I,mx(x),.5,z,.46,1,.46,[.5,.14,.1],8);L.rects.push([mx(x)-.23,z-.23,mx(x)+.23,z+.23])}
 const hang=(x,z,k,y=3)=>{const X=mx(x);for(const s of[-.6,.6])limb([X+s,y+.4,z],[X+s,3.95,z],.012,[.3,.3,.3]);const r=copy?(R()-.5)*.5:0;for(const s of[0,PI])sign(xf(X,y,z+(s?-.012:.012),PI+s+0,0,s?-r:r),1.7,.85,k,copy)};
@@ -51,8 +51,8 @@ for(let x=8;x<37;x+=2){const X=mx(x);if(abs(x-22)<1.5)continue;box(I,X,1.5,37.97
 for(const s of[-.52,.52]){box(I,22+s,1.12,37.95,.94,2.14,.05,[.04,.045,.06],3,.5,.5);box(I,22+s*.18,1.1,37.86,.04,.5,.06,[.8,.75,.55]);for(const q of[-.48,.48])box(I,22+s+q,1.12,37.93,.06,2.24,.07,[.72,.7,.64])}box(I,22,2.27,37.93,2.1,.1,.08,[.72,.7,.64]);sign(xf(22,2.62,37.9,0),.9,.26,'exit',copy,1.5);
 // merchandise
 const put=(f,x,z,y=PI,r=.6,low=1,...a)=>{let X=mx(x),Y=my(y),T;if(copy){const q=R();if(q<.12)return;X+=(R()-.5)*.4;Y+=(R()-.5)*1.1;if(q<.2)T=xf(X,4.38,z,Y,PI,0);else if(q<.34)T=xf(X,-.25,z,Y,(R()-.5)*.5,(R()-.5)*.4);else T=xf(X,0,z,Y);f(T,...a);if(q<.2)return}else f(xf(X,0,z,Y),...a);L.circ.push([X,z,r]);if(low)L.V[floor(z)*N+floor(X)]=1};
-const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.3);const T=xf(mx(x),y,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
-for(const z of[16.2,20.2,23.4,31.4])for(const x of[8.4,12,16.4]){if(z>30&&x<11)continue;put(F.bed,x,z,PI,1);if(!copy||R()<.5){F.draw(xf(mx(x+1.35),0,z-.75,PI));L.circ.push([mx(x+1.35),z-.75,.42]);lit(x+1.35,z-.75,.87,R()<.75)}}
+const lit=(x,z,y,on)=>{on=on&&(!copy||R()<.2+pwr*.1);const T=xf(mx(x),y,z);y?F.tlamp(T,on):F.lamp(T,on);if(!y)L.circ.push([mx(x),z,.2]);if(on)L.lights.push([mx(x),z,0,.34,0,0])};
+for(const z of[16.2,20.2,23.4,31.4])for(const x of[8.4,12,16.4]){if(z>30&&x<11||copy&&z<22&&x===12)continue;put(F.bed,x,z,PI,1);if(!copy||R()<.5){F.draw(xf(mx(x+1.35),0,z-.75,PI));L.circ.push([mx(x+1.35),z-.75,.42]);lit(x+1.35,z-.75,.87,R()<.75)}}
 for(const z of[17,21.4,24.4,32.6])for(const x of[27,33.4]){const c=pick(FB);put(F.sofa,x,z,PI,.85,1,c);put(F.low,x,z+1.25,0,.5,1);put(F.arm,x+1.75,z+.9,PI+.9,.5,1,c);lit(x-1.35,z,0,R()<.7)}
 for(const x of[20.4,22,23.6])put(F.arm,x,31.2,PI+(22-x)*.2,.5);
 put(F.cab,7,33,-PI/2,.5);put(F.cab,7,34,-PI/2,.5);F.table(xf(mx(9.5),0,33.4,0),[.4,.23,.12]);F.table(xf(mx(9.5),0,34.1,0),[.4,.23,.12]);L.circ.push([mx(9.5),33.7,.75]);F.tv(xf(mx(9.3),.76,33.7,PI));
@@ -63,8 +63,12 @@ for(let i=0;i<7;i++){const x=6.6+(i%4)*.68;F.cart(xf(mx(x),i>3?.5:0,10.9+R()*.1,
 for(const[x,z,f]of[[9.5,8,0],[15,8.5,1]]){const X=mx(x);quad([[X-.6,2.98,z-.12],[X+.6,2.98,z-.12],[X+.6,2.98,z+.12],[X-.6,2.98,z+.12]],[0,-1,0],[1,.98,.86],4,1,f);L.lights.push([X,z,f,.7,1.2,.24])}
 for(const[x,z,r]of L.circ)rct(floor(x-r-.3),floor(z-r-.3),floor(x+r+.3),floor(z+r+.3),(i,a,b)=>{if(hyp(a+.5-x,b+.5-z)<r+.32)L.B[i]=1});for(const[a,b]of L.rects)L.B[floor(b+.2)*N+floor(a+.2)]=1;
 L.B[floor(L.start[1])*N+floor(L.start[0])]=0;
-if(copy){const o=new Int16Array(N*N),q=bfs(L.start[0],L.start[1],o).filter(i=>i/N>14.5&&o[i]>7),ks=[];for(let j=0;j<L.br;j++){let b=0,bs=-1;for(let t=0;t<80;t++){const i=pick(q),s=ks.length?min(...ks.map(p=>hyp(p%N-i%N,(p/N|0)-(i/N|0)))):(i/N|0)<20?9:R()*4;if(s>bs){bs=s;b=i}}ks.push(b);const x=b%N+.5,z=(b/N|0)+.5;F.stool(xf(x,0,z,R()*6));L.circ.push([x,z,.2]);L.brk.push({x,z,nx:0,nz:1,tx:b%N,tz:b/N|0,on:0,a:0,key:1})}
- L.door={i:[0,1].flatMap(j=>[0,1].map(q=>(12+j)*N+(N-1-(11+q)))),x:mx(12),z:13.7,open:0};L.lift={x:mx(12),z:14,nx:0,nz:1,tx:floor(mx(12)),tz:14,open:0,shut:1}}
+if(copy){// the way out: a doorway jammed with mattresses, one thin gap left in the middle
+const gx=mx(12);L.gap={x:gx,z0:11.75,z1:14.15};
+for(const s of[-1,1]){for(let i=0;i<6;i++){const z=11.95+i*.4,h=1.75+R()*.32,w=.72+R()*.05;rb(xf(gx+s*(.2+w/2),h/2+.01,z,0,0,s*(R()*.03)),0,0,0,w,h,.36,.1,pick([[.72,.68,.58],[.62,.6,.62],[.7,.6,.5],[.5,.46,.4]]));if(R()<.6)rb(xf(gx+s*.21,.5+R()*.9,z,0,0,0),0,0,0,.05,.3,.3,.02,shade(pick(FB),.9))}
+ rb(xf(gx+s*.75,1.05,14.5,s*.35,.1),0,0,0,1,2,.24,.1,[.66,.62,.54]);L.rects.push(s<0?[gx-1.5,11.75,gx-.2,14.3]:[gx+.2,11.75,gx+1.5,14.3]);L.circ.push([gx+s*.95,14.45,.42])}
+rct(floor(gx-1),12,floor(gx),13,i=>L.B[i]=1);
+sign(xf(gx,2.45,4.06,PI),1.5,.42,'exit',false,1.7);L.lights.push([gx,5.2,0,1.3,0,0],[gx,8.5,0,.5,0,0])}
 }
 
 function maze(){const N=L.N,T=L.T,H=L.H,B0=2.7,rsv=new Uint8Array(N*N);
@@ -74,7 +78,7 @@ const split=(x0,z0,x1,z1,d)=>{const w=x1-x0+1,h=z1-z0+1,end=()=>leaves.push([x0,
  if(R()>.1||d<2){for(let i=0;i<len;i++)vert?wl(c,z0+i,1):wl(x0+i,c,1);const g=max(1,Math.round(len/11));for(let j=0;j<g;j++){const a=floor(len/g*j),b=floor(len/g*(j+1)),w2=min(b-a-1,ri(2,5)),s=ri(a,max(a,b-w2)),ty=R()<.45?3:0;for(let i=s;i<s+w2&&i<len;i++)vert?wl(c,z0+i,ty):wl(x0+i,c,ty)}}
  if(vert){split(x0,z0,c-1,z1,d+1);split(c+1,z0,x1,z1,d+1)}else{split(x0,z0,x1,c-1,d+1);split(x0,c+1,x1,z1,d+1)}};split(1,1,N-2,N-2,0);
 // the chamber holding the copied storefront
-rct(X0-1,Z0-3,X1+1,Z1+1,i=>{T[i]=1;rsv[i]=1});room(X0,Z0+3,X1,Z1,5.4,0,4,0);
+rct(X0-1,Z0-3,X1+1,Z1+1,i=>{T[i]=1;rsv[i]=1});room(X0,Z0+3,X1,Z1,5.4,0,4,0);room(X0+12,Z0+1,X0+14,Z0+2,2.4,1,3,2);
 const open=(x,z,dx,dz)=>{for(let s=0;s<9;s++){let hit=0;for(let j=-1;j<=1;j++){const a=x+dx*s+(dz?j:0),b=z+dz*s+(dx?j:0);if(a<1||b<1||a>N-2||b>N-2)return;const i=b*N+a;if(s>0&&T[i]===0&&!rsv[i])hit++;T[i]=0;H[i]=max(2.4,H[i]===2.1?2.7:H[i]>5?2.7:H[i]);rsv[i]=1}if(hit>1&&s>1)return}};
 open(X0+6,Z1+1,0,1);open(X1-6,Z1+1,0,1);open(X0-1,Z0+9,-1,0);open(X0-1,Z1-4,-1,0);
 // solid blocks riddled with crawl spaces, each with a hidden nest
@@ -95,7 +99,7 @@ const mk=f=>({x:f.x+.5+f.d[0]*.5,z:f.z+.5+f.d[1]*.5,nx:-f.d[0],nz:-f.d[1],tx:f.x
 const s=far(f=>(q=>q>27&&q<44)(hyp(f.x-dx,f.z-Z0)));if(!s)return false;
 let nb=null;for(const[a,b]of nests.sort((p,q)=>hyp(q[0]-s.x,q[1]-s.z)-hyp(p[0]-s.x,p[1]-s.z)))for(let z=b-1;z<=b+1&&!nb;z++)for(let x=a-1;x<=a+1&&!nb;x++){if(tile(x,z)||L.C[z*N+x]!==2)continue;const w=D4.find(([p,q])=>tile(x+p,z+q)===1);if(w)nb={x,z,d:w}}
 if(!nb)return false;L.brk.push({...mk(nb),nest:1});pts.push(nb);for(let i=0;i<3;i++)L.brk.push(mk(far()));
-L.start=[s.x+.5,s.z+.5,atan2(-s.d[0],s.d[1])];L.lift={x:dx+.5,z:Z0+3,nx:0,nz:1,tx:dx,tz:Z0+3,open:0,glass:1};L.face=[dx+.5,Z0+3];
+L.start=[s.x+.5,s.z+.5,atan2(-s.d[0],s.d[1])];L.lift={x:dx+.5,z:Z0+3,nx:0,nz:1,tx:dx,tz:Z0+3,open:.94,glass:1};L.face=[dx+.5,Z0+3];
 for(const p of pts.slice(1))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=(p.z+b)*N+p.x+a;if(T[i]===0)L.B[i]=2}
 for(let i=0,n=0;i<2400&&n<46;i++){const h=R()<.5,l=ri(2,4),x=ri(2,N-7),z=ri(2,N-7);let ok=true;for(let j=0;j<l&&ok;j++)ok=free(x+(h?j:0),z+(h?0:j),1);if(!ok)continue;n++;for(let j=0;j<l;j++){const q=(z+(h?0:j))*N+x+(h?j:0);L.B[q]=1;L.V[q]=1}L.halfs.push(h?[x,z+.36,x+l,z+.64]:[x+.36,z,x+.64,z+l])}
 let np=0;for(let i=0;i<2500&&np<30;i++){const x=ri(3,N-4),z=ri(3,N-4);if(!free(x,z,2))continue;np++;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)L.B[(z+b)*N+x+a]=1;L.V[z*N+x]=1;pile(x+.5,z+.5);L.circ.push([x+.5,z+.5,1.08])}
@@ -110,8 +114,8 @@ const fx=dx+.5,fz=Z0+3,I=xf(fx,0,fz,PI),red=[.5,.13,.1],wh=[.8,.75,.62],prof=y=>
 for(let y=0;y<5.35;y+=.24){const w=prof(y+.1);if(y<2.4){for(const s of[-1,1])box(I,s*(1.35+w)/2,y+.12,-.16,w-1.35,.235,.3,shade(red,.85+R()*.25))}else box(I,0,y+.12,-.16,w*2,.235,.3,shade(red,.85+R()*.25))}
 for(const s of[-1,1]){box(I,s*7,1.45,-.24,.3,2.9,.42,wh);limb(ap(I,s*7,2.9,-.26),ap(I,s*5.2,4.2,-.26),.26,wh,.42);limb(ap(I,s*5.2,4.2,-.26),ap(I,s*2.2,5.38,-.26),.26,wh,.42);box(I,s*1.45,1.25,-.3,.22,2.5,.34,wh);
  for(const x of[3.1,5.1]){box(I,s*x,1.35,-.3,1.5,1.5,.05,[.03,.035,.04],3,.5,.5);for(const q of[-.78,0,.78])box(I,s*x+q,1.35,-.34,.09,1.62,.08,wh);for(const y of[.56,1.35,2.14])box(I,s*x,y,-.34,1.62,.09,.08,wh)}for(const[q,h]of[[4,0],[5.2,0],[4.6,.5]])rb(I,s*q,.25+h,-.85,1.1,.5,.62,.07,[.68,.52,.24]);L.circ.push([fx+4*s,fz+.85,.55],[fx+5.2*s,fz+.85,.55]);rct(floor(fx+4.6*s-1.7),fz,floor(fx+4.6*s+1.7),fz+1,i=>L.B[i]=1);
- tube(mul(I,xf(s*2.1,2.75,-.5)),.16,.07,0,.18,12,[.15,.2,.15]);L.lights.push([fx+s*1.6,fz+1.1,0,2.3,0,0],[fx+s*5,fz+3.4,0,.8,0,0])}
-box(I,0,2.52,-.3,3.1,.16,.36,wh);for(let i=0;i<3;i++)L.rects.push([fx-7,fz-1,fx-1.35,fz+.32],[fx+1.35,fz-1,fx+7,fz+.32]);L.rects.length=2;
+ tube(mul(I,xf(s*2.1,2.75,-.5)),.16,.07,0,.18,12,[.15,.2,.15]);L.lights.push([fx+s*.5,fz-.9,1,.55,0,0],[fx+s*1.6,fz+1.1,0,2.3,0,0],[fx+s*5,fz+3.4,0,.8,0,0])}
+box(I,0,2.52,-.3,3.1,.16,.36,wh);box(xf(fx,0,Z0+1.03),0,1.1,0,2.5,2.2,.02,[0,0,0],4,0,0);for(const s of[-1,1])box(xf(fx+s*1.28,0,Z0+1.06),0,1.12,0,.1,2.26,.06,wh);box(xf(fx,2.26,Z0+1.06),0,0,0,2.66,.1,.06,wh);for(let i=0;i<3;i++)L.rects.push([fx-7,fz-1,fx-1.35,fz+.32],[fx+1.35,fz-1,fx+7,fz+.32]);L.rects.length=2;
 quad([[fx-1.6,.02,fz+.5],[fx+1.6,.02,fz+.5],[fx+1.6,.02,fz+2],[fx-1.6,.02,fz+2]],[0,1,0],[.25,.2,.14],8);
 // an audience of armchairs, all facing the doors
 for(let r=0;r<5;r++)for(let q=-4;q<=4;q++){if(!q||R()<.14)continue;const x=fx+q*1.85+(R()-.5)*.25,z=fz+6.6+r*2.3+(R()-.5)*.3,y=atan2(fx-x,z-fz)+(R()-.5)*.25,sk=R()<.16;if(tile(x,z))continue;(R()<.8?F.arm:F.chair)(xf(x,sk?-.3:0,z,y,sk?.18:0));L.circ.push([x,z,.52]);L.V[floor(z)*N+floor(x)]=1;rct(floor(x-1),floor(z-1),floor(x+1),floor(z+1),(i,p,q)=>{if(hyp(p+.5-x,q+.5-z)<.8)L.B[i]=1})}
@@ -121,7 +125,7 @@ let ls=-9;P.forEach(([x,z,d],i)=>{const nx=P[i+1];if(!nx||L.Fs[z*N+x]===4)return
  if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hyp(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
 return true}
 
-function gen(k,ending){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===1?420000:260000);base(k);if(k===1?maze():(store(k===2,ending),true))break}
+function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===1?420000:260000);base(k);if(k===1?maze():(store(k===2,ending,pwr),true))break}
 const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
 const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,W,m,a,st);
 for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);if(q===1||h2<h-.01)wall(X,Z,a?X:x+1,a?z+1:Z,h2,h,[-a,0,-b],L.St[i])}}
