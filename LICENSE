@@ -1,0 +1,9 @@
+Copyright (c) 2026 ympandalt-dotcom. All rights reserved.
+
+The Fangtide name, game code, design, text and sounds may not be copied, re-uploaded,
+modified, redistributed or sold without written permission from the owner.
+
+Exceptions, which keep their own licenses:
+- models/trex, raptor, trike, stego, brachio, para: based on the Animated Dinosaur Pack by Quaternius (CC0 1.0)
+- models/barbarian, rogue_hooded, knight, mage, axe_1handed, crossbow_1handed: based on KayKit Adventurers by Kay Lousberg (CC0 1.0)
+- lib/: three.js (MIT, see lib/three-LICENSE.txt)
