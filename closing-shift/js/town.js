@@ -76,7 +76,7 @@ car(xf(80.6,8.7,76,.4,.2,PI+.3),[.55,.2,.16],0);car(xf(63.6,1,61.4-3,PI/2+.2,0,.
 F.sofa(xf(78,0,134,PI/2));L.circ.push([78,134,.8]);F.bed(xf(82,-.2,98,.6,.1,.2));L.circ.push([82,98,.9]);F.lamp(xf(77.4,0,133),true);KT.bench(xf(84.7,0,110.3,-PI/2));L.circ.push([84.7,110.3,.5]);KT.fridge(xf(41.6,-.4,74,1,.2,.1));L.circ.push([41.6,74,.5]);
 // him
 {const w=WRONG();F.chair(xf(w.x,0,w.z,0));L.circ.push([w.x,w.z,.32]);L.lights.push([140.5,143,1,2.2,0,0]);for(let i=0;i<14;i++){const a=PI*.05+i*.46,x=w.x+cos(a)*3.2,z=w.z+sin(a)*2.6;if(z<148&&x<145.6&&x>136.4&&z>142.5){stopSign(xf(x,1.9,z,atan2(w.x-x,-(w.z-z))+PI,0,(R()-.5)*.3),1.92,.42);L.circ.push([x,z,.1])}}}
-playBuild(blk,frame);bigBuild(frame);moreBuild(blk,frame);town2();gates18();tinyDoor18();L.houses=1}
+playBuild(blk,frame);bigBuild(frame);moreBuild(blk,frame);town2();gates18();tinyDoor18();hatRoom18();L.houses=1}
 
 const TF=[['barn','The barn'],['bank','The bank'],['fou','Fou’s'],['car','A car in the road'],['play','Cou’s Play House'],['him','Him'],['lh','Lou’s house'],['sc','The school'],['ch','The chapel'],['mo','The motel'],['big','The big things'],['stack','The house tower'],['giant','Behind the giant door']];
 function townStart(){G.fy=0;const m=G.sv4;ST.met=!!(m&&m.met);if(ST.met)couOn(81,148.8);else Q.on=false;E.on=false;G.torch=true;for(const d of L.doors)L.T[d.i]=1;if(G.back18){G.back18=0;[G.x,G.z,G.yaw]=G.r18||[144.9,82.5,PI/2];G.r18=null;G.ty=G.yaw;if(G.tdo){G.tdo=0;tdA=tdO=1}if(hgt(G.x,G.z)>2)G.duck=false;telT=G.t+.6;if(ST.met){Q.x=G.x;Q.z=G.z}}L.goal='Look around the other town';ST.side={};G.deck=G.ride=null;hmStart();try{localStorage.setItem('shift-town',1)}catch{}}

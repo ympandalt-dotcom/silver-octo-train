@@ -83,7 +83,7 @@ if(k!==adN){adN=k;cueN=0;lostOff();if(d<15){if(k==='ad'){S.jingle(x,z,.9*wl);if(
 if(k==='lost'){if(!lostS&&lostB&&lostB.duration&&v>.004){const s=ac.createBufferSource(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();s.buffer=lostB;g.gain.value=0;s.connect(g);g.connect(p);p.connect(mas);s.start(0,min(u,lostB.duration-.05));lostS={s,g,p}}if(lostS){const n=ac.currentTime;lostS.g.gain.setTargetAtTime(min(1,v*1.7),n,.05);if(lostS.p.pan)lostS.p.pan.setTargetAtTime(pn,n,.08)}while(cueN<CUES.length&&u>=CUES[cueN][0]){if(d<8&&u<CUES[cueN][0]+.6)snd0(CUES[cueN][1],x,z);cueN++}}
 if(k==='ad'&&u>2.95){if(!L.adS&&d<9)S.screech(x,z,.4);L.adS=1}else if(k==='cam'&&u>3.3){if(!L.adS&&d<9)S.whisper(x,z,.6);L.adS=1}else L.adS=0;
 if(L.k===4&&d<2.6)once('tv',()=>{if(ST.s>=2)cap('"That thing never gets a signal."',2.8)})}
-function props(){if(!L||L.k<4)return;const t=G.t;
+function props(){if(!L||L.k<4)return;if(L.k===40){sullyProps();return}const t=G.t;
 if(L.tvs){if(tapeTex())tvT=-2;else if(tvV&&tvV.readyState>=2&&tvV.currentTime!==tvT){tvT=tvV.currentTime;tvPut(tvV)}for(const v of L.tvs){const g=v[4]||1,T0=xf(v[0],1.02*g,v[1],v[2]),T=g>1?{r:shade(T0.r,g),u:shade(T0.u,g),b:shade(T0.b,g),t:T0.t}:T0,n=dr(T,0,0,-1),p=(a,b)=>ap(T,a,b,-.274);quadN([p(.43,-.31),p(-.43,-.31),p(-.43,.31),p(.43,.31)],[n,n,n,n],[1,1,1],12,[[0,1],[1,1],[1,0],[0,0]])}}
 if(L.k===4&&ST.s<2)cat(L.cat[0],L.cat[1],atan2(G.x-L.cat[0],-(G.z-L.cat[1])),ST.s===1);
 if(Q.on)mascot(Q);if(L.k===20)lostProps();if(L.k===22)wakeProps();bigProps();if(L.k===18&&inR(L.giant)){const b=sin(G.t*.8)>.97?1:0;if(!b)eyeB([L.key[0],L.key[1],L.key[2]-.06],.36,[G.x,G.y,G.z],[.3,.42,.2],0,14)}if(L.k===18&&hypot(HM.x-G.x,HM.z-G.z)<44)mascot(HM);

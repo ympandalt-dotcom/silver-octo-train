@@ -68,6 +68,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <button id="fire" hidden>FIRE</button>
   <div id="sta"><b></b></div>
   <div id="joy"><b></b></div>
+  <div id="eye"><i></i></div>
   <button id="bV" aria-label="Change camera">1st</button>
   <div id="btn"><button id="bT">Tape</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button><button id="bL" class="on">Light</button><button id="bJ">Jump</button></div>
   <div id="keys">WASD move, Shift run, Space jump, C crawl on/off, F light, T tape, V camera, E use</div>
@@ -94,7 +95,7 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 <section class="scr" id="title"><div>
   <h1>Lou’s Fun Barn</h1>
   <p>1990. You close up Lou’s Fun Barn, and one stockroom wall is soft. If you can see Lou, Lou can see you. Find the copy of the shop. Its doors are open.</p>
-  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont">Continue from checkpoint</button> <button class="alt" id="look">Choose your look</button>
+  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont">Continue from checkpoint</button> <button class="alt" id="look">Choose your look</button> <button class="alt" id="swap" hidden></button>
   <small>Headphones on. Contains flashing lights and jump scares; you can reduce flashing in Pause. An original story set in the Backrooms, not connected to the film.</small>
 </div></section>
 <style>
@@ -110,6 +111,9 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 #cpl button.last{background:var(--y);color:#1b1503;border-color:var(--y)}
 </style>
 <style>#skn{background:linear-gradient(#0000 45%,#120e02e8 78%)}#skl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#skl button{min-height:50px;padding:6px 10px;text-align:left;border:2px solid #e9d27c66;border-radius:6px;background:#0009}#skl button.last{background:var(--y);color:#1b1503}</style>
+<style>#hack{position:fixed;inset:0;z-index:50;background:#010a04;color:#5dff7a;font:15px/1.5 Menlo,Consolas,monospace;padding:max(20px,env(safe-area-inset-top)) 18px 20px;white-space:pre-wrap;overflow:hidden;text-shadow:0 0 8px #2f9}#hack.flip{background:#0f5a2c;color:#f6ffe6}
+body.sully #title small{display:none}body.sully h1{color:#7fe88f;text-shadow:0 0 18px #1c7a3a}#swap{border-color:#5dff7a;color:#8dffa2;font-family:Menlo,monospace;font-size:15px}#eye{position:absolute;left:50%;top:44%;width:150px;height:8px;margin-left:-75px;border:2px solid #b6ffc0;border-radius:6px;opacity:0;transition:opacity .2s}#eye i{display:block;height:100%;width:0;background:#f7d94c}</style>
+<div id="hack" hidden></div>
 <section class="scr" id="skn" hidden><div>
   <h2>Choose your look</h2>
   <div id="skl"></div>
@@ -151,22 +155,24 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js?v=26"></script>
-<script src="js/world.js?v=26"></script>
-<script src="js/foes.js?v=26"></script>
-<script src="js/story.js?v=26"></script>
-<script src="js/street.js?v=26"></script>
-<script src="js/town.js?v=26"></script>
-<script src="js/play.js?v=26"></script>
-<script src="js/more.js?v=26"></script>
-<script src="js/big.js?v=26"></script>
-<script src="js/oldkou.js?v=26"></script>
-<script src="js/lost.js?v=26"></script>
-<script src="js/tapes.js?v=26"></script>
-<script src="js/finale.js?v=26"></script>
-<script src="js/net.js?v=26"></script>
-<script src="js/people.js?v=26"></script>
-<script src="js/game.js?v=26"></script>
-<script src="js/friends.js?v=26"></script>
+<script src="js/gfx.js?v=27"></script>
+<script src="js/world.js?v=27"></script>
+<script src="js/foes.js?v=27"></script>
+<script src="js/story.js?v=27"></script>
+<script src="js/street.js?v=27"></script>
+<script src="js/town.js?v=27"></script>
+<script src="js/play.js?v=27"></script>
+<script src="js/more.js?v=27"></script>
+<script src="js/big.js?v=27"></script>
+<script src="js/oldkou.js?v=27"></script>
+<script src="js/oldtown.js?v=27"></script>
+<script src="js/sully.js?v=27"></script>
+<script src="js/lost.js?v=27"></script>
+<script src="js/tapes.js?v=27"></script>
+<script src="js/finale.js?v=27"></script>
+<script src="js/net.js?v=27"></script>
+<script src="js/people.js?v=27"></script>
+<script src="js/game.js?v=27"></script>
+<script src="js/friends.js?v=27"></script>
 </body>
 </html>

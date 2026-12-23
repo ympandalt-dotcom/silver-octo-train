@@ -35,7 +35,7 @@ const ST2=(T,q)=>({r:shade(T.r,q),u:shade(T.u,q),b:shade(T.b,q),t:T.t});
 function gates18(){const I=xf(0,0,0);// a rainbow frame in the play house, and an arch where the east road stops
 for(let i=0;i<4;i++){const r=1.9-i*.2,p=[];for(let k=0;k<=12;k++){const a=k/12*PI;p.push([33.5-cos(a)*r,1.1+sin(a)*r,6.12+i*.01])}hose([[33.5-r,0,6.12],...p,[33.5+r,0,6.12]],Array(15).fill(.11),8,PC[i],8)}box(I,33.5,1.25,6.03,2.3,2.5,.03,[.03,.02,.04],4,0,0);sign(xf(33.5,3.5,6.06,PI),2.6,.62,'bigp',false,1.6);L.lights.push([33.5,7.6,0,1.8,0,0]);
 rb(I,145.7,2.4,103.4,.6,4.8,.8,.1,[.4,.38,.34],8);rb(I,145.7,2.4,110.4,.6,4.8,.8,.1,[.4,.38,.34],8);rb(I,145.7,4.9,106.9,.6,.7,8,.1,[.4,.38,.34],8);quad([[145.98,0,103.6],[145.98,0,110.2],[145.98,4.7,110.2],[145.98,4.7,103.6]],[-1,0,0],[.02,.025,.03],4,0,0);sign(xf(145.38,4.9,106.9,-PI/2),3,.7,'far',false,1.6);L.lights.push([143.6,106.9,0,1.8,0,0])}
-function gateTick(){if(tinyTick())return true;const x=G.x,z=G.z;if(telT>G.t||G.down)return false;const go=(k,rx,rz,ry)=>{G.r18=[rx,rz,ry];S0.warp();G.st=1;enter(k);return true};
+function gateTick(){if(tinyTick()||hatTick())return true;const x=G.x,z=G.z;if(telT>G.t||G.down)return false;const go=(k,rx,rz,ry)=>{G.r18=[rx,rz,ry];S0.warp();G.st=1;enter(k);return true};
 if(z<43&&z>41.6&&x>108.9&&x<110.1)return go(24,109.5,44.4,PI);if(z<6.75&&x>32.3&&x<34.7&&z>5)return go(26,33.5,8.6,PI);if(x>145.1&&z>103.6&&z<110.2&&x<147)return go(28,143,106.9,-PI/2);return false}
 /* ---------- the school, three floors of it (24) ---------- */
 const SC2=[[.76,.76,.6],[.66,.74,.74],[.62,.56,.6]];
@@ -157,13 +157,13 @@ else if(i===7){for(let k=0;k<3;k++){const u=1.4+k*2.2,v=d/2;if(keep(u,v)||u>w-1.
 else if(i===8){for(let k=0;k<4;k++){const u=1.2+(k%2)*2.8,v=1.6+(k>>1)*3;if(keep(u,v)||u>w-1.2||v>d-1.2)continue;const c=pick(PC);rb(I,X(u),.42,Y(v),1.5,.84,1.1,.06,shade(c,.7),10);box(I,X(u),.86,Y(v),1.3,.03,.9,[.1,.4,.3],4,0,0);L.circ.push([X(u),Y(v),.85])}}
 else{for(let v=1.4;v<d-1.2;v+=2.4)for(let u=1.2;u<w-1.4;u+=2.6)if(!keep(u,v)){p('table',u,v,0,.65);chairL(xf(X(u),0,Y(v)-.75,PI))}p('cab',w-1.4,d-1.4,0,.4)}}
 /* ---------- running them ---------- */
-const bigLv=k=>k===24||k===26||k===28||k===30;
-function bigBuild2(k){k===24?schoolBuild():k===26?playBig():k===30?oldBuild():farBuild();if(!L.tapeAt)L.tapeAt=null}
+const bigLv=k=>k===24||k===26||k===28||k===30||k===40;
+function bigBuild2(k){k===24?schoolBuild():k===26?playBig():k===30?oldBuild():k===40?sullyBuild():farBuild();if(!L.tapeAt)L.tapeAt=null}
 const HB={on:false};
-function bigStart(){if(L.k===30){oldStart();return}G.fy=0;Q.on=false;E.on=false;G.torch=true;L.found2={};HB.on=false;const k=L.k;try{localStorage.setItem('shift-big'+k,1)}catch{}L.goal=k===24?'Explore the school. Three floors':k===26?'Play. Look upstairs, and downstairs':'Found 0 of 10 places';
+function bigStart(){if(L.k===40){sullyStart();return}if(L.k===30){oldStart();return}G.fy=0;Q.on=false;E.on=false;G.torch=true;L.found2={};HB.on=false;const k=L.k;try{localStorage.setItem('shift-big'+k,1)}catch{}L.goal=k===24?'Explore the school. Three floors':k===26?'Play. Look upstairs, and downstairs':'Found 0 of 10 places';
 if(k===26)Object.assign(HB,WRONG(),{on:true,x:L.him[0]+.5,z:L.him[1]+.5,yaw:0,cd:0,map:new Int16Array(L.N*L.N),mt:0});
 wait(.7,()=>cap(k===24?'It did not look this big from the outside.':k===26?'A play place inside the play place.':'The road keeps going. So do the shops.',3.8))}
-function bigTick(dt){if(L.k===30){oldTick(dt);return}const x=G.x,z=G.z,k=L.k,say=(q,t,d=3.6)=>once(q,()=>cap(t,d));if(G.ride2){const r=G.ride2,p=r.p,n=p.length-1;r.u+=dt/r.t;const q=min(.999,r.u)*n,i=floor(q),a=p[i],b=p[i+1],e=p[min(n,i+3)];G.x=mix(a[0],b[0],q-i);G.z=mix(a[2],b[2],q-i);G.fy=mix(a[1],b[1],q-i)-(r.c?0:.95);if(!r.c){const y=atan2(e[0]-a[0],-(e[2]-a[2]))-G.yaw;G.yaw+=atan2(sin(y),cos(y))*min(1,dt*7)}G.jy=G.jv=0;if(r.u>=1){G.ride2=null;r.f()}return}
+function bigTick(dt){if(L.k===40){sullyTick(dt);return}if(L.k===30){oldTick(dt);return}const x=G.x,z=G.z,k=L.k,say=(q,t,d=3.6)=>once(q,()=>cap(t,d));if(G.ride2){const r=G.ride2,p=r.p,n=p.length-1;r.u+=dt/r.t;const q=min(.999,r.u)*n,i=floor(q),a=p[i],b=p[i+1],e=p[min(n,i+3)];G.x=mix(a[0],b[0],q-i);G.z=mix(a[2],b[2],q-i);G.fy=mix(a[1],b[1],q-i)-(r.c?0:.95);if(!r.c){const y=atan2(e[0]-a[0],-(e[2]-a[2]))-G.yaw;G.yaw+=atan2(sin(y),cos(y))*min(1,dt*7)}G.jy=G.jv=0;if(r.u>=1){G.ride2=null;r.f()}return}
 let py=0;if(L.pools&&L.pools.some(q=>inR(q)))py=-.62;G.wy=mix(G.wy||0,py,min(1,dt*6));G.fy=k===28?G.wy:0;if(py&&!G.wt){S0.pop(x,z,.6);if(ac)nz(mas,1,1500,.3,.4,'bandpass',.8,0,500)}G.wt=py?1:0;
 if(stairTick())return;if(inR(L.out)&&telT<G.t&&!G.down){S0.warp();G.st=1;enter(18);return}
 if(k===24){const f=x>76?2:z>70?3:1;if(f===2)say('f2','Second floor. More lockers, more rooms.');if(f===3)say('f3','Third floor. Some of the desks are on the ceiling.');if((ST.c-=dt)<0){ST.c=9+random()*13;const a=x+(random()-.5)*24,b=z+(random()-.5)*24,r=random();if(r<.35){S.thump(a,b,.8);snd('a locker shuts',a,b)}else if(r<.6){for(const q of[0,.35])wait(q,()=>S.ding(a,b));snd('the bell, for nobody',a,b)}else if(r<.8){S.creak(a,b);snd('a chair is pushed back',a,b)}else{S.giggle(a,b);snd('laughing, in one of the rooms',a,b)}}}
@@ -176,4 +176,4 @@ else{{const q=L.zones.find(q=>inR(q)),t=q?FTN[FSP.findIndex(f=>f[0]===q[4])]:LV[
 function partyCat(dt){const h=HB;if(!h.on)return;h.cd-=dt;const d=hypot(h.x-G.x,h.z-G.z),v=d<26&&inView(h.x,h.z)&&los(h.x,h.z,G.x,G.z,0,1);if(v||h.cd>0){if(v&&d<16)once('hm',()=>{S.sting();cap('That is not a decoration. Do not look away from it.',3.4)});return}
 if((h.mt-=dt)<0){h.mt=.4;const f=L.B;bfs(G.x,G.z,h.map)}const mv=follow(h,h.map,2.5,dt,20);h.ph+=mv;h.yaw=atan2(G.x-h.x,-(G.z-h.z));if(d<12&&(h.sn=(h.sn||0)-dt)<0&&mv){h.sn=.55;S0.squeak(h.x,h.z,.6)}
 if(d<1.15){S0.screech(h.x,h.z,1.4);G.st=1;h.cd=9;h.x=L.him[0]+.5;h.z=L.him[1]+.5;tele(86,86,PI/2);G.dark=opt.f?.4:1.1;cap('It carried you back to the stairs. It wants you to go home.',4)}}
-const bigProps=()=>{oldProps();if(HB.on&&L.k===26&&hypot(HB.x-G.x,HB.z-G.z)<34)mascot(HB)};
+const bigProps=()=>{oldProps();sullyProps();if(HB.on&&L.k===26&&hypot(HB.x-G.x,HB.z-G.z)<34)mascot(HB)};

@@ -60,10 +60,16 @@ function wardrobe(T,c=[.99,.9,.88]){const k=[.97,.72,.79],iN=[.4,.2,.27];for(con
 for(const s of[-1,1]){const D=mul(T,xf(s*.66,0,-.42,-s*(1.75+.3*R())));box(D,-s*.33,1.08,0,.64,2,.045,k);heart(mul(D,xf(-s*.33,1.3,-.03)),.15,.02,PDK);ell(D,-s*.58,1.02,-.05,.03,.03,.03,PDK,8,8,5)}
 bow(mul(T,xf(0,2.16,-.45)),.3,PDK);for(const s of[-1,1])ell(T,s*.6,.02,-.36,.06,.05,.06,PDK,8,8,5)}
 
-return{kou,kitty,K,heart,bow,wardrobe,ST,C1,PNK,PDK,CRM,INK}})();
+const BUN=[.95,.66,.72];
+function burger(T,g=1){const q=ST(T,g);ell(q,0,.03,0,.13,.035,.13,BUN,10,14,6);tube(q,.135,.135,.05,.085,14,[.42,.2,.14],8);disc(q,.135,.085,14,[.42,.2,.14],8);box(mul(q,xf(0,.092,0,.4)),0,0,0,.24,.01,.24,[1,.8,.4]);for(let i=0;i<9;i++)ell(q,cos(i*.7)*.12,.1,sin(i*.7)*.12,.035,.012,.035,[.5,.72,.4],8,6,4);ell(q,0,.11,0,.14,.1,.14,BUN,10,16,7,.5,1);for(const s of[-1,1]){spike(ap(q,s*.07,.17,0),ap(q,s*.1,.27,0),.045,BUN,10);ell(q,s*.045,.155,-.118,.012,.016,.01,INK,3,6,4)}bow(mul(q,xf(0,.075,-.145)),.07)}
+function fries(T,g=1){const q=ST(T,g);loft(q,[[0,.06,.035],[.14,.09,.05]],4,PDK,8);heart(mul(q,xf(0,.075,-.055)),.035,.015,CRM,8);for(let i=0;i<11;i++)limb(ap(q,-.055+(i%6)*.021,.05,i<6?-.02:.02),ap(q,(-.07+(i%6)*.028)*1.15,.2+R()*.05,(i<6?-.03:.03)),.016,[1,.82,.48])}
+function kater(T,g=1){const q=ST(T,g);tube(q,.05,.065,0,.2,14,[.66,.87,.92],10);tube(q,.07,.07,.2,.215,14,CRM,3);disc(q,.07,.215,14,CRM,3);limb(ap(q,.01,.2,0),ap(q,.03,.32,0),.012,PDK);heart(mul(q,xf(0,.11,-.062)),.03,.01,PDK,8)}
+const FOOD={burger,fries,kater};
+
+return{FOOD,bow,kou,kitty,K,heart,wardrobe,ST,C1,PNK,PDK,CRM,INK}})();
 
 /* ---------- Kou's Dream Beds, a long time after closing (30) ---------- */
-LV[30]={N:76,S:5,tint:[1,.84,.88],strip:4.3,fog:.014};
+LV[30]={N:150,S:4,tint:[1,.84,.88],strip:4.3,fog:.014};
 const DS=(c,k=.62)=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>mix(m,v,.6)*k)};// years of dust
 // the tiny door in the play house. x is the wall, it opens into the room
 const TD0={x:6,z:30.5};let tdA=0,tdO=0;
@@ -119,13 +125,13 @@ RM.forEach(([a,b,c,d],i)=>{const cx=(a+c)/2+.5,m=i===0?12.98:i===5?61.98:((a+c)>
  else{cl('sofa',62,6.4,.9,.6,5,.18,PI,.2,.8);K.star(D(xf(67.6,0,5),.8),false)}
  lit4(cx,(b+d)/2+.5,3,i===3?.7:.95,i%2,1.2,.45)});
 for(const x of[16,26,36,46,57])for(const z of[17,25,33])lit4(x,z,4.6,abs(x-36)<2?1.8:1.35,R()<.35?1:0,1.8,.5);for(let x=11;x<68;x+=9)for(const z of[44,53,63])L.lights.push([x,z,0,1.7,0,0]);for(const[x,z,f]of[[20,52,0],[36,50,1],[51,56,0],[36,63,0],[62,54,0]])lit4(x,z,9,2.1,f,2.4,.6);
-L.tapeAt=null;LO=0}
+oldMore({K,kou,kitty,heart,bow,SQ,D,c1,blk,cl});L.tapeAt=null;LO=0}
 const OK={sg:1};
 function oldStart(){G.fy=0;E.on=false;HB.on=false;G.torch=true;G.duck=true;L.found2={};try{localStorage.setItem('shift-old',1)}catch{}Object.assign(OK,{bow:0,hy:0,moved:0,t:0,seen:0,gl:0});couOn(65.6,54.5);Q.yaw=-PI/2;L.goal='Look around with Cou';btns();wait(.9,()=>cap('A car park. Indoors. Somebody turned the lights off a long time ago.',3.8));wait(5.4,()=>cap('"…I know that sign."',3))}
 const OLDT=[['shelf','"That’s my shelf. Look. There’s a gap, and it’s my size."',5],['r3','"This was her room. She never slept in it. She said shops don’t sleep."',5],['r2','"We used to sit in a circle in here. She’d run round the outside."',4.6],['r4','"Hide and seek. She always checked these last, so somebody could win."',5]];
 function oldTick(dt){const x=G.x,z=G.z,say=(q,t,d=4)=>once(q,()=>{cap(t,d);S.meow?.(Q.x,Q.z)}),kd=hypot(x-L.kou[0],z-L.kou[1]);
 if(inR(L.out)&&telT<G.t&&!G.down){S0.warp();G.st=1;G.tdo=1;enter(18);return}
-follow2(dt);if(kd<9){Q.open=0;Q.tilt=mix(Q.tilt||0,.22,min(1,dt))}else Q.tilt=mix(Q.tilt||0,0,min(1,dt));
+oldMoreTick(x,z,say);follow2(dt);if(kd<9){Q.open=0;Q.tilt=mix(Q.tilt||0,.22,min(1,dt))}else Q.tilt=mix(Q.tilt||0,0,min(1,dt));
 if(hypot(x-L.fcar[0],z-L.fcar[2])<7)say('fc','"Cars are meant to go down in places like this. Not up."');
 if(x>20&&x<52&&z<44&&z>38)say('fr','"It’s backwards. It was always backwards, on this side."');
 if(z<36&&z>14){say('in','"The beds are copying themselves into the floor. There used to be one of each."',4.6)}

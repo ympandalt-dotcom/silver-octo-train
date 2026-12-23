@@ -19,7 +19,7 @@ P('sofa',20,80.6,PI,.8);tvSet(20.6,83.8,.1);KT.rug2(xf(20.6,0,88.9),4.6,4.6);P('
 // kitchen: a table laid for one, a fridge open to nothing
 KT.counter(xf(12,0,79.45,PI),5,1);L.rects.push([9.4,79,14.6,79.9]);P('stove',9.5,82.4,PI/2,.4);P('fridge',9.5,84.2,PI/2,.4);P('table',12.6,82.6,0,.6);P('chair',12.6,83.5,0,.24);
 // bedroom: the wall of hats
-P('bed',12.4,91.2,PI,.95);P('draw',9.5,87.2,PI/2,.4);for(let i=0;i<15;i++)strawHat(xf(9.06,1.1+floor(i/5)*.62,87.9+(i%5)*.95,PI/2,-PI/2),.85);P('arm',14.8,87,PI*.9,.45);
+P('bed',12.4,91.2,PI,.95);P('draw',9.5,87.2,PI/2,.4);for(let i=0;i<15;i++)if(i%5!==3)strawHat(xf(9.06,1.1+floor(i/5)*.62,87.9+(i%5)*.95,PI/2,-PI/2),.85);P('arm',14.8,87,PI*.9,.45);
 for(const[x,z,h,i,f]of[[20.6,82,2.9,1.9,0],[20.6,88.9,2.9,2.2,0],[12,82,2.7,1.6,0],[12,89,2.7,1.9,1]])lamp(x,z,h,i,f);
 // yard: a silo, a windmill, corn, and something on a pole
 tube(xf(31.6,0,79),2.1,2.1,0,6.4,18,[.62,.6,.56],8);tube(xf(31.6,0,79),2.2,.2,6.4,7.8,18,[.36,.35,.34],8);for(let i=1;i<6;i++)tube(xf(31.6,i*1.1,79),2.13,2.13,0,.08,18,[.4,.38,.36],3);L.circ.push([31.6,79,2.15]);
