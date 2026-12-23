@@ -12,6 +12,4 @@ A first-person liminal horror game for phone and computer browsers. No build ste
 
 The on-screen lettering is VCR OSD Mono by Riciery Leal, loaded from CDNFonts, with VT323 as a fallback.
 
-The recorded sounds in `sounds.json` are CC0, reused from this repository's `sounds/sfx.json`.
-
 All characters, shop names and artwork are original.

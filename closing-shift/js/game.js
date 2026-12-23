@@ -4,7 +4,7 @@ try{Object.assign(opt,JSON.parse(localStorage.getItem('shift-opt')||'{}'))}catch
 function audio(){try{navigator.audioSession.type='playback'}catch{}if(ac){ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch{return}
 mas=ac.createGain();mas.gain.value=opt.v;const cp=ac.createDynamicsCompressor();mas.connect(cp);cp.connect(ac.destination);
 nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;
-hum=ac.createGain();hum.gain.value=0;hum.connect(mas);humSyn=ac.createGain();humSyn.connect(hum);loadBank();for(const[f,g,t]of[[120,.05,'sawtooth'],[240,.03,'square'],[361,.012,'sawtooth'],[7100,.0015,'sine']]){const o=ac.createOscillator(),k=ac.createGain(),b=ac.createBiquadFilter();o.type=t;o.frequency.value=f;k.gain.value=g;b.type='lowpass';b.frequency.value=f>1e3?9e3:900;o.connect(b);b.connect(k);k.connect(humSyn);o.start()}
+hum=ac.createGain();hum.gain.value=0;hum.connect(mas);for(const[f,g,t]of[[120,.05,'sawtooth'],[240,.03,'square'],[361,.012,'sawtooth'],[7100,.0015,'sine']]){const o=ac.createOscillator(),k=ac.createGain(),b=ac.createBiquadFilter();o.type=t;o.frequency.value=f;k.gain.value=g;b.type='lowpass';b.frequency.value=f>1e3?9e3:900;o.connect(b);b.connect(k);k.connect(hum);o.start()}
 const loop=(f,q,type,g)=>{const n=ac.createBufferSource(),b=ac.createBiquadFilter(),k=ac.createGain();n.buffer=nb;n.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;k.gain.value=g;n.connect(b);b.connect(k);k.connect(mas);n.start();return k};drone=loop(130,1,'lowpass',.12);
 ten=ac.createGain();ten.gain.value=0;ten.connect(mas);for(const f of[55,58.3,77.8,82.4,155.6]){const o=ac.createOscillator(),l=ac.createOscillator(),k=ac.createGain();o.type='sawtooth';o.frequency.value=f;l.frequency.value=.05+random()*.12;k.gain.value=f*.012;l.connect(k);k.connect(o.frequency);const b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=420;o.connect(b);b.connect(ten);o.start();l.start()}
 ac.resume()}
@@ -47,24 +47,6 @@ beep(){if(ac)tn(mas,1,1480,.09,.22,'square')},
 boom(){if(ac){nz(mas,1,900,3.4,4,'lowpass',.7,0,50);tn(mas,1,70,3,2.4,'sine',0,22);nz(mas,1,2600,.5,2,'bandpass',.6);tn(mas,1,2900,4,.07,'sine',.2)}},
 scrape(){if(ac){nz(mas,1,340,.6,.5,'bandpass',1.4,0,220);nz(mas,1,1500,.4,.12,'bandpass',2,.1,900)}},
 glitch(){if(ac){nz(mas,1,3000,.3,.9,'highpass');tn(mas,1,1200,.35,.2,'square',0,90)}}};
-// recorded sounds (sounds.json, all CC0). Anything missing falls back to the generated version above
-const BANK={};let bankOn=0,humSyn=null;
-async function loadBank(){if(bankOn)return;bankOn=1;try{const j=await(await fetch('sounds.json')).json();await Promise.all(Object.entries(j).map(async([k,l])=>{const o=await Promise.all(l.map(b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Promise((ok,no)=>ac.decodeAudioData(u.buffer,ok,no))}));BANK[k]=o}));if(BANK.hum){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BANK.hum[0];s.loop=true;s.loopStart=.05;s.loopEnd=max(.5,s.buffer.duration-.08);g.gain.value=1.5;s.connect(g);g.connect(hum);s.start();if(humSyn)humSyn.gain.value=.22}}catch(e){bankOn=0}}
-function smp(o,k,v=1,rate=1,lp=0,when=0,i=-1){const l=BANK[k];if(!ac||!l)return false;const s=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+when;s.buffer=l[i>=0?i%l.length:floor(random()*l.length)];s.playbackRate.value=rate*(.94+random()*.12);g.gain.value=v;let n=s;if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;n.connect(f);n=f}n.connect(g);g.connect(o);s.start(t);return true}
-const at=f=>(x,z,v=1)=>{if(!ac)return true;const[o,g]=out(x,z);return f(o,g*(v??1))};
-const REC={
-step(r){const f=L?L.Fs[clamp(floor(G.z),0,L.N-1)*L.N+clamp(floor(G.x),0,L.N-1)]:0,k=r?1.45:1;return f===6?smp(mas,'grass',.3*k,1.05):f===1||f===2||f===4?smp(mas,'stone',.5*k,r?1.05:.92):f===5?smp(mas,'plank',.3*k,1.15,900):smp(mas,'grass',.42*k,.78,620)},
-crawl:()=>smp(mas,'leaf',.3,.8,1100),creak:at((o,g)=>smp(o,'creak',1.5*g,.75+random()*.4)),
-thump:at((o,g)=>smp(o,'punch',.9*g,.62,520)&&smp(o,'stomp',.8*g,.9)),click:at((o,g)=>smp(o,'click',1.3*g)),
-clunk:at((o,g)=>smp(o,'metal',1.1*g,.6)&&smp(o,'metal',.6*g,.85,0,.09)),shot:()=>smp(mas,'pistol',1.15,.95)&&smp(mas,'boom',.32,1.2,600,.02,0),shot2:at((o,g)=>smp(o,'pistol',1.1*g,1.05)),
-pop:at((o,g)=>smp(o,'punch',.8*g,1.1)&&smp(o,'leaf',.8*g,1.3)),squeak:at((o,g)=>{smp(o,'stomp',.5*g,1.15);return false}),
-zip:at((o,g)=>{smp(o,'growl',1.1*g,.8,0,.3);return false}),screech:at((o,g)=>smp(o,'alien',.75*g,.5)&&smp(o,'roar',.9*g,1.6,0,.05)&&smp(o,'bhurt',.8*g,.8,0,.35)),
-sob:at((o,g)=>{for(let i=0;i<3;i++)smp(o,'human',.4*g,.62-i*.05,1500,i*.42,i);return false}),
-scream(){return smp(mas,'alien',.8,.55)&&smp(mas,'roar',1.2,1.15,0,0,2)&&smp(mas,'human',.7,1.3,0,.08)&&smp(mas,'growl',1,1.1,0,.2,1)&&smp(mas,'stomp',1.2,.7)},
-boom:()=>smp(mas,'bigboom',1.7,.8)&&smp(mas,'boom',1.1,.7,0,.12,1)&&smp(mas,'thrust',.8,.7,500,.3),beep:()=>smp(mas,'alarm',.5,1),
-ding:at((o,g)=>smp(o,'bell',1*g,1,0,0,1)),scrape:()=>smp(mas,'leaf',.6,.65,1500)&&smp(mas,'creak',.22,.6,1400,.15),warp(){smp(mas,'thrust',.6,1.5);smp(mas,'field',.8,.6);return false},glitch(){smp(mas,'field',.8,1.9);return false}};
-Object.assign(S0,{reload(){if(!smp(mas,'reload',1.1,.9))S0.click();else{smp(mas,'chest',.35,1.4,0,.2);smp(mas,'reload',1,1.15,0,.32)}},door(){if(!smp(mas,'door',.7,1,0,0,0))S0.clunk()},roar:at((o,g)=>smp(o,'roar',g))});
-for(const k in REC){const syn=S0[k];S0[k]=(...a)=>{if(!ac)return;if(!REC[k](...a))syn(...a)}}
 // while the host runs the monsters, sounds and captions are also sent to everyone
 const S=new Proxy(S0,{get:(o,k)=>(...a)=>{if(NET.ai){NET.q.push(()=>o[k](...a));cast({t:'f',k,a:a.slice(0,3)})}else o[k](...a)}});
 
@@ -101,7 +83,7 @@ function use(){const u=G.use;if(!u||G.mode!=='play'||G.down)return;
  if(u.f){u.f();return}
  if(u.t==='pet'){petCat();return}
  if(u.t==='r'){raise(u.o.id);S.creak(u.o.x,u.o.z);return}
- if(u.t==='x'&&!G.ending){S.door();cap('Locked for the night. The noise came from the stockroom, behind Lou.');return}
+ if(u.t==='x'&&!G.ending){cap('Locked for the night. The noise came from the stockroom, behind Lou.');return}
  if(client()){cast({t:'use',sd:NET.sd,k:u.t,i:L.brk.indexOf(u.o)});return}
  act(u)}
 function act(u){shared(()=>act1(u))}
@@ -172,7 +154,7 @@ function fou(dt){G.ft+=dt;G.mf=max(0,G.mf-dt);G.rec=max(0,G.rec-dt*6);G.cool-=dt
 for(const p of G.pt){p.vy-=5*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.a+=dt*p.vx*3;if(p.y<p.s*.4){p.y=p.s*.4;p.vx=p.vz=p.vy=0}}
 if(G.fs===0){if(G.z>13.7&&los(E.x,E.z,G.x,G.z)&&(inView(E.x,E.z)||d<6)){G.fs=1;G.ft=0;S.sting();S.breath(1.2);cap('OH MY GOD.',1.7);goal()}return}
 if(G.fs===1){// he says hello while the gun comes out
- let a=face-E.yaw;E.yaw+=atan2(sin(a),cos(a))*min(1,dt*5);E.tilt=.35*sin(G.ft*3);if(G.ft>.9&&!G.gun)S.reload();if(G.ft>.9)G.gun=min(1,G.gun+dt*2.6);if(!G.h1&&G.ft>1.7){G.h1=1;S.toy(E.x,E.z);cap('"Hi! I’m Fou!"',1.6)}if(G.ft>3.2){G.h1=0;G.fs=2;G.ft=0;E.mode='hunt';E.fold=1;S.giggle(E.x,E.z);cap('"It’s nap time."',2);goal()}}
+ let a=face-E.yaw;E.yaw+=atan2(sin(a),cos(a))*min(1,dt*5);E.tilt=.35*sin(G.ft*3);if(G.ft>.9)G.gun=min(1,G.gun+dt*2.6);if(!G.h1&&G.ft>1.7){G.h1=1;S.toy(E.x,E.z);cap('"Hi! I’m Fou!"',1.6)}if(G.ft>3.2){G.h1=0;G.fs=2;G.ft=0;E.mode='hunt';E.fold=1;S.giggle(E.x,E.z);cap('"It’s nap time."',2);goal()}}
 if(G.fs===2){E.fold=max(0,E.fold-dt*2);E.lamp=1;E.open=mix(E.open,.5+.2*sin(G.ft*12),min(1,dt*6));E.stun=max(0,(E.stun||0)-dt);let a=face-E.yaw;E.yaw+=atan2(sin(a),cos(a))*min(1,dt*6);
  if(d>1.7&&!E.stun){const m=1.7*dt,o={x:E.x+sin(E.yaw)*m,z:E.z-cos(E.yaw)*m},k=G.duck;G.duck=false;collide(o,.3);G.duck=k;E.x=o.x;E.z=o.z;E.ph+=m*1.4;if(floor(E.ph)!==E.step){E.step=floor(E.ph);S.squeak(E.x,E.z)}}
  if(d<2.1&&G.cool<=-.7)fire(true)}
