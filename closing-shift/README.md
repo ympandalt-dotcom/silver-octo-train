@@ -13,3 +13,4 @@ A first-person liminal horror game for phone and computer browsers. No build ste
 The on-screen lettering is VCR OSD Mono by Riciery Leal, loaded from CDNFonts, with VT323 as a fallback.
 
 All characters, shop names and artwork are original.
+Website:ympandalt-dotcom.github.io/silver-octo-train/closing-shift/
