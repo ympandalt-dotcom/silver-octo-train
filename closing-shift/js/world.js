@@ -27,7 +27,7 @@ LV[3]={...LV[1],tint:[.9,.95,.76]}; // the sub floor: the same maze, built from 
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
 const tile=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?1:L.T[z*L.N+x]};
 const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*L.N+x]};
-function los(ax,az,bx,bz,low,cr){const d=hyp(bx-ax,bz-az),n=max(1,ceil(d/.18)),N=L.N,T=L.T,H=L.H;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n|0,z=az+(bz-az)*i/n|0,j=z*N+x;if(x<0||z<0||x>=N||z>=N||T[j]===1||(!cr&&H[j]<1.2)||(low&&L.V[j]))return false}return true}
+function los(ax,az,bx,bz,low,cr){const d=hyp(bx-ax,bz-az),n=max(1,ceil(d/.18)),N=L.N,T=L.T,H=L.H;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n|0,z=az+(bz-az)*i/n|0,j=z*N+x;if(x<0||z<0||x>=N||z>=N||T[j]===1||(!cr&&H[j]<1.2)||(low&&L.V[j])||(L.X&&L.X[j]))return false}return true}
 // flood distances; wide also goes through crawl spaces
 function bfs(sx,sz,out,wide){const N=L.N,q=[floor(sz)*N+floor(sx)];out.fill(-1);out[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],x=i%N,z=i/N|0;for(const[a,b]of D4){const X=x+a,Z=z+b,j=Z*N+X;if(X<0||Z<0||X>=N||Z>=N||out[j]>=0||L.T[j]===1||L.B[j]||(!wide&&L.C[j]))continue;out[j]=out[i]+1;q.push(j)}}return q}
 function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T:U().fill(1),H:new Float64Array(n2).fill(2.7),B:U(),V:U(),C:U(),St:U(),Fs:U(),Cs:U(),halfs:[],rects:[],circ:[],lights:[],brk:[],tape:[],pd:new Int16Array(n2),seats:[],lift:null,soft:null,exit:null,tick:0,door:null}}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pou’s Rabbit Carrots</title>
+<meta name="description" content="A first-person VHS horror game. Turn on six generators in a giant furniture warehouse run by a hungry rabbit.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="apple-touch-icon" href="https://ympandalt-dotcom.github.io/silver-octo-train/pou-shift/pou-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="pou-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="pou-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="pou-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pou’s Carrots">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#161205">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--y:#ff9a3d;--ink:#fbf3d3;--bg:#161205;--red:#e5402a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'VCR OSD Mono',VT323,monospace;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:400 15px 'VCR OSD Mono',VT323,monospace;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="First-person game view"></canvas>
+
+<style>
+#hud{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);pointer-events:none;font:17px/1.25 'VCR OSD Mono',VT323,monospace;color:#fff;text-shadow:0 1px 3px #000}
+#tl{position:absolute;left:16px;top:14px}#tl i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:7px}
+#tr{position:absolute;right:16px;top:14px;text-align:right}
+#bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:8px;vertical-align:-3px}
+#bars b{width:6px;background:#fff;opacity:.25}#bars b.on{opacity:1}
+#pause{pointer-events:auto;position:absolute;right:8px;top:34px;width:72px;height:44px;border:0;background:none;font:17px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000}
+#goal{position:absolute;left:16px;top:42px;max-width:60vw}
+#msg{position:absolute;left:16px;right:16px;top:138px}#cap{text-align:center;font-size:18px}
+#cap span{background:#000a;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#snd{text-align:center;font-size:15px;color:var(--y);min-height:28px}
+#fire{pointer-events:auto;touch-action:none;position:absolute;right:12px;bottom:126px;width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#b3261bcc;font-size:18px}
+#bV{pointer-events:auto;position:absolute;right:16px;top:86px;width:58px;height:46px;border-radius:23px;border:2px solid #fff9;background:#0006;font-size:13px;padding:0}
+#date{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;white-space:pre}
+#use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:52px;padding:0 22px;border:0;border-radius:6px;background:var(--y);color:#1b1503}
+#btn{position:absolute;right:0;bottom:0;width:0;height:0}#btn #bJ{right:16px;bottom:34px;width:78px;height:78px;font-size:16px}#btn #bL{right:114px;bottom:34px}#btn #bC{right:22px;bottom:134px}#btn #bT{right:110px;bottom:118px}#fire:not([hidden])~#btn #bT{display:none}#fire:not([hidden])~#btn #bC{right:114px;bottom:118px}
+#btn button{pointer-events:auto;position:absolute;width:62px;height:62px;border-radius:50%;border:2px solid #fff9;background:#0006;font-size:13px;padding:0}
+#btn button.on{background:#fbf3d3;color:#1b1503}
+#joy{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;left:calc(92px + env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0 0 -60px -60px;opacity:.5}
+#joy.run{border-color:var(--red)}#joy b{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#fff8}
+#keys{position:absolute;left:16px;bottom:14px;font-size:14px;opacity:.8}
+@media(hover:hover) and (pointer:fine){#joy,#btn{display:none}}
+@media(hover:none),(pointer:coarse){#keys{display:none}}
+@media(max-height:480px){#msg{top:64px}#use{top:50%}}
+</style>
+<style>#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;font:15px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform}</style>
+<div id="tags"></div>
+<div id="hud" hidden>
+  <div id="tl"><i></i><span id="rec">REC SP</span> <span id="clk">00:00</span></div>
+  <div id="goal"></div>
+  <button id="pause" aria-label="Pause">Pause</button>
+  <div id="tr"><span>Signal<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></span></div>
+  <div id="msg"><div id="snd" role="status"></div><div id="cap" role="status"></div></div>
+  <button id="use" hidden>Use</button>
+  <div id="date"></div>
+  <button id="fire" hidden>FIRE</button>
+  <div id="joy"><b></b></div>
+  <div id="eye"><i></i></div>
+  <button id="bV" aria-label="Change camera">1st</button>
+  <div id="btn"><button id="bT">Tape</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button><button id="bL" class="on">Light</button><button id="bJ">Jump</button></div>
+  <div id="keys">WASD move, Shift run, Space jump, C crawl on/off, F light, T tape, V camera, E use</div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + env(safe-area-inset-top,0px)) calc(max(20px,5vw) + env(safe-area-inset-right,0px)) calc(26px + env(safe-area-inset-bottom,0px)) calc(max(20px,5vw) + env(safe-area-inset-left,0px));background:linear-gradient(#0000 20%,#120e02e8 68%)}
+.scr>div{max-width:560px;width:100%}
+.scr h1{font:400 clamp(38px,11vw,72px)/1 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 12px}
+.scr h2{font:400 26px/1.15 'VCR OSD Mono',VT323,monospace;color:var(--y);margin:0 0 10px}
+.scr p{margin:0 0 14px;max-width:46ch}
+.scr .go{min-height:54px;padding:0 26px;border:0;border-radius:6px;background:var(--y);color:#1b1503;font-size:18px;margin:0 8px 10px 0}
+.scr .alt{min-height:54px;padding:0 20px;border:2px solid #e9d27c99;border-radius:6px;background:#0005;margin:0 0 10px}
+.scr small{display:block;font-size:13px;color:#d8cc9f;margin-top:6px}
+.full{background:#0c0902e6;justify-content:center}
+label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width:22px;height:22px;accent-color:var(--y)}label input[type=range]{flex:1;height:44px;max-width:240px}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;font:22px 'VCR OSD Mono',VT323,monospace;color:#e9d27c}
+</style>
+<div id="fade"></div>
+<style>#frs{border-top:2px solid #e9d27c44;margin:6px 0 16px;padding-top:12px}#frs h3{font-weight:400;font-size:20px;color:var(--y);margin:0 0 8px}#fcode{font-weight:400;color:var(--y);letter-spacing:2px;user-select:text;-webkit-user-select:text}#frs .alt{min-height:44px;padding:0 14px;margin:0}.fr{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx{min-height:44px;border:0;background:none;color:#d8cc9f;text-decoration:underline}#fin{width:178px;min-height:48px;margin:0 8px 8px 0;padding:0 10px;border:2px solid #e9d27c99;border-radius:6px;background:#0008;color:var(--ink);font:18px 'VCR OSD Mono',VT323,monospace;text-transform:uppercase}
+#lob{justify-content:flex-start}#lob>div{margin:auto 0}
+#fbar{position:fixed;z-index:20;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));background:#161205f2;border:2px solid var(--y);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto}#fbar span{flex:1}#fbar button{min-height:44px;padding:0 14px;border-radius:6px;border:0}#fby{background:var(--y);color:#1b1503}#fbn{background:none;text-decoration:underline}</style>
+<div id="fbar" role="alert" hidden><span id="fbt"></span><button id="fby">Join</button><button id="fbn">Not now</button></div>
+<section class="scr" id="title"><div>
+  <h1>Pou’s Rabbit Carrots</h1>
+  <p>The power is out in the biggest furniture shop in the world. Turn on 6 generators and get out. The owner is a rabbit. He has not had lunch.</p>
+  <button class="go" id="start">Start shift</button><button class="alt" id="co">Play with friends</button><button class="alt" id="cont">Continue from checkpoint</button> <button class="alt" id="look">Choose your look</button> <button class="alt" id="swap" hidden></button>
+  <small>Headphones on. Contains flashing lights and jump scares; you can reduce flashing in Pause.</small><small><a href="../closing-shift/" style="color:inherit">Lou’s Fun Barn</a> &nbsp; <a href="../kou-shift/" style="color:inherit">Kou’s Dream Beds</a></small>
+</div></section>
+<style>
+#lcode{font-size:52px;letter-spacing:.12em;color:#fff;margin:0 0 10px;user-select:text;-webkit-user-select:text}
+#nm{height:50px;width:210px;font:18px 'VCR OSD Mono',VT323,monospace;padding:0 12px;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;user-select:text;-webkit-user-select:text}#nml{margin:0 0 12px;flex-wrap:wrap}
+#lin{width:170px;height:54px;font:26px 'VCR OSD Mono',VT323,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:#1b1503;background:#fbf3d3;border:0;border-radius:6px;margin:0 8px 10px 0;user-select:text;-webkit-user-select:text}
+</style>
+<style>
+#cps{justify-content:flex-start}#cps>div{margin-block:auto}
+#cpl{display:grid;gap:8px;margin:0 0 14px}
+#cpl button{min-height:50px;padding:8px 14px;text-align:left;border:2px solid #e9d27c66;border-radius:6px;background:#0005}
+#cpl button:disabled{opacity:.4;border-style:dashed}
+#cpl button.last{background:var(--y);color:#1b1503;border-color:var(--y)}
+</style>
+<style>#skn{background:linear-gradient(#0000 45%,#120e02e8 78%)}#skl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#skl button{min-height:50px;padding:6px 10px;text-align:left;border:2px solid #e9d27c66;border-radius:6px;background:#0009}#skl button.last{background:var(--y);color:#1b1503}</style>
+<style>#hack{position:fixed;inset:0;z-index:50;background:#010a04;color:#5dff7a;font:15px/1.5 Menlo,Consolas,monospace;padding:max(20px,env(safe-area-inset-top)) 18px 20px;white-space:pre-wrap;overflow:hidden;text-shadow:0 0 8px #2f9}#hack.flip{background:#0f5a2c;color:#f6ffe6}
+body.sully #title small{display:none}body.sully h1{color:#7fe88f;text-shadow:0 0 18px #1c7a3a}#swap{border-color:#5dff7a;color:#8dffa2;font-family:Menlo,monospace;font-size:15px}#eye{position:absolute;left:50%;top:44%;width:150px;height:8px;margin-left:-75px;border:2px solid #b6ffc0;border-radius:6px;opacity:0;transition:opacity .2s}#eye i{display:block;height:100%;width:0;background:#f7d94c}</style>
+<div id="hack" hidden></div>
+<section class="scr" id="skn" hidden><div>
+  <h2>Choose your look</h2>
+  <div id="skl"></div>
+  <button class="go" id="skb">Done</button>
+</div></section>
+<section class="scr full" id="cps" hidden><div>
+  <h2>Pick a checkpoint</h2>
+  <div id="cpl"></div>
+  <button class="alt" id="cpb">Back</button>
+</div></section>
+<section class="scr full" id="lob" hidden><div>
+  <h2>Play with friends</h2>
+  <div id="lcode" hidden></div>
+  <p id="who"></p>
+  <div id="lset"><p>Up to 4 people, each on their own phone. One hosts, the others type the code. If you are caught, a friend can pull you up.</p>
+  <label for="nm" id="nml">Your name <input id="nm" maxlength="12" placeholder="Type a name" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label>
+  <button class="go" id="lhost">Host a game</button><br><input id="lin" maxlength="5" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go" id="ljoin">Join</button></div>
+  <p id="lmsg" role="status"></p>
+  <div id="frs"><h3>Friends</h3><div id="flist"></div><p id="fnone">No friends yet. Swap codes once and you can invite each other with one tap.</p>
+  <p>Your friend code <b id="fcode"></b> <button class="alt" id="fshare">Share</button></p>
+  <input id="fin" maxlength="10" placeholder="FRIEND CODE" aria-label="Friend code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="alt" id="fadd">Add</button>
+  <p id="fmsg" role="status"></p><button class="alt" id="fnot" hidden>Turn on notifications</button><small id="fnt"></small></div>
+  <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lcp" hidden>Pick a checkpoint</button> <button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
+</div></section>
+<section class="scr full" id="menu" hidden><div>
+  <h2>Paused</h2>
+  <p id="netp" hidden>Your friends are still playing. You can be caught while this is open.</p>
+  <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. The Light button swaps your flashlight for the radar: he sees a flashlight from far away. He hears running. Hide in a wardrobe, duck behind things, or crawl where he can’t fit.</p>
+  <label><input type="checkbox" id="oF">Reduce flashing and shaking</label>
+  <label><input type="checkbox" id="oC" checked>Sound captions</label>
+  <label for="oS">Look speed <input type="range" id="oS" min="0.4" max="2.2" step="0.1" value="1"></label>
+  <label for="oV">Volume <input type="range" id="oV" min="0" max="1" step="0.05" value="0.8"></label>
+  <label for="oK">Tape effect <input type="range" id="oK" min="0" max="1" step="0.05" value="0.8"></label>
+  <button class="alt" id="look2">Outfit</button><br>
+  <button class="go" id="res">Resume</button><button class="alt" id="quit">Quit to title</button>
+</div></section>
+<section class="scr full" id="dead" hidden><div>
+  <h2 id="dh">You are part of the display now</h2><p id="dp"></p>
+  <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
+</div></section>
+
+<style>@media(max-height:480px){#title h1{font-size:34px;margin-bottom:6px}#title p{margin-bottom:8px;max-width:70ch}#title small+small{margin-top:0}}body.cut #hud>*:not(#msg){display:none!important}#skip{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));font-size:15px;opacity:.8;pointer-events:none}#nosig{position:fixed;inset:0;z-index:40;background:#0000fe;display:grid;place-items:center;font:italic 54px "PingFang SC","Heiti SC","Noto Sans CJK SC",sans-serif;color:#fff;text-shadow:3px 3px 0 #0006}small a{display:inline-block;padding:10px 0}</style>
+<div id="skip" hidden>Tap to skip</div><div id="nosig" hidden>无信号</div>
+<script>window.POU=1</script>
+<script src="js/pousigns.js?v=1"></script>
+<script src="../closing-shift/js/gfx.js?v=30"></script>
+<script src="../closing-shift/js/world.js?v=30"></script>
+<script src="../closing-shift/js/foes.js?v=30"></script>
+<script src="../closing-shift/js/story.js?v=30"></script>
+<script src="../closing-shift/js/street.js?v=30"></script>
+<script src="../closing-shift/js/town.js?v=30"></script>
+<script src="../closing-shift/js/play.js?v=30"></script>
+<script src="../closing-shift/js/more.js?v=30"></script>
+<script src="../closing-shift/js/big.js?v=30"></script>
+<script src="../closing-shift/js/oldkou.js?v=30"></script>
+<script src="../closing-shift/js/oldtown.js?v=30"></script>
+<script src="../closing-shift/js/sully.js?v=30"></script>
+<script src="../closing-shift/js/srooms.js?v=30"></script>
+<script src="js/pou.js?v=1"></script>
+<script src="../closing-shift/js/lost.js?v=30"></script>
+<script src="../closing-shift/js/tapes.js?v=30"></script>
+<script src="../closing-shift/js/finale.js?v=30"></script>
+<script src="../closing-shift/js/net.js?v=30"></script>
+<script src="../closing-shift/js/people.js?v=30"></script>
+<script src="../closing-shift/js/game.js?v=30"></script>
+</body>
+</html>
