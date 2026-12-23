@@ -43,6 +43,7 @@ meow:A3((o,g)=>{tn(o,g,620,.16,.4,'sawtooth',0,980);tn(o,g,980,.4,.42,'sawtooth'
 purr:A3((o,g)=>{for(let i=0;i<12;i++)nz(o,g,95+(i%2)*30,.05,2.6,'bandpass',2,i*.042)}),
 bird:A3((o,g)=>{const n=2+floor(random()*4),f=2600+random()*1600;for(let i=0;i<n;i++)tn(o,g,f*(1+random()*.2),.09,.2,'sine',i*.13,f*(.75+random()*.5))}),
 shot2:A3((o,g)=>{nz(o,g,1600,.15,2.2,'lowpass',.7,0,260);tn(o,g,140,.2,1,'triangle',0,40)}),
+hiss:A3((o,g)=>{nz(o,g,3800,.7,1.9,'highpass',.8,0,5200);nz(o,g,1500,.55,1.1,'bandpass',1.6,.03,2600);tn(o,g,310,.4,.25,'sawtooth',0,520)}),
 beep(){if(ac)tn(mas,1,1480,.09,.22,'square')},
 boom(){if(ac){nz(mas,1,900,3.4,4,'lowpass',.7,0,50);tn(mas,1,70,3,2.4,'sine',0,22);nz(mas,1,2600,.5,2,'bandpass',.6);tn(mas,1,2900,4,.07,'sine',.2)}},
 scrape(){if(ac){nz(mas,1,340,.6,.5,'bandpass',1.4,0,220);nz(mas,1,1500,.4,.12,'bandpass',2,.1,900)}},

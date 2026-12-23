@@ -3,7 +3,7 @@ LV[10]={N:44,S:8,tint:[1,.94,.82],strip:2.6};LV[12]={N:44,S:8,tint:[1,.93,.66],s
 const EN=[],HPM=5;let bombT=0;
 function finBuild(k){const I=xf(0,0,0);
 if(k===10){room(17,27,28,38,2.7,1,3,0);room(21,19,24,26,2.5,1,3,0);L.start=[22.5,36.6,0];for(const[x,z,f]of[[20,34,0],[25.5,34,1],[22.5,29.5,0],[23,23,1]])lit4(x,z,z<27?2.5:2.7,1.5,f);
- const p=(f,x,z,y,r,...q)=>{F[f](xf(x,0,z,y),...q);L.circ.push([x,z,r])};p('sofa',18.2,33.5,-PI/2,.75,[.4,.46,.36]);p('low',20,33.5,PI/2,.4);p('tv',27.2,35.5,PI/2,.4);p('lamp',18.1,36.6,0,.2,true);p('cab',27.6,33,PI/2,.45);p('cab',27.6,31.8,PI/2,.45);p('table',19.2,29.4,0,.65);p('chair',18.2,29.4,-PI/2,.25);p('chair',20.2,29.4,PI/2,.25);
+ const p=(f,x,z,y,r,...q)=>{F[f](xf(x,0,z,y),...q);L.circ.push([x,z,r])};p('sofa',18.2,33.5,-PI/2,.75,[.4,.46,.36]);p('low',20,33.5,PI/2,.4);tvSet(27.1,35.2,-PI/2);p('lamp',18.1,36.6,0,.2,true);p('cab',27.6,33,PI/2,.45);p('cab',27.6,31.8,PI/2,.45);p('table',19.2,29.4,0,.65);p('chair',18.2,29.4,-PI/2,.25);p('chair',20.2,29.4,PI/2,.25);
  F.crate(xf(26.4,0,29,.15));L.circ.push([26.4,29,.6]);L.crate=[26.4,29];const w=[[21,.0],[25,.0]];quad([[21,0,19.012],[25,0,19.012],[25,2.5,19.012],[21,2.5,19.012]],[0,0,1],[1,1,1],5,23,0);L.gate=[23,19];L.cou=[22.6,31.4];
  for(let i=0;i<40;i++){const a=R()*6.3,r=R()*1.3,s=.04+R()*.07;rb(xf(22.6+cos(a)*r,s*.4,31.4+sin(a)*r,R()*6),0,0,0,s,s*.7,s*.8,s*.3,pick([[.95,.93,.86],[.9,.8,.65],[.95,.93,.86]]))}
 }else if(k===12){room(8,19,35,39,3.6,0,0,0);room(20,12,23,17,2.7,0,0,0);room(20,18,23,18,2.7,0,0,0);room(8,9,23,11,2.7,0,0,0);room(4,3,13,8,3.4,0,2,0);
@@ -11,7 +11,7 @@ if(k===10){room(17,27,28,38,2.7,1,3,0);room(21,19,24,26,2.5,1,3,0);L.start=[22.5
  for(let z=21.5;z<39;z+=4)for(let x=10.5;x<35;x+=4.6)lit4(x,z,3.6,1.35,(x*3+z|0)%7===0?1:0,1.6,.5);for(const[x,z]of[[22,15],[20,10.5],[14,10.5],[9.5,10.5]])lit4(x,z,2.7,1.3,1);lit4(8.5,6,3.4,1.2);
  for(const[x,z,y]of[[17,34.5,0],[27,34.5,0],[17,24.5,PI],[27,24.5,PI],[10,29,1.6],[33.4,29,-1.6]]){F.sofa(xf(x,0,z,y));L.circ.push([x,z,.85]);L.V[floor(z)*44+floor(x)]=1}
  for(const s of[-1,1])for(let i=0;i<2;i++)sign(xf(s<0?8.03:35.97,2.2,24+i*9,s<0?PI/2:-PI/2),2.2,.55,i?'d':'a',i===0);
- F.crate(xf(22,0,21.2,0));L.circ.push([22,21.2,.6]);L.bomb=[22,21.2];L.door={i:[20,21,22,23].map(x=>18*44+x)};
+ tvSet(9.3,37.4,.8);F.crate(xf(22,0,21.2,0));L.circ.push([22,21.2,.6]);L.bomb=[22,21.2];L.door={i:[20,21,22,23].map(x=>18*44+x)};
  // the last gate, one person wide
  const G0=[8.5,3];L.gate=G0;quad([[8.05,0,3.012],[8.95,0,3.012],[8.95,2.3,3.012],[8.05,2.3,3.012]],[0,0,1],[1,1,1],5,8.5,0);for(const s of[-1,1])box(I,8.5+s*.56,1.2,3.1,.2,2.4,.2,[.16,.16,.17]);box(I,8.5,2.42,3.1,1.32,.2,.2,[.16,.16,.17]);sign(xf(8.5,2.85,3.05,PI),1.8,.45,'one',false,1.7);L.lights.push([8.5,4.2,0,1.4,0,0]);
 }else{room(1,1,42,42,16,5,4,4);rct(1,1,9,42,i=>L.Fs[i]=6);rct(34,1,42,42,i=>L.Fs[i]=6);L.start=[22,13,PI];
@@ -48,12 +48,12 @@ function lose(){if(NET.on){G.hp=HPM;cap('"Up. Get up. I got you."',2);return}E.o
 function finTick(dt,poof){G.mf=max(0,G.mf-dt);G.rec=max(0,G.rec-dt*6);G.cool-=dt;Q.mf=max(0,(Q.mf||0)-dt);
 if(L.k===10){const d=hypot(Q.x-G.x,Q.z-G.z);
  if(ST.s===0){Q.tilt=.1*sin(ST.t*1.2);if(d<5)once('a',()=>{cap('COU!',2);L.goal='Help Cou';goal();ST.t=0});if(ST.h.a)say2('b',2,'"...hey. You came back."',3);if(d<2.8){const n=ST.heal||0;GO('fin',['Bandage him','Put the stuffing back','Hold his paw'][n],()=>{ST.heal=n+1;S.purr(Q.x,Q.z);ST.t=2;if(n===0){Q.band=1;cap('"Ow. Ow. Okay. Thanks."',2.6)}else if(n===1)cap('"That’s my good fluff. Nice."',2.6);else{ST.s=1;ST.t=0;cap('"...I can feel my tail."',2.6);L.goal='';goal()}})}}
- else if(ST.s===1){Q.fall=max(0,1-sst(1,2.6,ST.t));if(ST.t>1)Q.yaw+=atan2(sin(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw),cos(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw))*min(1,dt*3);say2('c',2.8,'"He let me go so you’d follow. Bait. Rude."',3.4);say2('d',6.6,'"I’m done running. Are you done running?"',3.4);if(ST.t>10){ST.s=2;L.goal='Open the crate';goal();cap('"Check the crate."',2.6)}}
+ else if(ST.s===1){Q.fall=max(0,1-sst(1,2.6,ST.t));if(ST.t>1)Q.yaw+=atan2(sin(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw),cos(atan2(G.x-Q.x,-(G.z-Q.z))-Q.yaw))*min(1,dt*3);say2('c',2.8,'"Lou grabbed me. Big hands. No manners."',3.4);say2('d',6.6,'"I’m done running. Are you done running?"',3.4);if(ST.t>10){ST.s=2;L.goal='Open the crate';goal();cap('"Check the crate."',2.6)}}
  else{stroll(Q,G.x,G.z,2.6,dt,1.7);const[x,z]=L.crate;if(ST.s===2&&hypot(x-G.x,z-G.z)<2.3)GO('fin','Take the guns',()=>{ST.s=4;ST.t=0;Q.gun=Q.aim=1;S.clunk(x,z);G.gun=.01;cap('"One for you. One for me."',3);L.goal='Go back in through the wall';goal()});
   if(ST.s===4){G.gun=min(1,G.gun+dt*2.5);say2('e',4,'"There’s a bomb in there. Big one. Let’s use it."',3.6);if(G.z<L.gate[1]+.7&&abs(G.x-L.gate[0])<1.8){S.warp();G.st=1;enter(12);return}}else if(G.z<L.gate[1]+1.2){G.z=L.gate[1]+1.2;if(!(cap.t>0))cap('Not without Cou.',1.6)}}}
 if(L.k===12){G.gun=min(1,(G.gun||0)+dt*2.5);
  const face=(o,x,z,k=6)=>{const a=atan2(x-o.x,-(z-o.z))-o.yaw;o.yaw+=atan2(sin(a),cos(a))*min(1,dt*k)};
- if(ST.s===0){for(const o of EN)face(o,G.x,G.z);Q.yaw=0;say2('a',.6,'"WE ARE STILL OPEN."',2);say2('b',2.7,'"Nap time! Nap time!"',2);say2('c',4.6,'"Okay. Loud ones first."',2);if(ST.t>1)once('g',()=>{S.sting();S.screech(EN[0].x,EN[0].z);S.giggle(EN[1].x,EN[1].z)});if(ST.t>5||G.z<33){ST.s=1;ST.t=0;G.armed=1}}
+ if(ST.s===0){for(const o of EN)face(o,G.x,G.z);Q.yaw=0;say2('a',.6,'"WE ARE STILL OPEN."',2);say2('b',2.7,'"Nap time! Nap time!"',2);say2('c',4.6,'"I already beat you once, Fou. Fine."',2);if(ST.t>1)once('g',()=>{S.sting();S.screech(EN[0].x,EN[0].z);S.giggle(EN[1].x,EN[1].z)});if(ST.t>5||G.z<33){ST.s=1;ST.t=0;G.armed=1}}
  const act2=ST.s===1||ST.s===3;
  for(const o of EN){if(!o.on)continue;if(o.hp<=0){o.dead+=dt;o.fall=min(1,(o.dead/.5)**2);o.mode='down';o.lamp=max(0,o.lamp-dt);o.open=mix(o.open,.2,dt*3);continue}
   if(!act2)continue;o.fall=max(0,o.fall-dt*1.6);if(o.fall>.05)continue;o.mode='hunt';o.fold=max(0,o.fold-dt*3);o.lamp=1;o.open=.6+.22*sin(G.t*11+o.x);o.stun-=dt;o.cd-=dt;const d=hypot(o.x-G.x,o.z-G.z);if(o.stun>0)continue;const s=stroll(o,G.x,G.z,ST.s===3?3.3:o.spd,dt,1.25);if(floor(o.ph)!==o.step){o.step=floor(o.ph);S.squeak(o.x,o.z,.8)}
