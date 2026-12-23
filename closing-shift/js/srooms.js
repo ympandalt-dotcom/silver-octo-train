@@ -1,7 +1,7 @@
 // The Sully Rooms (42): nine blocks of rooms, joined only by crawl spaces he does not fit in. His store is in one of them
 LV[42]={N:144,S:4,tint:[.9,1,.78],strip:5.2,fog:.016};
 try{SM.rs=localStorage.getItem('shift-sully-rs')|0;SM.den=(localStorage.getItem('shift-sully-den')??-1)|0}catch{}
-const saveR=()=>{try{localStorage.setItem('shift-sully-rs',SM.rs);localStorage.setItem('shift-sully-den',SM.den);localStorage.setItem('shift-sully-fl',5)}catch{}},CL=[1,47,93,139],DN=[[49,49],[95,49],[49,95],[95,95]];
+const sign1=v=>v<0?-1:1,saveR=()=>{try{localStorage.setItem('shift-sully-rs',SM.rs);localStorage.setItem('shift-sully-den',SM.den);localStorage.setItem('shift-sully-fl',5)}catch{}},CL=[1,47,93,139],DN=[[49,49],[95,49],[49,95],[95,95]];
 function roomsBuild(){if(!SM.rs)SM.rs=7;seed=SM.rs;L.doors=[];L.ic=[];L.goal='';L.sts=[];L.sw=[];L.gate=[];L.fake=[];LO=1;const N=L.N,I=xf(0,0,0),blk=(x,z,r)=>L.circ.push([x,z,r]),DR=[],low=(x,z,ic=[.52,.7,.44])=>{const i=z*N+x;L.T[i]=0;L.H[i]=.95;L.C[i]=1;L.St[i]=7;L.Fs[i]=0;L.Cs[i]=2;L.ic[i]=ic};
 /* the crawl spaces: eight long low halls that cross each other */
 for(const a of CL)for(let z=1;z<143;z++)for(let q=0;q<4;q++){low(a+q,z);low(z,a+q)}
@@ -25,9 +25,9 @@ for(let d=0;d<9;d++){const ox=6+46*(d%3),oz=6+46*(d/3|0),ic=[[.78,.84,.5],[.98,.
  for(let u=ox+7;u<ox+36;u+=6.5)lit4(u,oz+7,4.8,2.2,R()<.2?1:0,2,.5);L.store=[ox+3,oz+1,ox+37,oz+14.2];L.pc=[X+13,oz+3.4];desk40(X+13,oz+3.2,0+PI);
  box(I,X-5,.55,oz+5,7,1.1,.9,[.93,.4,.52],8);rb(I,X-5,1.13,oz+5,7.2,.08,1.1,.03,[1,.97,.92],3);L.rects.push([X-8.5,oz+4.5,X-1.5,oz+5.5]);rct(X-9,oz+4,X-2,oz+5,i=>L.B[i]=1);for(let i=0;i<6;i++)cupc(xf(X-7.6+i,1.17,oz+5),.45,CDY[i%6]);sign(xf(X-5,3.2,oz+1.03,PI),7,1.6,'sully',false,1.4);for(let i=0;i<5;i++){gumb(xf(X-15+i*1.4,0,oz+1.8,PI),i);blk(X-15+i*1.4,oz+1.8,.35)}for(const[x,z]of[[4,3],[8,9],[-13,8.5],[3.5,10],[15,10]]){L.fake.push([X+x,oz+z]);blk(X+x,oz+z,.45)}for(const x of[-2.4,2.4])cane(xf(X+x,0,oz+12),2),blk(X+x,oz+12,.15)}
 /* ways into the crawl spaces: three on every side of every block */
-const sx=(sd%3),sz=(sd/3|0);L.mouths=[];
+L.mouths=[];const NL=[];
 for(let d=0;d<9;d++){const c=d%3,r=d/3|0,ox=6+46*c,oz=6+46*r;for(const[a,b]of D4){const cs=[];for(let p=3;p<37;p++){const x=a?(a>0?ox+40:ox-1):ox+p,z=b?(b>0?oz+40:oz-1):oz+p;if(d===sd&&(b<0||a&&z<Z0+7))continue;if(op(x-a,z-b)&&op(x+a,z+b)&&!L.C[(z-b)*N+x-a]&&!near(x-a+.5,z-b+.5,2))cs.push([x,z])}
- for(let n=0;n<3&&cs.length;n++){const[x,z]=cs.splice(floor(R()*cs.length),1)[0];if(near(x+.5,z+.5,3)&&n)continue;low(x,z);DR.push([x+.5,z+.5]);const good=(sx-c)*a>0||(sz-r)*b>0,y=atan2(-a,b),T=xf(x+.5-a*.53,0,z+.5-b*.53,y);for(const s of[-1,1])box(T,s*.55,.5,0,.12,1.05,.08,[.13,.4,.2]);box(T,0,1.03,0,1.22,.12,.08,[.13,.4,.2]);if(d!==sd&&good)sign(mul(T,xf(0,1.5,0)),1.8,.45,'sully',false,1.4);else if(d!==sd&&R()<.4)sign(mul(T,xf(0,1.45,0)),1.3,.33,'nolook')}}}
+ for(let n=0;n<3&&cs.length;n++){const[x,z]=cs.splice(floor(R()*cs.length),1)[0];if(near(x+.5,z+.5,3)&&n)continue;low(x,z);DR.push([x+.5,z+.5]);const y=atan2(-a,b),T=xf(x+.5-a*.53,0,z+.5-b*.53,y);for(const s of[-1,1])box(T,s*.55,.5,0,.12,1.05,.08,[.13,.4,.2]);box(T,0,1.03,0,1.22,.12,.08,[.13,.4,.2]);if(d!==sd&&R()<.4)NL.push([x,z,T])}}}
 /* what is in the rooms */
 for(const[d,ox,oz,ic,lv]of AT)for(const[a,b,c,e]of lv)for(const[x,z]of[[a+1.3,b+1.3],[c-.3,b+1.3],[a+1.3,e-.3],[c-.3,e-.3],[(a+c+1)/2,(b+e+1)/2]]){if(near(x,z,2.5)||R()<.35)continue;const T=xf(x,0,z,R()*6.28),q=R(),cc=pick(CDY);let r=.4;
  if(d===0){if(q<.5)F.chair(T);else if(q<.7)stopSign(T,2.1,.36);else{gumb(T,ri(0,4))}}
@@ -42,11 +42,21 @@ for(const[d,ox,oz,ic,lv]of AT)for(const[a,b,c,e]of lv)for(const[x,z]of[[a+1.3,b+
  blk(x,z,r)}
 for(const c of L.circ)rct(floor(c[0]-c[2]),floor(c[1]-c[2]),floor(c[0]+c[2]),floor(c[1]+c[2]),(i,a,b)=>{if(hyp(a+.5-c[0],b+.5-c[1])<c[2]+.35)L.B[i]=1});
 for(let i=N;i<N*N-N;i++)if(L.C[i]===1)for(const[a,b]of D4){const j=i+a+b*N;if(L.T[j]!==1&&!L.C[j]&&!L.B[j])L.mouths.push([j%N+.5,(j/N|0)+.5])}
+// the way to the store. a sign over the right way out of every room, and arrows on the floor of the crawl spaces
+{const m=new Int16Array(N*N),G1=[.35,1,.45],arrow=(T,s)=>{const P=(x,z)=>ap(T,x*s,0,z*s*2.2);quad([P(-.13,.5),P(.13,.5),P(.13,-.05),P(-.13,-.05)],[0,1,0],G1,4,1,0);quad([P(-.38,-.02),P(.38,-.02),P(0,-.55),P(0,-.55)],[0,1,0],G1,4,1,0)};bfs(L.store[0]+17,L.store[3]-3.5,m,true);L.way=m;const down=(T,x,y,h)=>{const P=(a,b)=>ap(T,x+a*h,y+b*h,-.012),n=dr(T,0,0,-1);quad([P(.14,.5),P(-.14,.5),P(-.14,0),P(.14,0)],n,G1,4,1,0);quad([P(.42,.04),P(-.42,.04),P(0,-.5),P(0,-.5)],n,G1,4,1,0)};const dn=i=>{let b=i;for(const[a,c]of D4){const j=i+a+c*N;if(m[j]>=0&&m[j]<m[b])b=j}return b},seen=new Set();L.signs=0;
+for(const[,,,,lv]of AT)for(const[a,b,c,e]of lv){let i=-1;for(let r=0;r<6&&i<0;r++)for(let z=((b+e)>>1)-r;z<=((b+e)>>1)+r&&i<0;z++)for(let x=((a+c)>>1)-r;x<=((a+c)>>1)+r;x++)if(x>=a&&x<=c&&z>=b&&z<=e&&m[z*N+x]>=0){i=z*N+x;break}if(i<0)continue;let p=i;for(let k=0;k<90;k++){const x=i%N,z=i/N|0;if(x<a||x>c||z<b||z>e)break;p=i;i=dn(i);if(i===p)break}if(i===p)continue;let x=i%N+.5,z=(i/N|0)+.5;const dx=i%N-p%N,dz=(i/N|0)-(p/N|0),y=atan2(-dx,dz),cr=L.C[i]===1;seen.add(i);
+ if(!cr){for(const s of[-1,1]){const j=i+(dx?s*N:s);if(L.T[j]===0&&L.H[j]===2.4){x+=dx?0:s*.5;z+=dx?s*.5:0;break}}}const T=xf(x-dx*(cr?.55:.2),0,z-dz*(cr?.55:.2),y);if(cr)sign(mul(T,xf(0,1.62,0)),1.8,.45,'sully',false,1.7),down(T,0,1.25,.3);else{box(T,0,2.13,.03,1.86,.5,.04,[.1,.3,.16],8);sign(mul(T,xf(0,2.13,0)),1.3,.33,'sully',false,1.7);down(T,-.78,2.13,.34);down(T,.78,2.13,.34)}L.signs++;L.lights.push([x-dx,z-dz,0,.5,0,0])}
+for(const[x,z,T]of NL)if(!seen.has(z*N+x))sign(mul(T,xf(0,1.45,0)),1.3,.33,'nolook');
+for(const a of CL)for(let z=3;z<142;z+=5)for(const v of[0,1]){const q=a+(z%2?1:2),x=v?z:q,y=v?q:z;let i=y*N+x;if(m[i]<0||L.C[i]!==1)continue;let j=i;for(let k=0;k<5;k++)j=dn(j);const ex=j%N-x,ez=(j/N|0)-y;if(!ex&&!ez)continue;arrow(xf(x+.5,.02,y+.5,atan2(ex,-ez)),1.15)}
+// big ones on the walls, which is what you see from down there
+const wa=(x,z,nx,nz,dx,dz)=>{const X=x+.5-nx*.485,Z=z+.5-nz*.485,P=(u,v)=>[X+dx*u,.5+v,Z+dz*u];for(const o of[-.42,.12])quad([P(o,.3),P(o+.16,.3),P(o+.42,0),P(o+.26,0)],[nx,0,nz],G1,4,1,0),quad([P(o,-.3),P(o+.16,-.3),P(o+.42,0),P(o+.26,0)],[nx,0,nz],G1,4,1,0)};
+for(let z=2;z<142;z++)for(let x=2;x<142;x++){const i=z*N+x;if(L.C[i]!==1||m[i]<0)continue;for(const[a,b]of D4){const w=i-a-b*N;if(L.T[w]!==1)continue;const pil=CL.some(c=>a?x-a>=c&&x-a<c+4:z-b>=c&&z-b<c+4);if(!pil&&(a?z:x)%4)continue;let j=i;for(let k=0;k<6;k++)j=dn(j);const ex=j%N-x,ez=(j/N|0)-z,t=a?ez:ex;if(abs(t)<(pil?1:3))continue;if(a)wa(x,z,a,0,0,sign1(t));else wa(x,z,0,b,sign1(t),0)}}
+for(const[x,z]of DN){let i=z*N+x;for(let k=0;k<6;k++)i=dn(i);arrow(xf(x,.05,z,atan2(i%N+.5-x,-((i/N|0)+.5-z))),.8)}}
 // you wake up in the first block, or in the last den you reached
 if(SM.den>=0&&DN[SM.den])L.start=[...DN[SM.den],PI/2];else{const[a,b,c,e]=AT[0][4].find(q=>q[2]-q[0]>6&&q[3]-q[1]>6)||AT[0][4][0];let p=[(a+c)/2,(b+e)/2];for(let r=0;r<9;r++){const x=a+2+r%3*2,z=b+2+(r/3|0)*2;if(op(x,z)&&!L.B[z*N+x]){p=[x+.5,z+.5];break}}L.start=[p[0],p[1],PI/2]}
 L.tapeAt=null;L.out=[0,0,0,0];LO=0}
 function roomsStart(){G.fy=0;Q.on=false;E.on=false;HB.on=false;G.torch=true;SM.shut=0;SM.in=0;Object.assign(SU,{on:false,st:'away',t:14,see:0,cov:0,op:0,mad:0,map:new Int16Array(L.N*L.N),mt:0,n:SU.n||0,ph:0,mode:'stand',base:0,big:1,wave:0,pk:9,lx:G.x,lz:G.z});SM.jt=6;L.goal='Find Sully’s store';saveR();
-wait(.8,()=>cap(SM.den>=0?'You wake up in the little pink room. He still can’t fit.':'These are not the floors. These are the rooms behind them.',3.8));if(SM.den<0){wait(5,()=>cap('Somewhere in here is his store. Listen for the jingle.',3.8));wait(10,()=>cap('The little doors are too small for a tiger.',3.6))}}
+wait(.8,()=>cap(SM.den>=0?'You wake up in the little pink room. He still can’t fit.':'These are not the floors. These are the rooms behind them.',3.8));if(SM.den<0){wait(5,()=>cap('Somewhere in here is his store. Somebody put up signs.',3.8));wait(10,()=>cap('The little doors are too small for a tiger.',3.6))}}
 function roomsTick(dt){const x=G.x,z=G.z,N=L.N;G.fy=0;const c=L.C[floor(z)*N+floor(x)],st=[(L.store[0]+L.store[2])/2,L.store[3]];
 if(c===1)once('cr',()=>cap('It goes on for ever down here. He won’t follow you in.',3.4));
 if(c===2){const n=DN.findIndex(q=>hypot(q[0]-x,q[1]-z)<3);if(n>=0&&n!==SM.den){SM.den=n;saveR();S0.ding?.(x,z);cap('You can stand up in here. Nobody else can. (Saved)',3.4)}}

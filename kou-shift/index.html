@@ -29,8 +29,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;
 #tr{position:absolute;right:16px;top:14px}#bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:8px;vertical-align:-3px}#bars b{width:6px;background:#fff;opacity:.25}#bars b.on{opacity:1}
 #msg{position:absolute;left:16px;right:16px;top:138px;text-align:center}#snd{font-size:15px;color:#ffd3de;min-height:28px}#cap{font-size:18px}#cap span{background:#3a1323b8;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:54px;padding:0 26px;border:0;border-radius:27px;background:var(--p);color:#4a1529;font:18px var(--r)}#use.low{top:auto;bottom:224px}
-#sta,#noise{position:absolute;left:50%;bottom:22px;width:120px;margin-left:-60px;height:5px;border-radius:3px;background:#fff3;opacity:0;transition:opacity .3s;overflow:hidden}#mad{position:absolute;right:86px;top:98px;color:#ff5a78}
-#noise{bottom:auto;top:170px;width:170px;margin-left:-85px;height:8px}#sta b,#noise b{display:block;height:100%;background:#fff}
+#noise{position:absolute;left:50%;bottom:22px;width:120px;margin-left:-60px;height:5px;border-radius:3px;background:#fff3;opacity:0;transition:opacity .3s;overflow:hidden}#mad{position:absolute;right:86px;top:98px;color:#ff5a78}
+#noise{bottom:auto;top:170px;width:170px;margin-left:-85px;height:8px}#noise b{display:block;height:100%;background:#fff}
 #bV{pointer-events:auto;position:absolute;right:16px;top:86px;width:58px;height:46px;border-radius:23px;border:2px solid #ffd3dead;background:#5a1f36a0;font:13px var(--r);padding:0}#btn button{pointer-events:auto;position:absolute;width:66px;height:66px;border-radius:50%;border:2px solid #ffd3dead;background:#5a1f36a0;font:14px var(--r);padding:0}#btn button.on{background:#ffe3ea;color:#4a1529}
 #btn #bC{right:18px;bottom:34px;width:82px;height:82px;font-size:16px}#btn #bL{right:120px;bottom:34px}#btn #bJ{right:26px;bottom:138px}
 #hud.hid #btn,#hud.hid #joy{display:none}
@@ -56,7 +56,7 @@ label{display:flex;align-items:center;gap:12px;min-height:46px}label input{width
   <div id="mad" hidden>KOU IS ANGRY</div><div id="tr">Signal<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></div>
   <div id="msg"><div id="snd" role="status"></div><div id="cap" role="status"></div></div>
   <div id="noise" role="img" aria-label="How close she is to waking"><b></b></div>
-  <button id="use" hidden>Use</button><div id="sta"><b></b></div>
+  <button id="use" hidden>Use</button>
   <div id="joy"><b></b></div>
   <button id="bV" aria-label="Change camera">1st</button>
   <div id="btn"><button id="bJ">Jump</button><button id="bL">Light</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button></div>
@@ -81,16 +81,16 @@ label{display:flex;align-items:center;gap:12px;min-height:46px}label input{width
   <button class="alt" id="look2">Outfit</button><br><button class="go" id="res">Resume</button><button class="alt" id="quit">Quit to title</button>
 </div></section>
 <section class="scr full" id="dead" hidden><div><h2 id="dh"></h2><p id="dp"></p><button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button></div></section>
-<script src="js/gfx.js?v=4"></script>
-<script src="js/world.js?v=4"></script>
-<script src="js/cat.js?v=4"></script>
-<script src="js/pals.js?v=4"></script>
-<script src="js/people.js?v=4"></script>
-<script src="js/maps.js?v=4"></script>
-<script src="js/kous.js?v=4"></script>
-<script src="js/ktown.js?v=4"></script>
-<script src="js/tv.js?v=4"></script>
-<script src="js/sound.js?v=4"></script>
-<script src="js/game.js?v=4"></script>
+<script src="js/gfx.js?v=5"></script>
+<script src="js/world.js?v=5"></script>
+<script src="js/cat.js?v=5"></script>
+<script src="js/pals.js?v=5"></script>
+<script src="js/people.js?v=5"></script>
+<script src="js/maps.js?v=5"></script>
+<script src="js/kous.js?v=5"></script>
+<script src="js/ktown.js?v=5"></script>
+<script src="js/tv.js?v=5"></script>
+<script src="js/sound.js?v=5"></script>
+<script src="js/game.js?v=5"></script>
 </body>
 </html>
