@@ -134,9 +134,9 @@ return true}
 
 function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k&1?420000:260000);base(k);if(k>3?(build(k),true):k&1?maze(k===3):(store(k===2,ending,pwr),true))break}
 const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
-const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,W,m,a,st);
-for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);if(q===1||h2<h-.01)wall(X,Z,a?X:x+1,a?z+1:Z,h2,h,[-a,0,-b],L.St[i])}}
-for(let z=0;z<N;z++)for(let x=0;x<N;){const i=z*N+x;if(T[i]===1){x++;continue}let e=x+1;while(e<N&&e%K&&T[z*N+e]===0&&H[z*N+e]===H[i]&&L.Fs[z*N+e]===L.Fs[i]&&L.Cs[z*N+e]===L.Cs[i])e++;const h=H[i];quad([[x,0,z],[e,0,z],[e,0,z+1],[x,0,z+1]],[0,1,0],W,1,L.Fs[i],0);if(h===2.1)quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],[.8,.7,.45],3,.5,.5);else quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],W,2,L.Cs[i],0);x=e}
+const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1,c=W)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,c,m,a,st);
+for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);const j=(z+b)*N+x+a,o=L.W&&L.W[j]&&!L.W[i],tp=o?min(h,L.W[j]):h;if((q===1||h2<h-.01)&&h2<tp)wall(X,Z,a?X:x+1,a?z+1:Z,h2,tp,[-a,0,-b],o?6:L.St[i],0,tp,o?L.hc[j]:L.ic&&L.ic[i]||W)}}
+for(let z=0;z<N;z++)for(let x=0;x<N;){const i=z*N+x;if(T[i]===1){x++;continue}let e=x+1;while(e<N&&e%K&&T[z*N+e]===0&&H[z*N+e]===H[i]&&L.Fs[z*N+e]===L.Fs[i]&&L.Cs[z*N+e]===L.Cs[i])e++;const h=H[i];if(L.Fs[i]!==255)quad([[x,0,z],[e,0,z],[e,0,z+1],[x,0,z+1]],[0,1,0],W,1,L.Fs[i],0);if(h===2.1)quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],[.8,.7,.45],3,.5,.5);else quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],W,2,L.Cs[i],0);x=e}
 const I=xf(0,0,0);for(const[a,b,c,d]of L.halfs){wall(a,b,c,b,0,1.05,[0,0,-1],0,0,2.7);wall(a,d,c,d,0,1.05,[0,0,1],0,0,2.7);wall(a,b,a,d,0,1.05,[-1,0,0],0,0,2.7);wall(c,b,c,d,0,1.05,[1,0,0],0,0,2.7);rb(I,(a+c)/2,1.07,(b+d)/2,c-a+.08,.06,d-b+.08,.025,[.5,.27,.15],3)}
 if(L.soft)wall(L.soft.x-2,L.soft.z+.012,L.soft.x+2,L.soft.z+.012,0,3,[0,0,1],0,5,L.soft.x);
 // sort triangles into chunks so only nearby ones are drawn

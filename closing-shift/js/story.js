@@ -30,6 +30,8 @@ if(k===4){// a street that somebody built indoors, far too big
  for(const s of[-1,1]){box(H,s*.94,1.14,-.32,.14,2.28,.1,[.95,.95,.9]);rb(H,s*2.1,1.45,-.32,1.1,1.1,.06,.03,[.95,.95,.9],3);box(H,s*2.1,1.45,-.36,.9,.9,.03,[1,.85,.5],4,1,0);box(H,s*2.1,1.45,-.38,.06,.9,.03,[.95,.95,.9]);box(H,s*2.1,1.45,-.38,.9,.06,.03,[.95,.95,.9])}box(H,0,2.28,-.32,2.02,.14,.1,[.95,.95,.9]);box(H,0,1.13,-.05,1.76,2.26,.02,[.02,.02,.03],4,0,0);sign(xf(fx,3.05,fz+.5,PI),3.2,.8,'kid',false,1.7);
  L.rects.push([fx-3.3,fz-1,fx-.88,fz+.42],[fx+.88,fz-1,fx+3.3,fz+.42]);L.lights.push([fx,fz+1.6,0,1.6,0,0]);
  tvSet(26,52.4,2.75);tvSet(24.2,27.4,PI-.5);tvSet(45.4,10.2,PI-.5);L.house=[fx,fz];L.cat=[29.8,46.5];
+ // a front door at the dead end, behind the heap: easy to miss
+ L.doors=[];L.ic=[];room(2,29,3,29,2.1,7,7,2);L.ic[29*64+2]=L.ic[29*64+3]=[.6,.5,.3];addDoor(3.5,29.5,PI/2,[.4,.14,.1],{k:'front'});for(const s of[-1,1])box(I,4.05,1.1,29.5+s*.56,.1,2.2,.12,[.86,.84,.76]);box(I,4.05,2.24,29.5,.1,.12,1.24,[.86,.84,.76]);sign(xf(4.06,1.7,28.1,PI/2),1.2,.3,'lane');L.lights.push([5,29.5,0,.8,0,0]);
 }else if(k===6){// Fou's rooms: two halls as big as the shop, and a nursery
  const a=(x0,z0,x1,z1,h=4.4)=>room(x0,z0,x1,z1,h,4,5,1);a(26,54,37,61,3.2);a(31,52,32,53,2.2);a(16,30,47,51);a(31,28,32,29,2.2);a(16,4,47,27);a(3,34,13,47,3.2);a(14,40,15,41,2.2);L.start=[32,59.4,0];
  lit4(32,57.5,3.2,1.6,0);for(const z of[37,43])lit4(8.5,z,3.2,1.7,z>40?1:0);
@@ -45,7 +47,7 @@ if(k===4){// a street that somebody built indoors, far too big
  for(const z of[36,38.6,43,45.4])p('bed',4.6,z,PI/2,.6);for(const x of[8,9.6,11.2])for(const z of[36,37.4])p('chair',x,z,PI,.22);p('lamp',12.4,46.2,0,.16,true);p('cab',8.6,46.8,0,.32);off();
  for(const[x0,z0,x1,z1,n]of[[17,31,29.5,50.5,60],[34.5,31,47,50.5,60],[17,5,28.5,26.5,56],[35.5,5,47,26.5,56],[6,35,13,46.5,34],[27,55,37,61,14]])toys(x0,z0,x1,z1,n);
  sign(xf(32,3.4,30.05,PI),6.4,.8,'nap');sign(xf(32,3.4,4.05,PI),6.4,.8,'nap');stopSign(xf(36,1.7,30.06,PI),0,.36);tvSet(35.8,49.6,.35+PI-.7);tvSet(27.6,9.6,PI-.35);L.hole=[32,8.4];
-}else if(k>8)finBuild(k);else{// home
+}else if(k===16)streetBuild();else if(k>8)finBuild(k);else{// home
  room(1,1,58,58,16,5,6,4);rct(27,1,32,58,i=>L.Fs[i]=4);rct(25,1,26,58,i=>L.Fs[i]=2);rct(33,1,34,58,i=>L.Fs[i]=2);L.start=[23,51,.35];for(let z=2;z<58;z+=2.8)box(I,30,.008,z,.13,.008,1.5,[.85,.65,.15]);
  const tree=(x,z,s=1)=>{const T=xf(x,0,z,R()*6);hose([[x,0,z],[x+.05,1.2*s,z],[x+.12,2.6*s,z+.05]],[.2*s,.15*s,.1*s],9,[.34,.24,.16],3);for(let i=0;i<6;i++){const a=R()*6.3,r=i?.75*s:0;ell(T,cos(a)*r,(2.6+R()*1.3)*s,sin(a)*r,(.85+R()*.4)*s,(.75+R()*.3)*s,(.85+R()*.4)*s,[.24+R()*.1,.42+R()*.12,.16],8,11,7)}L.circ.push([x,z,.26*s])};
  const house=(x,z,f,c)=>{const T=xf(x,0,z,f*PI/2);for(let y=0;y<3;y+=.25)box(T,0,y+.125,0,6.4,.24,5,shade(c,.92+R()*.12));for(const s of[-1,1]){const m=mul(T,xf(0,3.75,s*1.42,0,s*.5));box(m,0,0,0,7.1,.14,3.5,[.3,.24,.23],8)}for(let i=0;i<7;i++)for(const s of[-1,1])box(T,s*3.12,3.1+i*.22,0,.12,.23,5*(1-i/7.4),shade(c,.95));
@@ -73,10 +75,10 @@ function tvOn(){if(!tvV){const i=new Image();i.onload=()=>{if(tvT<0)tvPut(i)};i.
 if(ac&&!tvA){tvA={};fetch('tv.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(b=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),p=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();s.buffer=b;s.loop=true;s.loopStart=.03;s.loopEnd=max(.5,b.duration-.05);f.type='bandpass';f.frequency.value=1300;f.Q.value=.45;g.gain.value=0;s.connect(f);f.connect(g);g.connect(p);p.connect(mas);s.start();tvA={g,p}}).catch(()=>{tvA=null})}}
 function tvOff(){tvV?.pause();if(tvA?.g)tvA.g.gain.setTargetAtTime(0,ac.currentTime,.08)}
 const SEG=2.83*2,AD=3.5;let adN=-1;
-function tvTick(){let b=null,bd=1e9;for(const t of L.tvs){const d=hypot(t[0]-G.x,t[1]-G.z);if(d<bd){bd=d;b=t}}L.tv=b;const[x,z]=b,dx=x-G.x,dz=z-G.z,d=bd||1,ct=tvV&&!tvV.paused?tvV.currentTime:0,ad=ct>=SEG?floor((ct-SEG)/AD):-1;
-if(tvA?.g){const n=ac.currentTime;tvA.g.gain.setTargetAtTime(d>16||ad>=0?0:.75*(1-d/16)**2,n,.05);if(tvA.p.pan)tvA.p.pan.setTargetAtTime(clamp((dx*cos(G.yaw)+dz*sin(G.yaw))/d,-1,1)*.8,n,.08)}if(ac&&!tvA)tvOn();
+function tvTick(){let b=null,bd=1e9,ld=1e9;for(const t of L.tvs){const d=hypot(t[0]-G.x,t[1]-G.z);if(d<ld){ld=d;L.tv=t}if(!t[3]&&d<bd){bd=d;b=t}}if(!b)return;const wl=L.houses&&!los(b[0],b[1],G.x,G.z,0,1)?.3:1;const[x,z]=b,dx=x-G.x,dz=z-G.z,d=bd||1,ct=tvV&&!tvV.paused?tvV.currentTime:0,ad=ct>=SEG?floor((ct-SEG)/AD):-1;
+if(tvA?.g){const n=ac.currentTime;tvA.g.gain.setTargetAtTime(d>16||ad>=0?0:.75*wl*(1-d/16)**2,n,.05);if(tvA.p.pan)tvA.p.pan.setTargetAtTime(clamp((dx*cos(G.yaw)+dz*sin(G.yaw))/d,-1,1)*.8,n,.08)}if(ac&&!tvA)tvOn();
 // two loops of no signal, then Lou's advert, twice
-if(ad!==adN){adN=ad;if(ad>=0&&d<15){S.jingle(x,z,.9);if(d<8)snd('a shop advert',x,z)}}if(ad>=0&&(ct-SEG)%AD>2.95){if(!L.adS&&d<9)S.screech(x,z,.4);L.adS=1}else L.adS=0;
+if(ad!==adN){adN=ad;if(ad>=0&&d<15){S.jingle(x,z,.9*wl);if(d<8)snd('a shop advert',x,z)}}if(ad>=0&&(ct-SEG)%AD>2.95){if(!L.adS&&d<9)S.screech(x,z,.4);L.adS=1}else L.adS=0;
 if(L.k===4&&d<2.6)once('tv',()=>{if(ST.s>=2)cap('"That thing never gets a signal."',2.8)})}
 function props(){if(!L||L.k<4)return;const t=G.t;
 if(L.tvs){if(tvV&&tvV.readyState>=2&&tvV.currentTime!==tvT){tvT=tvV.currentTime;tvPut(tvV)}for(const v of L.tvs){const T=xf(v[0],1.02,v[1],v[2]),n=dr(T,0,0,-1),p=(a,b)=>ap(T,a,b,-.274);quadN([p(.43,-.31),p(-.43,-.31),p(-.43,.31),p(.43,.31)],[n,n,n,n],[1,1,1],12,[[0,1],[1,1],[1,0],[0,0]])}}
@@ -84,23 +86,23 @@ if(L.k===4&&ST.s<2)cat(L.cat[0],L.cat[1],atan2(G.x-L.cat[0],-(G.z-L.cat[1])),ST.
 if(Q.on)mascot(Q);
 if(L.k===6&&ST.hole>0){const[x,z]=L.hole,r=1.05*ST.hole,T=xf(x,.012,z);disc(T,r,.004,28,[0,0,0],4);for(let i=0;i<22;i++){const a=i/22*6.283,w=.08+.05*sin(t*6+i*2);spike(ap(T,cos(a)*r*1.06,.01,sin(a)*r*1.06),ap(T,cos(a+.1)*r*(.75-w),.02,sin(a+.1)*r*(.75-w)),.05,pick([[1,.9,.6],[1,.8,.4]]),4)}}
 if(L.k===8&&E.on&&E.hand){const h=E.hand;stopSign(xf(h[0],2.35,h[2],E.yaw,0,.05*sin(t*2)),2.35,.44)}
-if(L.k>8)finProps()}
+if(fin())finProps();if(L.doors)doorsDraw()}
 
 /* ---------- what happens ---------- */
 const COU=['"Nice road. Weird spot for it."','"I count signs. I’m at a lot."','"You walk good. I like walking."','"I was the cat, yeah. Don’t make it weird."','"Fou lives past the last corner."','"We can go slow. Nobody’s timing us."'];
-function storyStart(){if(L.tvs)tvOn();else tvOff();ST.s=0;ST.t=0;ST.n=0;ST.c=6;ST.hole=0;ST.h={};G.frz=0;G.fallT=0;E.wave=0;E.hand=null;if(L.k<4){Q.on=false;$('fire').hidden=true;G.armed=0;return}
-if(L.k===4){Q.on=false;E.on=false}
+function storyStart(){ST.gone=0;G.fy=0;if(L.tvs)tvOn();else tvOff();ST.s=0;ST.t=0;ST.n=0;ST.c=6;ST.hole=0;ST.h={};G.frz=0;G.fallT=0;E.wave=0;E.hand=null;if(L.k<4){Q.on=false;$('fire').hidden=true;G.armed=0;return}
+if(L.k===4){Q.on=false;E.on=false;for(const d of L.doors)L.T[d.i]=1;const m=G.back4&&G.sv4;G.back4=0;if(m){G.x=5.4;G.z=29.5;G.yaw=G.ty=PI/2;if(m.met){ST.s=2;ST.t=99;ST.n=m.n;ST.c=5;ST.h={a:1,b:1,c:1,cat:1,...(m.h||{})};Object.assign(Q,{on:true,skin:'cou',x:6.6,z:30.6,yaw:0,mode:'stroll',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0,map:null,wave:0,band:0,gun:0,aim:0,fall:0,gait:0})}}}
 if(L.k===6){Object.assign(Q,{on:true,skin:'cou',x:33.4,z:59.8,yaw:0,mode:'stroll',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0});E.on=false}
 if(L.k===8){Q.on=false;G.torch=false;G.frz=1;G.y=.3;E.on=false}else G.torch=true;
-if(L.k>8){finStart();goal();btns();return}$('fire').hidden=true;
-L.goal=L.k===4?'See who is on the road':L.k===6?'Look around with Cou':'';goal();btns()}
+if(fin()){finStart();goal();btns();return}$('fire').hidden=true;if(L.k===16){streetStart();goal();btns();return}
+L.goal=L.k===4?(ST.s===2?'Explore with Cou':'See who is on the road'):L.k===6?'Look around with Cou':'';goal();btns()}
 const once=(k,f)=>{if(!ST.h[k]){ST.h[k]=1;f()}};
 function stroll(o,tx,tz,sp,dt,near){const d=hypot(tx-o.x,tz-o.z);o.rt=(o.rt||0)-dt;if(o.rt<0||!o.map||o.map.length!==L.N*L.N){o.rt=.35;if(!o.map||o.map.length!==L.N*L.N)o.map=new Int16Array(L.N*L.N).fill(-1);const i=floor(tz)*L.N+floor(tx);if(!L.B[i])bfs(tx,tz,o.map)}let m=0;if(d>near)m=follow(o,o.map,sp,dt,6);else{let a=atan2(tx-o.x,-(tz-o.z))-o.yaw;o.yaw+=atan2(sin(a),cos(a))*min(1,dt*4)}o.ph+=m*1.1;o.gait=mix(o.gait||0,m>0?1:0,min(1,dt*8));return d}
 function storyTick(dt){if(L.k<4)return;ST.t+=dt;for(const p of G.pt){p.vy-=5*dt;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y+=p.vy*dt;p.a+=dt*p.vx*3;if(p.y<p.s*.4){p.y=p.s*.4;p.vx=p.vz=p.vy=0}}
 const poof=(x,z,c)=>{for(let i=0;i<46;i++){const a=random()*6.3,v=.6+random()*2.4;G.pt.push({x,y:.3+random()*1.2,z,vx:cos(a)*v,vz:sin(a)*v,vy:1+random()*2.6,s:.04+random()*.08,a,c:pick(c)})}};
 if(L.tvs)tvTick();
-if(L.k>8){finTick(dt,poof);return}
-if(L.k===4){
+if(fin()){finTick(dt,poof);return}if(L.k===16){streetTick(dt);return}
+if(L.k===4){doorTick(dt);if(G.x<9&&G.x>4&&abs(G.z-29.5)<5)once('dr',()=>cap('A front door. Tap it.',3));if(G.x<3&&G.x>1&&abs(G.z-29.5)<.7&&!ST.gone){ST.gone=1;enter(16);return}
  if(ST.s===0){const[x,z]=L.cat,d=hypot(x-G.x,z-G.z);if((ST.c-=dt)<0){ST.c=5+random()*4;S.meow(x,z);snd('meow',x,z)}if(d<8)once('cat',()=>{cap('A cat?',2.5);L.goal='Pet the cat';goal()});if(d<1.5)G.use={t:'pet',lab:'Pet the cat'}}
  else if(ST.s===1){if((ST.p=(ST.p||0)-dt)<0){ST.p=.5;S.purr(...L.cat)}if(ST.t>2.8){ST.s=2;ST.t=0;const[x,z]=L.cat;poof(x,z,[[.95,.9,.8],[.9,.6,.3],[1,.85,.4]]);S.pop(x,z);S.toy(x,z);G.st=opt.f?.1:.4;Object.assign(Q,{on:true,skin:'cou',x,z,yaw:atan2(G.x-x,-(G.z-z)),mode:'show',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0,map:null,wave:1});cap('OH MY— ',1.4)}}
  else{if(ST.t>1.6)once('a',()=>cap('"Hey. I’m Cou."',2.4));if(ST.t>4.2)once('b',()=>cap('"I’m chill. You looked lonely."',2.6));if(ST.t<6){Q.yaw=atan2(G.x-Q.x,-(G.z-Q.z));Q.tilt=.12*sin(ST.t*2)}
