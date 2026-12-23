@@ -30,7 +30,7 @@ const hgt=(x,z)=>{x=floor(x);z=floor(z);return x<0||z<0||x>=L.N||z>=L.N?0:L.H[z*
 function los(ax,az,bx,bz,low,cr){const d=hyp(bx-ax,bz-az),n=max(1,ceil(d/.18)),N=L.N,T=L.T,H=L.H;for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n|0,z=az+(bz-az)*i/n|0,j=z*N+x;if(x<0||z<0||x>=N||z>=N||T[j]===1||(!cr&&H[j]<1.2)||(low&&L.V[j]))return false}return true}
 // flood distances; wide also goes through crawl spaces
 function bfs(sx,sz,out,wide){const N=L.N,q=[floor(sz)*N+floor(sx)];out.fill(-1);out[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],x=i%N,z=i/N|0;for(const[a,b]of D4){const X=x+a,Z=z+b,j=Z*N+X;if(X<0||Z<0||X>=N||Z>=N||out[j]>=0||L.T[j]===1||L.B[j]||(!wide&&L.C[j]))continue;out[j]=out[i]+1;q.push(j)}}return q}
-function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T:U().fill(1),H:new Float64Array(n2).fill(2.7),B:U(),V:U(),C:U(),St:U(),Fs:U(),Cs:U(),halfs:[],rects:[],circ:[],lights:[],brk:[],tape:[],pd:new Int16Array(n2),lift:null,soft:null,exit:null,tick:0,door:null}}
+function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T:U().fill(1),H:new Float64Array(n2).fill(2.7),B:U(),V:U(),C:U(),St:U(),Fs:U(),Cs:U(),halfs:[],rects:[],circ:[],lights:[],brk:[],tape:[],pd:new Int16Array(n2),seats:[],lift:null,soft:null,exit:null,tick:0,door:null}}
 const rct=(x0,z0,x1,z1,f)=>{for(let z=max(0,z0);z<=min(L.N-1,z1);z++)for(let x=max(0,x0);x<=min(L.N-1,x1);x++)f(z*L.N+x,x,z)};
 const room=(x0,z0,x1,z1,h,st,fs,cs)=>rct(x0,z0,x1,z1,i=>{L.T[i]=0;L.H[i]=h;L.St[i]=st;L.Fs[i]=fs;L.Cs[i]=cs});
 
@@ -132,7 +132,7 @@ let ls=-9;P.forEach(([x,z,d],i)=>{const nx=P[i+1];if(!nx||L.Fs[z*N+x]===4)return
  if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hyp(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
 return true}
 
-function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k&1?420000:260000);base(k);if(k>3?(build(k),true):k&1?maze(k===3):(store(k===2,ending,pwr),true))break}
+function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===18?860000:k&1||k===16?460000:260000);base(k);if(k>3?(build(k),true):k&1?maze(k===3):(store(k===2,ending,pwr),true))break}
 const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
 const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1,c=W)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,c,m,a,st);
 for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);const j=(z+b)*N+x+a,o=L.W&&L.W[j]&&!L.W[i],tp=o?min(h,L.W[j]):h;if((q===1||h2<h-.01)&&h2<tp)wall(X,Z,a?X:x+1,a?z+1:Z,h2,tp,[-a,0,-b],o?6:L.St[i],0,tp,o?L.hc[j]:L.ic&&L.ic[i]||W)}}

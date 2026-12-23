@@ -26,15 +26,15 @@ const saveName=()=>{myName=clean($('nm').value);$('nm').value=myName;try{localSt
 async function joinGame(){saveName();const c=$('lin').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==5){say('The code has 5 letters.');return}audio();say('Connecting…');try{await loadPeer();const p=mkPeer();let up=0;const fail=e=>{if(up)return;up=2;try{p.destroy()}catch{}say(why(e))};setTimeout(fail,20000);p.on('error',fail);
 p.on('open',()=>{const q=p.connect(PRE+c,{reliable:true});q.on('data',m=>{if(m?.t==='hi'){up=1;Object.assign(NET,{on:true,host:false,id:num(m.id,1,3)|0,peer:p,conns:[q],code:c,last:performance.now()});put(q,{t:'nm',n:myName});say('You’re in. Waiting for the host to start.');lobby()}else if(m?.t==='full'){up=1;say('That game is full.')}else if(NET.on)fromHost(m)});
  q.on('close',()=>{if(NET.peer!==p)return;leave();lobby();say('The host left the game.');if(G.mode!=='title'){quit();setTimeout(()=>show('lob'),900)}})})}catch(e){say(why(e))}}
-function setP(id,a){const o=NET.P.get(id)||{id,x:num(a[0]),z:num(a[1]),ph:0};if(o.nx==null){o.x=num(a[0]);o.z=num(a[1])}Object.assign(o,{nx:num(a[0]),nz:num(a[1]),y:num(a[2],0,3),nyaw:num(a[3],-1e5,1e5),pi:num(a[4],-2,2),st:num(a[5],0,2)|0,torch:!!a[6],duck:!!a[7],crawl:!!a[8],noise:num(a[9],0,20),hf:num(a[10],.1,1.4)});if(o.yaw==null)o.yaw=o.nyaw;NET.P.set(id,o)}
-const pack=()=>[r2(G.x),r2(G.z),r2(G.y),r2(G.yaw),r2(G.pi),G.down||G.mode==='die'?1:G.inv>0?2:0,G.torch?1:0,G.duck?1:0,G.crawl?1:0,r2(G.noise||0),r2(G.hf||.6)];
+function setP(id,a){const o=NET.P.get(id)||{id,x:num(a[0]),z:num(a[1]),ph:0};if(o.nx==null){o.x=num(a[0]);o.z=num(a[1])}Object.assign(o,{nx:num(a[0]),nz:num(a[1]),y:num(a[2],0,5),nyaw:num(a[3],-1e5,1e5),pi:num(a[4],-2,2),st:num(a[5],0,2)|0,torch:!!a[6],duck:!!a[7],crawl:!!a[8],noise:num(a[9],0,20),hf:num(a[10],.1,1.4)});if(o.yaw==null)o.yaw=o.nyaw;NET.P.set(id,o)}
+const pack=()=>[r2(G.x),r2(G.z),r2(clamp(G.y+(G.jy||0)+(G.fy||0),0,5)),r2(G.yaw),r2(G.pi),G.down||G.mode==='die'?1:G.inv>0?2:0,G.torch?1:0,G.duck?1:0,G.crawl?1:0,r2(G.noise||0),r2(G.hf||.6)];
 function fromClient(c,m){if(!m||typeof m!=='object')return;const id=c.pid;
 if(m.t==='p'&&Array.isArray(m.a)&&m.sd===NET.sd)setP(id,m.a);
 else if(m.t==='use'&&m.sd===NET.sd&&live()){const o=m.k==='b'?L.brk[m.i|0]:m.k==='l'?L.lift:m.k==='x'?L.exit:null;if(o&&!o.on)act({t:m.k,o})}
-else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k===0&&G.ending&&m.k===4)||(G.k===4&&m.k===16)){if(G.k===1)G.pwr=done();enter(m.e?0:G.ending&&G.k===0?4:m.k===16?16:NEXT[G.k],!!m.e)}}
+else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k===0&&G.ending&&m.k===4)||(G.k===4&&m.k===16)||(G.k===16&&m.k===18)){if(G.k===1)G.pwr=done();enter(m.e?0:G.ending&&G.k===0?4:m.k>=16?m.k:NEXT[G.k],!!m.e)}}
 else if(m.t==='nm'){NET.names[id]=clean(m.n);whoAll();lobby();snd(nick(id)+' joined')}
 else if(m.t==='up')raise(num(m.id,0,3)|0);
-else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd){setDoor(num(m.i,0,99)|0,m.o?1:0);cast(m,c)}
+else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd){setDoor(num(m.i,0,400)|0,m.o?1:0);cast(m,c)}
 else if(m.t==='tp'&&L){L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);if(L.tape.length>60)L.tape.shift();cast(m,c)}}
 function raise(id){if(id===NET.id)getUp();else if(NET.host){const c=NET.conns.find(c=>c.pid===id);if(c)put(c,{t:'up'})}else cast({t:'up',id})}
 function getUp(){if(G.down){G.down=0;G.inv=4;cap('Move.',2);snd('someone pulls you up')}}
@@ -44,14 +44,14 @@ function pull(o,F,a){F.forEach((k,i)=>{if(k==='mode')o.mode=String(a[i]).slice(0
 function fromHost(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
 if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(mz()&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
  const ids=new Set();for(const a of m.p||[])if(a[0]!==NET.id&&a[0]>=0&&a[0]<4){ids.add(a[0]);setP(a[0],a.slice(1))}for(const k of NET.P.keys())if(!ids.has(k))NET.P.delete(k)}
-else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e||G.mode==='title'){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,16)|0,!!m.e,kp,num(m.sd,1,2e9))}
+else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e||G.mode==='title'){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,18)|0,!!m.e,kp,num(m.sd,1,2e9))}
 else if(m.t==='f'&&live()){if(Object.hasOwn(S0,m.k)&&m.k!=='scream')S0[m.k](...(m.a||[]).slice(0,3).map(v=>v==null?undefined:num(v)))}
 else if(m.t==='c'&&live())cap0(String(m.s).slice(0,120),num(m.d,0,9));
 else if(m.t==='n'&&live())snd0(String(m.s).slice(0,60),m.x==null?null:num(m.x),num(m.z));
 else if(m.t==='dark')G.dark=num(m.v,0,4);
 else if(m.t==='die'){if(live()&&!G.down)die('lou')}
 else if(m.t==='up')getUp();
-else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd)setDoor(num(m.i,0,99)|0,m.o?1:0);
+else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd)setDoor(num(m.i,0,400)|0,m.o?1:0);
 else if(m.t==='tp'&&L)L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);
 else if(m.t==='end')end(true);
 else if(m.t==='bye')NET.P.delete(m.id);
@@ -77,7 +77,7 @@ function caught(by){if(NET.on){E.mode='leave';E.t=0}const p=NET.tgt;if(p){const 
 
 // people: players in work vests, and the police, medic and reporter outside
 const SKIN=[[.74,.53,.41],[.5,.33,.23],[.82,.62,.5],[.62,.43,.31]],HAIR=[[.16,.1,.06],[.07,.05,.05],[.45,.3,.15],[.3,.17,.09]];
-function person(p,fake){const dn=p.st===1,T=dn?xf(p.x,.16,p.z,p.yaw,PI/2-.08):xf(p.x,0,p.z,p.yaw),ro=p.role||'crew',id=p.id|0,c=COL[id%4],lo=dn?1:p.crawl?.5:p.duck?.64:1,ph=(p.ph||0)*PI,t=G.t+id*1.7,skin=fake?[.5,.42,.36]:SKIN[id%4],hair=HAIR[id%4];
+function person(p,fake){const dn=p.st===1,T=dn?xf(p.x,.16,p.z,p.yaw,PI/2-.08):xf(p.x,p.y!=null&&!p.duck&&!p.crawl&&p.nx!=null?(abs(p.y-1.62)<.04?0:p.y-1.62):0,p.z,p.yaw),ro=p.role||'crew',id=p.id|0,c=COL[id%4],lo=dn?1:p.crawl?.5:p.duck?.64:1,ph=(p.ph||0)*PI,t=G.t+id*1.7,skin=fake?[.5,.42,.36]:SKIN[id%4],hair=HAIR[id%4];
 const cop=ro==='cop',med=ro==='med',prs=ro==='press',sh=cop?[.12,.17,.3]:med?[.78,.8,.8]:prs?[.42,.34,.26]:[.27,.31,.36],pn=cop?[.1,.12,.18]:med?[.13,.2,.24]:prs?[.2,.23,.32]:[.2,.23,.28],bt=[.07,.065,.06];
 const h=.93*lo,U=mul(T,xf(0,h,lo<1?.1:0,0,-(1-lo)*.95)),P=(x,y,z)=>ap(T,x,y,z),B=(x,y,z)=>ap(U,x,y,z),br=1+.012*sin(t*1.6);
 // legs, bending at the knee
