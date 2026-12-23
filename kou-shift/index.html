@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kou’s Dream Beds</title>
+<meta name="description" content="A pink liminal horror game. Fall asleep in a cute bed shop, wake up in endless pink rooms, and stay out of Kou’s way when she runs.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="kou-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="kou-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kou">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a1323">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.cdnfonts.com/css/vcr-osd-mono" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--p:#ffb3c6;--h:#ff7d9f;--ink:#fff3ef;--bg:#3a1323;--r:"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",ui-rounded,"Nunito",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--r);overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);pointer-events:none;font:17px/1.25 'VCR OSD Mono',VT323,monospace;color:#fff;text-shadow:0 1px 3px #3a1323}
+#tl{position:absolute;left:16px;top:14px}#tl i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff4d6d;margin-right:7px}
+#goal{position:absolute;left:16px;top:42px;max-width:62vw}
+#pause{pointer-events:auto;position:absolute;right:8px;top:34px;width:72px;height:44px;border:0;background:none;font:inherit;text-shadow:inherit}
+#tr{position:absolute;right:16px;top:14px}#bars{display:inline-flex;gap:3px;align-items:flex-end;height:20px;margin-left:8px;vertical-align:-3px}#bars b{width:6px;background:#fff;opacity:.25}#bars b.on{opacity:1}
+#msg{position:absolute;left:16px;right:16px;top:98px;text-align:center}#snd{font-size:15px;color:#ffd3de;min-height:28px}#cap{font-size:18px}#cap span{background:#3a1323b8;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#use{pointer-events:auto;position:absolute;left:50%;top:56%;transform:translateX(-50%);min-height:54px;padding:0 26px;border:0;border-radius:27px;background:var(--p);color:#4a1529;font:18px var(--r)}#use.low{top:auto;bottom:224px}
+#sta,#noise{position:absolute;left:50%;bottom:22px;width:120px;margin-left:-60px;height:5px;border-radius:3px;background:#fff3;opacity:0;transition:opacity .3s;overflow:hidden}#noise{bottom:auto;top:170px;width:170px;margin-left:-85px;height:8px}#sta b,#noise b{display:block;height:100%;background:#fff}
+#btn button{pointer-events:auto;position:absolute;width:66px;height:66px;border-radius:50%;border:2px solid #ffd3dead;background:#5a1f36a0;font:14px var(--r);padding:0}#btn button.on{background:#ffe3ea;color:#4a1529}
+#btn #bC{right:18px;bottom:34px;width:82px;height:82px;font-size:16px}#btn #bL{right:120px;bottom:34px}#btn #bJ{right:26px;bottom:138px}
+#hud.hid #btn,#hud.hid #joy{display:none}
+#joy{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid #ffd3de88;left:calc(92px + env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0 0 -60px -60px;opacity:.55}#joy.run{border-color:#ff4d6d}#joy b{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#ffe3eaa0}
+#keys{position:absolute;left:16px;bottom:14px;font-size:14px}
+@media(hover:hover) and (pointer:fine){#joy,#btn{display:none}}@media(hover:none),(pointer:coarse){#keys{display:none}}@media(max-height:480px){#msg{top:64px}#use,#use.low{top:50%;bottom:auto}#noise{top:134px}}
+.scr{position:fixed;inset:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + env(safe-area-inset-top,0px)) calc(max(22px,5vw) + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(max(22px,5vw) + env(safe-area-inset-left,0px));background:linear-gradient(#3a132300 34%,#3a1323ee 74%)}
+.scr>div{max-width:520px;width:100%}.scr h1{font:400 clamp(46px,14vw,84px)/.98 var(--r);color:var(--p);margin:0 0 12px;letter-spacing:-.02em}.scr h2{font:400 32px/1.15 var(--r);color:var(--p);margin:0 0 12px}.scr p{margin:0 0 16px;max-width:42ch}
+.go,.alt{min-height:54px;padding:0 26px;border-radius:27px;font-size:18px;margin:0 8px 10px 0}.go{border:0;background:var(--p);color:#4a1529}.alt{border:2px solid #ffb3c6a0;background:#5a1f3680}
+.scr small{display:block;font-size:14px;color:#f3c3cf}.scr a{color:var(--p);display:inline-block;padding:10px 0}
+.full{background:#3a1323ee;justify-content:flex-start}.full>div{margin:auto 0}
+#chl{display:grid;gap:10px;margin:0 0 16px}#chl button{min-height:66px;padding:10px 20px;text-align:left;border:2px solid #ffb3c670;border-radius:20px;background:#5a1f3680}#chl b{display:block;font-weight:400;font-size:19px}#chl span{font-size:14px;color:#f3c3cf}#chl button:disabled{opacity:.5;border-style:dashed}#chl button.last{background:var(--p);color:#4a1529}#chl button.last span{color:#6b2a3c}
+label{display:flex;align-items:center;gap:12px;min-height:46px}label input{width:22px;height:22px;accent-color:var(--h)}label input[type=range]{flex:1;height:44px;max-width:240px}
+#fade{position:fixed;inset:0;background:#2a0d19;opacity:1;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;font:24px var(--r);color:#7c2540}
+@media (max-height:500px){h1{font-size:34px!important}#title p{max-width:300px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="First-person game view"></canvas>
+<div id="hud" hidden>
+  <div id="tl"><i></i><span>DREAM</span> <span id="clk">00:00</span></div><div id="goal"></div>
+  <button id="pause">Pause</button>
+  <div id="tr">Music<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></div>
+  <div id="msg"><div id="snd" role="status"></div><div id="cap" role="status"></div></div>
+  <div id="noise" role="img" aria-label="How close she is to waking"><b></b></div>
+  <button id="use" hidden>Use</button><div id="sta"><b></b></div>
+  <div id="joy"><b></b></div>
+  <div id="btn"><button id="bJ">Jump</button><button id="bL">Light</button><button id="bC" aria-label="Crawl, stays on until tapped again">Crawl</button></div>
+  <div id="keys">WASD move, Shift run, C crawl, F light, Space jump, E use</div>
+</div>
+<div id="fade"></div>
+<section class="scr" id="title"><div>
+  <h1>Kou’s Dream Beds</h1>
+  <p>You are closing the cutest bed shop in town. One nap can’t hurt. When the paw prints glow, get out of her way.</p>
+  <button class="go" id="start">Start</button><button class="alt" id="cont">Chapters</button>
+  <small>Headphones on. Contains jump scares and some flashing, which you can reduce in Pause.</small>
+  <small><a href="../closing-shift/">Go to Lou’s Fun Barn</a></small>
+</div></section>
+<section class="scr full" id="chs" hidden><div><h2>Chapters</h2><div id="chl"></div><button class="alt" id="chb">Back</button></div></section>
+<section class="scr full" id="menu" hidden><div>
+  <h2>Paused</h2>
+  <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. Glowing paw prints show where Kou is about to run. Hide in a closet, crawl into a wall, or get well away from the prints. If she stops outside your closet, hold still.</p>
+  <label><input type="checkbox" id="oF">Reduce flashing and shaking</label><label><input type="checkbox" id="oC">Sound captions</label>
+  <label for="oS">Look speed <input type="range" id="oS" min="0.4" max="2.2" step="0.1"></label><label for="oV">Volume <input type="range" id="oV" min="0" max="1" step="0.05"></label><label for="oK">Tape effect <input type="range" id="oK" min="0" max="1" step="0.05"></label>
+  <button class="go" id="res">Resume</button><button class="alt" id="quit">Quit to title</button>
+</div></section>
+<section class="scr full" id="dead" hidden><div><h2 id="dh"></h2><p id="dp"></p><button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button></div></section>
+<script src="js/gfx.js?v=1"></script>
+<script src="js/world.js?v=1"></script>
+<script src="js/cat.js?v=1"></script>
+<script src="js/maps.js?v=1"></script>
+<script src="js/sound.js?v=1"></script>
+<script src="js/game.js?v=1"></script>
+</body>
+</html>
