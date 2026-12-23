@@ -40,7 +40,7 @@ for(let z=71;z<99;z+=4){const f=R()<.3?1:0;lit4(107.5,z,2.5,1.05,f,1.2,.4)}
 for(let i=0;i<34;i++){const s=R(),z=69.6+R()*29;if(s<.55){const w=R()<.5,zz=70+3*ri(0,9)+2+(R()-.5)*.6;seep(xf(w?105:110,1+R()*1,zz,w?PI/2:-PI/2),.34+R()*.14)}else if(s<.8)stopSign(xf(105.5+R()*4,.02,z,R()*6,PI/2),0,.36);else{const x=R()<.5?105.6:109.4,z1=70+3*ri(0,9)+2;stopSign(xf(x,1.7,z1,R()*6,0,(R()-.5)*.5),1.72,.34);L.circ.push([x,z1,.1])}}
 for(const[f,x,z,y]of[['sofa',107.5,72.1,PI],['arm',106.1,81.2,1],['chair',108.6,87.4,2.6],['bed',107.7,93.6,PI],['shelf',107.4,69.25,PI]]){(KT[f]||F[f])(xf(x,0,z,y));L.circ.push([x,z,f==='bed'||f==='sofa'?.8:.4])}for(let i=0;i<7;i++)F.chair(xf(105.1+R()*4.8,.9+R()*1.4,70+R()*28,R()*6,R()*3,R()*3));
 // blocks for the three big buildings: outside wall height, colour, and a lid
-const blk=(x0,z0,x1,z1,w,c)=>{rct(x0,z0,x1,z1,i=>{L.T[i]=1;L.W[i]=w;L.hc[i]=c});lidQ(x0,z0,x1+1,z1+1,Hc)},frame=(x,z,y,c)=>{const f=xf(x,0,z,y);for(const s of[-1,1])box(f,s*.6,1.1,-.06,.16,2.3,.14,c);box(f,0,2.3,-.06,1.4,.18,.16,c)};
+const blk=(x0,z0,x1,z1,w,c,top=Hc)=>{rct(x0,z0,x1,z1,i=>{L.T[i]=1;L.W[i]=w;L.hc[i]=c});lidQ(x0,z0,x1+1,z1+1,top)},frame=(x,z,y,c)=>{const f=xf(x,0,z,y);for(const s of[-1,1])box(f,s*.6,1.1,-.06,.16,2.3,.14,c);box(f,0,2.3,-.06,1.4,.18,.16,c)};
 const loose=(f,x,z,y,r,...a)=>{const q=R(),fn=KT[f]||F[f],T=q<.62?xf(x,0,z,y):q<.76?xf(x,-.3,z,y,(R()-.5)*.4,(R()-.5)*.4):q<.88?xf(x,.5+R()*2.4,z,y+R(),R()*3,R()*3):xf(x,4.3,z,y,PI);fn(T,...a);if(q<.76&&r)L.circ.push([x,z,r])};
 {// the barn, faithfully wrong
  blk(4,48,27,73,7.6,[.52,.13,.1]);room(6,50,26,71,4.6,1,3,1);rct(15,50,17,71,i=>L.Fs[i]=1);room(27,60,27,60,2.1,1,1,2);addDoor(27.5,60.5,PI/2,[.5,.14,.1],{k:'front'});frame(28,60.5,PI/2,[.86,.84,.76]);
@@ -75,19 +75,20 @@ car(xf(116,-.36,105.8,1.15,.24,.4),[.42,.5,.56],1);for(const[x,z]of[[114.8,105.3
 car(xf(80.6,8.7,76,.4,.2,PI+.3),[.55,.2,.16],0);car(xf(63.6,1,61.4-3,PI/2+.2,0,.1),[.6,.56,.4],0);L.circ.push([64.4,58.4,1.2],[62.6,58.4,1.2]);
 F.sofa(xf(78,0,134,PI/2));L.circ.push([78,134,.8]);F.bed(xf(82,-.2,98,.6,.1,.2));L.circ.push([82,98,.9]);F.lamp(xf(77.4,0,133),true);KT.bench(xf(84.7,0,110.3,-PI/2));L.circ.push([84.7,110.3,.5]);KT.fridge(xf(41.6,-.4,74,1,.2,.1));L.circ.push([41.6,74,.5]);
 // him
-{const w=WRONG();L.him=[w.x,w.z];LO=0;mascot(w);LO=1;L.circ.push([w.x,w.z,.5]);L.lights.push([140.5,143,1,2.2,0,0]);for(let i=0;i<14;i++){const a=PI*.05+i*.46,x=w.x+cos(a)*3.2,z=w.z+sin(a)*2.6;if(z<148&&x<145.6&&x>136.4&&z>142.5){stopSign(xf(x,1.9,z,atan2(w.x-x,-(w.z-z))+PI,0,(R()-.5)*.3),1.92,.42);L.circ.push([x,z,.1])}}}
-L.houses=1}
+{const w=WRONG();F.chair(xf(w.x,0,w.z,0));L.circ.push([w.x,w.z,.32]);L.lights.push([140.5,143,1,2.2,0,0]);for(let i=0;i<14;i++){const a=PI*.05+i*.46,x=w.x+cos(a)*3.2,z=w.z+sin(a)*2.6;if(z<148&&x<145.6&&x>136.4&&z>142.5){stopSign(xf(x,1.9,z,atan2(w.x-x,-(w.z-z))+PI,0,(R()-.5)*.3),1.92,.42);L.circ.push([x,z,.1])}}}
+playBuild(blk,frame);bigBuild();L.houses=1}
 
-const TF=[['barn','The barn'],['bank','The bank'],['fou','Fou’s'],['car','A car in the road'],['him','Him']];
-function townStart(){G.fy=0;const m=G.sv4;ST.met=!!(m&&m.met);if(ST.met)couOn(81,148.8);else Q.on=false;E.on=false;G.torch=true;for(const d of L.doors)L.T[d.i]=1;L.goal='Look around the other town';ST.side={};try{localStorage.setItem('shift-town',1)}catch{}}
-const found=k=>once('f'+k,()=>{const n=TF.filter(q=>ST.h['f'+q[0]]).length;L.goal=n<5?'Found '+n+' of 5 places':'You have seen all of it. Go back up';goal()});
+const TF=[['barn','The barn'],['bank','The bank'],['fou','Fou’s'],['car','A car in the road'],['play','Cou’s Play House'],['him','Him'],['big','The big things'],['stack','The house tower']];
+function townStart(){G.fy=0;const m=G.sv4;ST.met=!!(m&&m.met);if(ST.met)couOn(81,148.8);else Q.on=false;E.on=false;G.torch=true;for(const d of L.doors)L.T[d.i]=1;L.goal='Look around the other town';ST.side={};G.deck=G.ride=null;hmStart();try{localStorage.setItem('shift-town',1)}catch{}}
+const found=k=>once('f'+k,()=>{const n=TF.filter(q=>ST.h['f'+q[0]]).length;L.goal=n<TF.length?'Found '+n+' of '+TF.length+' places':'You have seen all of it. Go back up';goal()});
 function townTick(dt){doorTick(dt);G.fy=0;follow2(dt);const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
-if(z<146)say('in','It’s the same street. But more.','The same street. It keeps going.');
+if(z<146&&x>70&&x<90)say('in','It’s the same street. But more.','The same street. It keeps going.');
 if(x>4&&x<27&&z>48&&z<73){found('barn');say('bn','Lou’s place. Nobody home.','The lights are on. Nobody is working.')}
 if(x>108&&x<142&&z>4&&z<21){found('bank');say('bk','They saved cushions. Respect.','The vault is open. It is full of cushions.')}
 if(x>12&&x<44&&z>126&&z<150){found('fou');say('fo','Fou’s. It’s never this quiet.','Toys everywhere. Nobody to play with them.')}
 if(hypot(x-L.car[0],z-L.car[1])<5){found('car');say('cr','You can’t park there.','It is halfway through the road. The lights still work.')}
-{const[hx,hz]=L.him,d=hypot(x-hx,z-hz);if(d<15&&inView(hx,hz)&&los(x,z,hx,hz)){if(d<14)once('h1',()=>{S.sting();G.dark=opt.f?.4:.9;cap(ST.met?'"Who’s that?"':'Is that Cou?',2.6)});if(d<6.5){found('him');once('h2',()=>{G.st=opt.f?.1:.5;S.whisper(hx,hz);cap(ST.met?'"That’s not me."':'No. Somebody copied him. Badly.',3)});if(d<3.4)say('h3','Why does it have my eyes. Why does it have MORE.','Three eyes. One of them has two pupils.',4)}}}
+if(hypot(x-140.5,z-144.4)<6)say('ec','They’re all looking at a chair.','Every sign is turned toward one empty chair.');
+playTick(dt);if(G.ride||G.deck)return;
 for(let n=0;n<20;n++){const[u,v]=hloc(n,x,z);if(u<0||u>10||v<0||v>9)continue;say('hs','Someone put the couch in the wall.','The furniture did not land right.');if(u>=8&&v>=4){const p=clamp((v-4.15)/3.4);G.fy=2.6*p;if(p>.93){const w=n<10,q=70+3*(n%10)+.5;tele(w?104.5:110.5,q,w?PI/2:-PI/2);return}}}
 if(z>69&&z<100&&x>100&&x<115){say('up','They all go to the same upstairs.','Every house has the same upstairs.');const w=x<105,e=w?104.05-x:x-110.95;if(e>0){const p=clamp(e/2.6);G.fy=-2.3*p;if(p>.9){const n=(w?0:10)+clamp(floor((z-70)/3),0,9),[a,b]=hp(n,8.5,6.9);tele(a,b,dy(n,'f'));return}}}
 // the doors in the road

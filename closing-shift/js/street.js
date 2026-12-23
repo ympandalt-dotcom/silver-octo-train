@@ -19,7 +19,7 @@ bush(T,r=.5){for(let i=0;i<5;i++){const a=i*1.26+R();ell(T,cos(a)*r*.5,r*(.5+R()
 rug2(T,w=2,d=1.4){const c=pick(FB);box(T,0,.008,0,w,.014,d,shade(c,.8),8);box(T,0,.012,0,w-.24,.014,d-.24,shade(c,1.15),8);box(T,0,.016,0,w-.5,.014,d-.5,shade(c,.7),8)},
 bench(T){const c=[.45,.3,.17];for(const z of[-.14,0,.14])box(T,0,.46,z,1.5,.04,.12,c);for(const y of[.66,.82])box(T,0,y,.22,1.5,.1,.03,c);for(const x of[-.6,.6]){box(T,x,.23,0,.06,.46,.4,[.12,.12,.12]);box(T,x,.66,.2,.05,.5,.04,[.12,.12,.12])}}};
 // anything you can sit on remembers where the seat is
-for(const[k,h,w]of[['chair',.48,0],['arm',.56,0],['sofa',.56,.58],['stool',.55,0],['bed',.58,.5]]){const f=F[k];F[k]=(T,...a)=>{f(T,...a);if(L&&L.seats&&O!==DYN){const q=hypot(...T.u);if(T.u[1]/q>.94&&abs(T.t[1])<.16)L.seats.push({x:T.t[0],z:T.t[2],yaw:atan2(-T.b[0],T.b[2]),h:h*q+T.t[1],w:w*q,bed:k==='bed',q})}}}
+for(const[k,h,w]of[['chair',.48,0],['arm',.56,0],['sofa',.56,.58],['stool',.55,0],['bed',.58,.5]]){const f=F[k];F[k]=(T,...a)=>{f(T,...a);if(L&&L.seats&&O!==DYN){const q=hypot(...T.u);if(q<1.6&&T.u[1]/q>.94&&abs(T.t[1])<.16)L.seats.push({x:T.t[0],z:T.t[2],yaw:atan2(-T.b[0],T.b[2]),h:h*q+T.t[1],w:w*q,bed:k==='bed',q})}}}
 {const f=KT.bench;KT.bench=(T,...a)=>{f(T,...a);if(L.seats)L.seats.push({x:T.t[0],z:T.t[2],yaw:atan2(-T.b[0],T.b[2]),h:.48,w:.5,q:1})}}
 // a boxy old sedan
 function car(T,c=[.46,.5,.52],lit=1){const k=[.05,.05,.055],g=[.1,.13,.15],ch=[.62,.6,.55];rb(T,0,.52,0,1.72,.44,4.4,.09,c,10);rb(T,0,.76,-1.45,1.62,.14,1.4,.05,c,10);rb(T,0,.76,1.62,1.62,.16,1.05,.05,c,10);rb(T,0,1.36,.22,1.34,.07,1.5,.03,c,10);loft(mul(T,xf(0,.8,.2)),[[0,.8,1.12],[.3,.74,.98],[.55,.66,.78]],4,g,10);rb(T,0,1.06,.2,1.42,.5,1.7,.06,g,10);
@@ -129,7 +129,7 @@ let best=null,bd=3.3;const tryBox=(pts,x,z,f)=>{const q=pts.map(pr);if(q.every(p
 if(best)best();return!!best}
 function useDoor(i){const d=L.doors[i],o=d.o?0:1;setDoor(i,o);cast({t:'dr',sd:NET.sd,i,o})}
 /* ---------- moving between floors ---------- */
-let telT=0;function tele(x,z,yaw,fy=0){if(telT>G.t)return;telT=G.t+.6;G.sit=null;G.x=x;G.z=z;G.yaw=G.ty=yaw;G.fy=fy;const f=$('fade');f.style.transition='none';f.style.opacity=1;setTimeout(()=>{f.style.transition='';f.style.opacity=0},130);if(Q.on){Q.x=x;Q.z=z;Q.map=null}}
+let telT=0;function tele(x,z,yaw,fy=0){if(telT>G.t)return;telT=G.t+.6;G.sit=G.deck=G.ride=null;G.x=x;G.z=z;G.yaw=G.ty=yaw;G.fy=fy;const f=$('fade');f.style.transition='none';f.style.opacity=1;setTimeout(()=>{f.style.transition='';f.style.opacity=0},130);if(Q.on){Q.x=x;Q.z=z;Q.map=null}}
 const couOn=(x,z)=>Object.assign(Q,{on:true,odd:0,skin:'cou',x,z,yaw:0,mode:'stroll',fold:1,lamp:0,ph:0,open:0,tilt:0,base:0,step:0,map:null,wave:0,band:0,gun:0,aim:0,fall:0,gait:0});
 function follow2(dt){if(!Q.on)return;const d=stroll(Q,G.x,G.z,G.noise>10?4.2:2.6,dt,1.7);
  // if he is stuck out of sight, he catches up behind you

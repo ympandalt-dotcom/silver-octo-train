@@ -132,7 +132,7 @@ let ls=-9;P.forEach(([x,z,d],i)=>{const nx=P[i+1];if(!nx||L.Fs[z*N+x]===4)return
  if(i-ls<6)return;const t=[nx[0]-x,nx[1]-z];for(const[a,b]of D4){const g=-b*t[0]+a*t[1];if(!g)continue;let q=1;while(q<4&&tile(x+a*q,z+b*q)===0&&H[(z+b*q)*N+x+a*q]>2.5)q++;if(q>3||tile(x+a*q,z+b*q)!==1)continue;const X=x+.5+a*(q-.52),Z=z+.5+b*(q-.52);if(L.brk.some(k=>hyp(k.x-X,k.z-Z)<1.6))continue;sign(xf(X,1.65,Z,atan2(-a,b),0,(R()-.5)*.12),1.05,.27,g>0?'wayL':'wayR',true);ls=i;break}});L.trail=P}
 return true}
 
-function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===18?860000:k&1||k===16?460000:260000);base(k);if(k>3?(build(k),true):k&1?maze(k===3):(store(k===2,ending,pwr),true))break}
+function gen(k,ending,pwr=2){const v=LV[k];for(let q=0;q<40;q++){O=buf(k===18?1000000:k&1||k===16?460000:260000);base(k);if(k>3?(build(k),true):k&1?maze(k===3):(store(k===2,ending,pwr),true))break}
 const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
 const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1,c=W)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,c,m,a,st);
 for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);const j=(z+b)*N+x+a,o=L.W&&L.W[j]&&!L.W[i],tp=o?min(h,L.W[j]):h;if((q===1||h2<h-.01)&&h2<tp)wall(X,Z,a?X:x+1,a?z+1:Z,h2,tp,[-a,0,-b],o?6:L.St[i],0,tp,o?L.hc[j]:L.ic&&L.ic[i]||W)}}

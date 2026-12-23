@@ -35,6 +35,7 @@ else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k=
 else if(m.t==='nm'){NET.names[id]=clean(m.n);whoAll();lobby();snd(nick(id)+' joined')}
 else if(m.t==='up')raise(num(m.id,0,3)|0);
 else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd){setDoor(num(m.i,0,400)|0,m.o?1:0);cast(m,c)}
+else if(m.t==='hm'&&L&&L.k===18&&m.sd===NET.sd){if(m.a)hmMad(id);else hmCalm();cast({t:'hm',a:m.a?1:0,id,sd:NET.sd},c)}
 else if(m.t==='tp'&&L){L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);if(L.tape.length>60)L.tape.shift();cast(m,c)}}
 function raise(id){if(id===NET.id)getUp();else if(NET.host){const c=NET.conns.find(c=>c.pid===id);if(c)put(c,{t:'up'})}else cast({t:'up',id})}
 function getUp(){if(G.down){G.down=0;G.inv=4;cap('Move.',2);snd('someone pulls you up')}}
@@ -52,6 +53,7 @@ else if(m.t==='dark')G.dark=num(m.v,0,4);
 else if(m.t==='die'){if(live()&&!G.down)die('lou')}
 else if(m.t==='up')getUp();
 else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd)setDoor(num(m.i,0,400)|0,m.o?1:0);
+else if(m.t==='hm'&&L&&L.k===18&&m.sd===NET.sd){if(m.a)hmMad(num(m.id,0,3)|0);else hmCalm()}
 else if(m.t==='tp'&&L)L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);
 else if(m.t==='end')end(true);
 else if(m.t==='bye')NET.P.delete(m.id);
