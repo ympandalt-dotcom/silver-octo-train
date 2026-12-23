@@ -76,9 +76,9 @@ car(xf(80.6,8.7,76,.4,.2,PI+.3),[.55,.2,.16],0);car(xf(63.6,1,61.4-3,PI/2+.2,0,.
 F.sofa(xf(78,0,134,PI/2));L.circ.push([78,134,.8]);F.bed(xf(82,-.2,98,.6,.1,.2));L.circ.push([82,98,.9]);F.lamp(xf(77.4,0,133),true);KT.bench(xf(84.7,0,110.3,-PI/2));L.circ.push([84.7,110.3,.5]);KT.fridge(xf(41.6,-.4,74,1,.2,.1));L.circ.push([41.6,74,.5]);
 // him
 {const w=WRONG();F.chair(xf(w.x,0,w.z,0));L.circ.push([w.x,w.z,.32]);L.lights.push([140.5,143,1,2.2,0,0]);for(let i=0;i<14;i++){const a=PI*.05+i*.46,x=w.x+cos(a)*3.2,z=w.z+sin(a)*2.6;if(z<148&&x<145.6&&x>136.4&&z>142.5){stopSign(xf(x,1.9,z,atan2(w.x-x,-(w.z-z))+PI,0,(R()-.5)*.3),1.92,.42);L.circ.push([x,z,.1])}}}
-playBuild(blk,frame);bigBuild(frame);L.houses=1}
+playBuild(blk,frame);bigBuild(frame);moreBuild(blk,frame);L.houses=1}
 
-const TF=[['barn','The barn'],['bank','The bank'],['fou','Fou’s'],['car','A car in the road'],['play','Cou’s Play House'],['him','Him'],['big','The big things'],['stack','The house tower'],['giant','Behind the giant door']];
+const TF=[['barn','The barn'],['bank','The bank'],['fou','Fou’s'],['car','A car in the road'],['play','Cou’s Play House'],['him','Him'],['lh','Lou’s house'],['sc','The school'],['ch','The chapel'],['mo','The motel'],['big','The big things'],['stack','The house tower'],['giant','Behind the giant door']];
 function townStart(){G.fy=0;const m=G.sv4;ST.met=!!(m&&m.met);if(ST.met)couOn(81,148.8);else Q.on=false;E.on=false;G.torch=true;for(const d of L.doors)L.T[d.i]=1;if(G.back18){G.back18=0;G.x=144.9;G.z=82.5;G.yaw=G.ty=PI/2;telT=G.t+.6;if(ST.met){Q.x=146;Q.z=80}}L.goal='Look around the other town';ST.side={};G.deck=G.ride=null;hmStart();try{localStorage.setItem('shift-town',1)}catch{}}
 const found=k=>once('f'+k,()=>{const n=TF.filter(q=>ST.h['f'+q[0]]).length;L.goal=n<TF.length?'Found '+n+' of '+TF.length+' places':'You have seen all of it. Go back up';goal()});
 function townTick(dt){doorTick(dt);G.fy=0;follow2(dt);const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
@@ -88,7 +88,7 @@ if(x>108&&x<142&&z>4&&z<21){found('bank');say('bk','They saved cushions. Respect
 if(x>12&&x<44&&z>126&&z<150){found('fou');say('fo','Fou’s. It’s never this quiet.','Toys everywhere. Nobody to play with them.')}
 if(hypot(x-L.car[0],z-L.car[1])<5){found('car');say('cr','You can’t park there.','It is halfway through the road. The lights still work.')}
 if(hypot(x-140.5,z-144.4)<6)say('ec','They’re all looking at a chair.','Every sign is turned toward one empty chair.');
-playTick(dt);if(G.ride||G.deck)return;
+moreTick(x,z,say);playTick(dt);if(G.ride||G.deck)return;
 for(let n=0;n<20;n++){const[u,v]=hloc(n,x,z);if(u<0||u>10||v<0||v>9)continue;say('hs','Someone put the couch in the wall.','The furniture did not land right.');if(u>=8&&v>=4){const p=clamp((v-4.15)/3.4);G.fy=2.6*p;if(p>.93){const w=n<10,q=70+3*(n%10)+.5;tele(w?104.5:110.5,q,w?PI/2:-PI/2);return}}}
 if(z>69&&z<100&&x>100&&x<115){say('up','They all go to the same upstairs.','Every house has the same upstairs.');const w=x<105,e=w?104.05-x:x-110.95;if(e>0){const p=clamp(e/2.6);G.fy=-2.3*p;if(p>.9){const n=(w?0:10)+clamp(floor((z-70)/3),0,9),[a,b]=hp(n,8.5,6.9);tele(a,b,dy(n,'f'));return}}}
 // the doors in the road

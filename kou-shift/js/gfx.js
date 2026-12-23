@@ -37,7 +37,7 @@ if(m<.5){H=M.y;float s=M.z;
  else if(s<3.5){vec2 q=vec2(uv.x+uv.y,uv.x-uv.y)*3.2,f=abs(fract(q)-.5);float e=min(.5-f.x,.5-f.y),pf=smoothstep(0.,.3,e);float g=texture(tC,uv*.9).g;a=mix(vec3(.72,.4,.5),vec3(.98,.74,.8),pf)*(.72+.35*g);float bt=smoothstep(.075,.05,length(fract(q+.5)-.5));a=mix(a,vec3(.98,.93,.88),bt);ht=pf*1.4+bt*.6;bk=.05;}
  else if(s>7.5){float g=texture(tC,uv*.5).g;vec3 e=eye-P;a=mix(vec3(.3,.2,.2),vec3(.22,.15,.19),fb(uv*.6))*(.55+.7*g);vec4 q=eyes(uv*.62+vec2(0.,.2),a,.62,vec2(abs(n.x)>.5?e.z:e.x,e.y)/D);vec4 r=eyes(uv*1.9+3.,q.rgb,.3*(1.-q.a),vec2(abs(n.x)>.5?e.z:e.x,e.y)/D);a=r.rgb;em=(q.a+r.a)*(.1+1.3*(1.-pw));ht=g*.5+fb(uv*3.);bk=.04;}
  else if(s>6.5){float g=texture(tC,uv*.7).g;a=C*(.84+.2*g);vec2 q=vec2(uv.x*3.2,uv.y*3.2);q.y+=.5*floor(mod(q.x,2.));vec2 f=fract(q)-.5;float fl=smoothstep(.2,.14,length(f*vec2(1.,1.25))+.05*sin(atan(f.y,f.x)*5.));a=mix(a,a*vec3(1.16,.86,.78),fl*.55);a*=1.-.34*smoothstep(.5,.9,st);if(uv.y<.13)a=vec3(.78,.74,.62)*(uv.y>.115?.6:1.);ht=g*.4;bk=.014;}
- else if(s>5.5){float y=fract(uv.y*5.),g=vn(vec2(uv.x*5.,uv.y*70.));a=C*(.8+.2*g)*mix(.55,1.,smoothstep(0.,.14,y));a*=1.-.35*smoothstep(.45,.9,st)-.25*smoothstep(.7,0.,uv.y);ht=y*.9+g*.2;bk=.03;}
+ else if(s>5.5){float y=fract(uv.y*5.),g=vn(vec2(uv.x*5.,uv.y*70.));a=C*(.92+.1*g)*mix(.74,1.,smoothstep(0.,.14,y));a*=1.-.16*smoothstep(.45,.9,st)-.1*smoothstep(.7,0.,uv.y);ht=y*.9+g*.2;bk=.03;}
  else if(s>4.5){o=vec4(sky(normalize(P-eye)),1.);return;}
  else{float g=texture(tC,uv*.6).g;vec2 q=uv*2.2;q.x+=.5*floor(mod(q.y,2.));vec2 p=(fract(q)-.5)*vec2(1.,1.05)+vec2(0.,.05);float hr=length(vec2(p.x,p.y-.55*sqrt(abs(p.x)+.001)+.07));float dt=smoothstep(.2,.17,hr);float sc=.98+.07*abs(sin(uv.x*9.4248));a=uv.y<sc?mix(vec3(.98,.9,.88),vec3(.97,.72,.78),step(.5,fract(uv.x*2.))):uv.y<sc+.05?vec3(.86,.34,.46):mix(vec3(.99,.84,.85),vec3(.95,.6,.7),dt*.75);a*=.84+.22*g;a*=1.-.2*smoothstep(.55,.9,st);if(uv.y<.12)a=vec3(.95,.88,.86)*(uv.y>.108?.5:1.);ht=g*.3;bk=.015;}
 }else if(m<1.5){float s=M.y;
@@ -47,7 +47,7 @@ if(m<.5){H=M.y;float s=M.z;
  else if(s<2.5){float g=texture(tC,P.xz*.4).g;a=vec3(.42,.43,.44)*(.6+.5*g)*(.7+.45*fb(P.xz*.8));ht=g;bk=.02;gl=.1;}
  else if(s<3.5){float g=texture(tC,P.xz*.9).g;a=mix(vec3(.7,.24,.38),vec3(.78,.32,.45),step(.5,vn(floor(P.xz*7.)*1.7)))*(.55+.6*g);ht=g*1.4;bk=.03;}
  else if(s>6.5){vec2 q=P.xz*3.,e=min(fract(q),1.-fract(q))/3.;float j=smoothstep(.003,.012,min(e.x,e.y)),k=h21(floor(q)),w=smoothstep(.5,.72,fb(P.xz*.5));a=mix(vec3(.97,.88,.89),vec3(.93,.74,.8),step(.8,k))*(.9+.1*k)*mix(1.,.8,w);a=mix(vec3(.68,.5,.55),a,j);ht=j*.4;bk=.01;gl=.35+w*.9;spw=70.;}
- else if(s>5.5){float g=texture(tC,P.xz*1.1).g,q=fb(P.xz*.7),r=vn(P.xz*vec2(38.,31.));a=mix(vec3(.27,.36,.17),vec3(.42,.44,.24),q)*(.45+.55*g+.35*r);ht=r*1.2+g;bk=.05;}
+ else if(s>5.5){float g=texture(tC,P.xz*1.1).g,q=fb(P.xz*.7),r=vn(P.xz*vec2(38.,31.));a=mix(vec3(.6,.82,.72),vec3(.93,.78,.83),smoothstep(.35,.7,q))*(.5+.45*g+.3*r);ht=r*1.2+g;bk=.05;}
  else if(s>4.5){vec2 q=P.xz,i=floor(q),f=fract(q);float k=mod(i.x+i.y*2.,4.);a=k<.5?vec3(.97,.66,.74):k<1.5?vec3(.99,.9,.84):k<2.5?vec3(.86,.78,.95):vec3(.8,.93,.88);float e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))+.018*sin((q.x+q.y)*25.);a*=mix(.5,1.,smoothstep(.0,.025,e));float g=texture(tC,P.xz*2.).g;a*=.75+.35*g;ht=g*.4;bk=.015;gl=.15;}
  else{float g=texture(tC,P.xz*1.3).g;a=vec3(.36,.31,.33)*(.45+.95*g);ht=g*2.;bk=.04;gl=smoothstep(.55,.75,fb(P.xz*.4))*.8;spw=60.;}
 }else if(m<2.5){float s=M.y;
@@ -164,6 +164,8 @@ put('arR',512,1680,512,220,'#fff1ec','#d6406a',['Kou’s →','Dream Beds'],'900
 put('couR',512,1920,512,128,'#5fa98e','#fff6ef',['Staff nap room'],'900 58px '+RF,'#fff6ef');
 put('food',1024,1160,512,170,'#d6406a','#fff1ec',['Food ahead'],'900 74px '+RF,'#fff1ec');
 put('wet',1536,1160,512,170,'#8fd3dc','#7c2540',['No cats in pool'],'900 58px '+RF,'#7c2540');
+put('town',1536,1340,512,130,'#d6406a','#fff1ec',['Kou Town'],'900 76px '+RF,'#fff1ec');
+['kine','kouk','ksch'].forEach((k,i)=>put(k,1024+i*341,1920,340,126,['#4a1529','#fff1ec','#fff1ec'][i],['#ffd9e2','#d6406a','#7c2540'][i],[['Kounema'],['Koukery'],['Kou School']][i],'900 54px '+RF));
 put('park',1024,1340,512,130,'#fff1ec','#7c2540',['Kou parking'],'900 70px '+RF,'#7c2540');
 // the menu board, with the food painted on
 {const X=1024,Y=1480,w=1024,h=440;x.fillStyle='#4a1529';x.fillRect(X,Y,w,h);['Kouburger','Kou fries','Kater'].forEach((n,i)=>{const a=X+30+i*328;x.fillStyle='#fff1ec';x.fillRect(a,Y+28,308,h-56);x.fillStyle='#d6406a';x.textAlign='center';x.textBaseline='middle';x.font='900 52px '+RF;x.fillText(n,a+154,Y+340);x.font='900 34px '+RF;x.fillText(['5 naps','3 naps','free'][i],a+154,Y+390-4);const cx=a+154,cy=Y+185;
