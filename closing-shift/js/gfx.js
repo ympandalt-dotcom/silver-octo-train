@@ -11,7 +11,7 @@ layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec
 uniform vec3 eye,cR,cU,cF;uniform vec2 pr;out vec3 P,N,C,M;
 void main(){P=p;N=n;C=c;M=m;vec3 d=p-eye;float w=dot(d,cF);gl_Position=vec4(dot(d,cR)*pr.x,dot(d,cU)*pr.y,w*${ZA}-${ZB},w);}`;
 const SF=`#version 300 es
-precision mediump float;in vec3 M;void main(){if(M.x>3.5&&M.x<4.5)discard;}`;
+precision mediump float;in vec3 M;void main(){if(M.x>3.5&&M.x<4.5||M.x>15.5)discard;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 P,N,C,M;out vec4 o;
 uniform vec3 eye,tint,lampP,lampC,tp,tR,tU,tF;uniform float siz,t,pw0,flk,torch,lampI,here,rip,shOn,stripH,expo,sun,fk;
@@ -63,6 +63,9 @@ else if(m<5.5){vec2 q=uv-vec2(M.y,1.25);float d=length(q*vec2(1.,.75)),g=texture
 else if(m<6.5){vec2 u=M.yz;float v=abs(fb(u*vec2(9.,7.)+1.5*fb(u*5.+t*.05))-.5),k=smoothstep(.055,.0,v);float b=fb(u*vec2(16.,12.)+4.);a=mix(a,vec3(.38,.05,.12),k*.75);a=mix(a,a*vec3(1.05,.72,.66),smoothstep(.45,.7,b));a*=.75+.5*b;ht=b+k*.4;bk=.03;gl=1.5;spw=46.;}
 else if(m<7.5){vec4 s=texture(tS,M.yz);a=s.rgb;if(C.x>1.5){o=vec4(s.rgb*C.x*.62*pw,1.);return;}gl=.12;}
 else if(m<8.5){float g=vn(M.yz*70.)*.5+.5*vn(M.yz*23.);a*=.7+.42*g;a*=.85+.25*fb(M.yz*4.);ht=g;bk=.012;}
+else if(m>15.5){vec2 q=M.yz*7.,e=abs(fract(q)-.5);float w=fwidth(q.x)+fwidth(q.y),l=max(smoothstep(.41-w*.5,.43,e.x),smoothstep(.41-w*.5,.43,e.y));if(l<.35)discard;a*=.8+.3*vn(q*6.);ht=0.;bk=0.;}
+else if(m>14.5){vec2 q=P.xz*4.6;float bd=9.;vec2 bi=vec2(0.),bo=vec2(0.);for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 c=floor(q)+vec2(i,j),o=c+.5+(vec2(h21(c+.3),h21(c*1.7+4.))-.5)*.55;float d=length(q-o)-(h21(c+9.)-.5)*.1;if(d<bd){bd=d;bi=c;bo=q-o;}}float k=h21(bi*1.31+2.);a=k<.17?vec3(.95,.32,.36):k<.34?vec3(.25,.62,.92):k<.51?vec3(1.,.78,.2):k<.68?vec3(.4,.8,.42):k<.84?vec3(1.,.55,.2):vec3(.68,.45,.88);float z=sqrt(max(0.,.36-bd*bd))/.6;n=normalize(vec3(bo.x*1.5,.35+z,bo.y*1.5));a*=mix(.28,1.05,z)+.35*smoothstep(.93,1.,dot(n,normalize(vec3(-.35,1.,-.3))));bk=0.;gl=.12;}
+else if(m>13.5){vec2 q=P.xz;float w=fb(q*1.3+t*.16)+.6*fb(q*2.7-t*.21);vec2 r=q+vec2(fb(q*1.7+t*.3),fb(q*1.7+9.-t*.27))*.5;vec2 e=min(fract(r*2.),1.-fract(r*2.));float j=smoothstep(.02,.09,min(e.x,e.y)),ca=pow(1.-abs(fb(q*1.9+t*.25)*2.-1.),7.);a=mix(vec3(.3,.62,.68),vec3(.42,.74,.78),j)*(.8+.2*fb(q*.3))+ca*.3;ht=w;bk=.14;em=.04+ca*.1;gl=1.7;spw=80.;}
 else if(m>12.5){vec3 dx=dFdx(P),dy=dFdy(P),e=(eye-P)/D;vec2 q=M.yz*vec2(13.,8.),ux=dFdx(M.yz),uy=dFdy(M.yz);float dt0=ux.x*uy.y-ux.y*uy.x;vec3 T=normalize((dx*uy.y-dy*ux.y)*sign(dt0)+1e-6),B=normalize((dy*ux.x-dx*uy.x)*sign(dt0)+1e-6);vec2 lk=vec2(dot(e,T),dot(e,B));float b=fb(q*1.5+4.);vec4 r=eyes(q,a*(.5+.7*b),.93,lk);r=mix(eyes(q*2.3+7.,r.rgb,.55,lk),r,step(.5,r.a));a=r.rgb;em=r.a*(.12+.9*(1.-pw));ht=b*.8+r.a*.8;bk=.02;gl=1.6;spw=50.;}
 else if(m>11.5){vec2 q=M.yz-.5;float r=dot(q,q);q*=1.+r*.12;vec2 e=smoothstep(vec2(.5),vec2(.47),abs(q));vec3 c=texture(tV,q+.5).rgb;c*=(.88+.12*sin(q.y*620.))*(1.-r*.55)*(.96+.04*sin(t*50.))*e.x*e.y;float bar=smoothstep(.09,0.,abs(fract(q.y+t*.12)-.5));o=vec4(c*(1.+.14*bar)+.012,1.);return;}
 else if(m>10.5){vec2 q=M.yz*vec2(150.,190.);float g=vn(q)*.5+.5*vn(q.yx*.5+3.);a*=.82+.2*g;a*=.86+.24*fb(M.yz*vec2(5.,9.));ht=g*.35+fb(M.yz*vec2(4.,11.))*1.4;bk=.006;}
@@ -92,19 +95,21 @@ if(rip>0.)li*=1.+rip*sin(D*4.-t*14.);
 vec3 col=a*mix(tint,vec3(1.),.25)*li+sp+a*em;
 float fg=1.-exp(-D*(mix(.017,.03,1.-pw)+fk));
 col=mix(col,tint*tint*vec3(.32,.26,.13)*mix(.03,1.,here*pw),fg*(1.-sun));if(sun>.5)col=mix(col,vec3(.42,.48,.5),(1.-exp(-D*.008))*.7);
-col*=1.25*expo;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.);}`;
+col*=1.25*expo;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.-step(.85,n.y)*clamp(gl*.55,0.,.9)*(1.-smoothstep(18.,34.,D)));}`;
 const PV=`#version 300 es
 out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(u*2.-1.,0.,1.);}`;
 // grade: contact shadows, glow, colour
 const PF=`#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform highp sampler2D z;uniform float t,red,ao;uniform vec2 pr,rs;
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform highp sampler2D z;uniform float t,red,ao,rf;uniform vec3 up;uniform vec2 pr,rs;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.3);return fract((p.x+p.y)*p.x*7.7);}
 vec3 pos(vec2 q){float w=${ZB}/(${ZA}-(texture(z,q).r*2.-1.));return vec3((q*2.-1.)/pr*w,w);}
 void main(){vec3 a=textureLod(s,u,0.).rgb;
 if(ao>.5){vec3 p=pos(u);if(p.z<26.){vec2 e=1./rs;vec3 l=p-pos(u-vec2(e.x,0)),r=pos(u+vec2(e.x,0))-p,d=p-pos(u-vec2(0,e.y)),q=pos(u+vec2(0,e.y))-p;vec3 dx=abs(l.z)<abs(r.z)?l:r,dy=abs(d.z)<abs(q.z)?d:q,n=normalize(cross(dy,dx));if(dot(n,p)>0.)n=-n;
  float k=0.,an=h(gl_FragCoord.xy)*6.28;for(int i=0;i<12;i++){float f=(float(i)+.5)/12.,g=an+float(i)*2.4;vec2 c=vec2(cos(g),sin(g))*pr*sqrt(f)*.42/p.z*.5;vec3 v=pos(u+c)-p;k+=max(0.,dot(v,n)-.012*p.z)/(dot(v,v)+.012)*step(length(v),.8);}
  a*=mix(1.,clamp(1.-k*.05,.25,1.),1.-smoothstep(.75,1.,dot(a,vec3(.33))));}}
-vec3 b=textureLod(s,u,3.).rgb*.35+textureLod(s,u,4.5).rgb*.35+textureLod(s,u,6.).rgb*.3;a+=b*b*b*.34;
+// floors that shine show what is standing on them
+float gs=1.-textureLod(s,u,0.).a;if(rf>.5&&gs>.03){vec3 p=pos(u),v=normalize(p),r=reflect(v,up);float fr=pow(1.-max(0.,dot(-v,up)),2.5),st=.12,hit=0.;vec3 q=p+up*.02,c=vec3(0);float jt=h(gl_FragCoord.xy+t);q+=r*st*jt;for(int i=0;i<22;i++){q+=r*st;st*=1.17;if(q.z<.1)break;vec2 w=q.xy/q.z*pr*.5+.5;if(w.x<0.||w.x>1.||w.y<0.||w.y>1.)break;float z0=pos(w).z,dz=q.z-z0;if(dz>.0&&dz<st*1.6+.25){vec2 e=min(w,1.-w);hit=smoothstep(0.,.12,min(e.x,e.y+.04));c=textureLod(s,w,1.6).rgb;break;}}a=mix(a,c*1.02+a*.12,hit*gs*(.16+.78*fr));}
+vec3 b=textureLod(s,u,3.).rgb*.35+textureLod(s,u,4.5).rgb*.35+textureLod(s,u,6.).rgb*.3;a+=b*b*b*.46;
 a=mix(a,a*a*(3.-2.*a),.3);a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.7);a=mix(a,a*vec3(1.3,.15,.1),red);o=vec4(a,1.);}`;
 // tape: soft luma, smeared colour, tracking noise, dropouts
 const PT=`#version 300 es
@@ -147,6 +152,8 @@ put('stock',0,768,512,128,'#3b3b38','#e6e2d2',['STOCKROOM'],'900 62px "Arial Bla
 put('wayR',0,1024,1024,256,'#c9b98a','#9c1f17',['SHOP >>>'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');put('wayL',0,1280,1024,256,'#c9b98a','#9c1f17',['<<< SHOP'],'900 150px "Arial Black",Impact,sans-serif','#9c1f17');
 put('kid',0,1536,1024,256,'#ffe9a8','#2f7fb8',['FOU KIDS'],'900 150px "Arial Black",Impact,sans-serif','#e8606a');put('bomb',1024,0,512,192,'#0a0503','#ff3b2a',['BOMB'],'900 130px "Arial Black",Impact,sans-serif');put('pol',1536,0,512,128,'#141d33','#f2f2ee',['POLICE'],'900 104px "Arial Black",Impact,sans-serif');put('one',1024,192,1024,256,'#0d3a5a','#e8f6ff',['FITS ONE'],'900 150px "Arial Black",Impact,sans-serif','#e8f6ff');put('miss',1024,448,512,512,'#efe9d8','#8c1512',['MISSING','SINCE 1990'],'900 76px "Arial Black",Impact,sans-serif','#8c1512');
 put('go',1024,1920,512,128,'#0f6b29','#f4f1e8',['GO'],'900 118px "Arial Black",Impact,sans-serif');put('lost',1536,1920,512,128,'#1a1014','#e9c9a0',['THE LOST TIME'],'900 58px "Arial Black",Impact,sans-serif','#7a1c1c');put('cou',1024,1728,1024,192,'#1f7a6c','#ffe9b0',['COU’S PLAY HOUSE'],'900 92px "Comic Sans MS","Marker Felt","Arial Black",cursive','#ffe9b0');put('bank',1536,1088,512,128,'#24302a','#e9d9a0',['BANK OF NOBODY'],'900 52px "Arial Black",Impact,sans-serif','#e9d9a0');for(let i=1;i<8;i++)put('n'+i,1024+(i-1)*128,960,128,128,'#1c1a16','#e6d7a4',[''+i],'900 96px "Arial Black",Impact,sans-serif');put('lane',1024,1088,512,128,'#1d5a3a','#f3efe0',['LOST LANE'],'900 78px "Arial Black",Impact,sans-serif','#f3efe0');put('note',1024,1216,1024,512,'#d9caa0','#2a1710',['WE MOVED UPSTAIRS','SO HE STOPS KNOCKING'],'700 78px "Comic Sans MS","Marker Felt",cursive');
+{const c=document.createElement('canvas');c.width=510;c.height=508;c.getContext('2d').drawImage(x.canvas,1026,1218,1020,508,0,0,510,508);x.drawImage(c,1026,1218);SG.note=[1027/2048,1219/2048,1534/2048,1725/2048]}
+{const Z=[['mall','LOST LANE MALL'],['hosp','HOSPITAL'],['hotel','THE HOTEL'],['libr','LIBRARY'],['swim','SWIMMING BATHS'],['train','STATION'],['super','SUPERMARKET'],['muse','MUSEUM'],['arca','ARCADE'],['offi','OFFICES'],['far','THE FAR SIDE'],['bigp','BIGGER PLAY'],['base','PLAY BASEMENT'],['f2','FLOOR 2'],['f3','FLOOR 3'],['f1','FLOOR 1']];Z.forEach(([k,t],i)=>{const y=1217+(i%8)*64,X=1538+(i>>3)*255;x.fillStyle=['#14354a','#7a1d18','#3b1f4a','#2c4a3a'][i%4];x.fillRect(X,y,253,62);x.fillStyle='#fbf0cf';x.textAlign='center';x.textBaseline='middle';x.font='900 '+(t.length>12?27:33)+'px "Arial Black",Impact,sans-serif';x.fillText(t,X+126,y+33,238);SG[k]=[(X+1)/2048,(y+1)/2048,(X+252)/2048,(y+61)/2048]})}
 for(const[k,y,bg,fg,t,f]of[['louse',450,'#9c1f17','#f3ead0','LOU’S HOUSE',66],['school',576,'#2c4a3a','#f1e6c4','LOST LANE SCHOOL',48],['motel',702,'#1d5a66','#ffe9a8','MOTEL  NO VACANCY',46],['gasst',828,'#f1e6c4','#9c1f17','GAS',96]])put(k,1536,y,512,124,bg,fg,[t],'900 '+f+'px "Arial Black",Impact,sans-serif');
 put('stop',0,1920,512,128,'#9e0d0d','#f4f1e8',['STOP'],'900 118px "Arial Black",Impact,sans-serif');
 put('nap',0,1792,1024,128,'#4fa9c9','#fff6d8',['FOU SAYS: NAP TIME!'],'900 74px "Arial Black",Impact,sans-serif');

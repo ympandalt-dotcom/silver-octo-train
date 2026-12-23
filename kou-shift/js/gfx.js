@@ -92,18 +92,20 @@ if(rip>0.)li*=1.+rip*sin(D*4.-t*14.);
 vec3 col=a*mix(tint,vec3(1.),.25)*li+sp+a*em;
 float fg=1.-exp(-D*(mix(.017,.03,1.-pw)+fk));
 col=mix(col,tint*tint*vec3(.34,.2,.24)*mix(.03,1.,here*pw),fg*(1.-sun));if(sun>.5)col=mix(col,vec3(.42,.48,.5),(1.-exp(-D*.008))*.7);
-col*=1.25*expo;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.);}`;
+col*=1.25*expo;col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);o=vec4(pow(clamp(col,0.,1.),vec3(.4545)),1.-step(.85,n.y)*clamp(gl*.55,0.,.9)*(1.-smoothstep(18.,34.,D)));}`;
 const PV=`#version 300 es
 out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.;gl_Position=vec4(u*2.-1.,0.,1.);}`;
 // grade: contact shadows, glow, colour
 const PF=`#version 300 es
-precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform highp sampler2D z;uniform float t,red,ao;uniform vec2 pr,rs;
+precision highp float;in vec2 u;out vec4 o;uniform sampler2D s;uniform highp sampler2D z;uniform float t,red,ao,rf;uniform vec3 up;uniform vec2 pr,rs;
 float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.3);return fract((p.x+p.y)*p.x*7.7);}
 vec3 pos(vec2 q){float w=${ZB}/(${ZA}-(texture(z,q).r*2.-1.));return vec3((q*2.-1.)/pr*w,w);}
 void main(){vec3 a=textureLod(s,u,0.).rgb;
 if(ao>.5){vec3 p=pos(u);if(p.z<26.){vec2 e=1./rs;vec3 l=p-pos(u-vec2(e.x,0)),r=pos(u+vec2(e.x,0))-p,d=p-pos(u-vec2(0,e.y)),q=pos(u+vec2(0,e.y))-p;vec3 dx=abs(l.z)<abs(r.z)?l:r,dy=abs(d.z)<abs(q.z)?d:q,n=normalize(cross(dy,dx));if(dot(n,p)>0.)n=-n;
  float k=0.,an=h(gl_FragCoord.xy)*6.28;for(int i=0;i<12;i++){float f=(float(i)+.5)/12.,g=an+float(i)*2.4;vec2 c=vec2(cos(g),sin(g))*pr*sqrt(f)*.42/p.z*.5;vec3 v=pos(u+c)-p;k+=max(0.,dot(v,n)-.012*p.z)/(dot(v,v)+.012)*step(length(v),.8);}
  a*=mix(1.,clamp(1.-k*.05,.25,1.),1.-smoothstep(.75,1.,dot(a,vec3(.33))));}}
+// floors that shine show what is standing on them
+float gs=1.-textureLod(s,u,0.).a;if(rf>.5&&gs>.03){vec3 p=pos(u),v=normalize(p),r=reflect(v,up);float fr=pow(1.-max(0.,dot(-v,up)),2.5),st=.12,hit=0.;vec3 q=p+up*.02,c=vec3(0);float jt=h(gl_FragCoord.xy+t);q+=r*st*jt;for(int i=0;i<22;i++){q+=r*st;st*=1.17;if(q.z<.1)break;vec2 w=q.xy/q.z*pr*.5+.5;if(w.x<0.||w.x>1.||w.y<0.||w.y>1.)break;float z0=pos(w).z,dz=q.z-z0;if(dz>.0&&dz<st*1.6+.25){vec2 e=min(w,1.-w);hit=smoothstep(0.,.12,min(e.x,e.y+.04));c=textureLod(s,w,1.6).rgb;break;}}a=mix(a,c*1.02+a*.12,hit*gs*(.16+.78*fr));}
 vec3 b=textureLod(s,u,3.).rgb*.35+textureLod(s,u,4.5).rgb*.35+textureLod(s,u,6.).rgb*.3;a+=b*b*b*.34;
 a=mix(a,a*a*(3.-2.*a),.3);a=mix(vec3(dot(a,vec3(.3,.6,.1))),a,.86);a=mix(a,a*vec3(1.3,.15,.1),red);o=vec4(a,1.);}`;
 // tape: soft luma, smeared colour, tracking noise, dropouts

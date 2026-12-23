@@ -137,7 +137,7 @@ else{const w=h.st===1?hmWho(h.tg):null;h.t+=dt;h.odd=1;
   if(h.t>.9){const sp=3.7;stroll(h,w.x,w.z,sp,dt,.2);h.gait=1;if(floor(h.ph)!==h.step){h.step=floor(h.ph);S0.thump(h.x,h.z,.8)}if(w===G&&!G.deck&&!G.ride&&hypot(h.x-G.x,h.z-G.z)<1){// he does not hurt you. he puts you outside
     cast({t:'hm',a:0,sd:NET.sd});hmCalm();S0.thump(G.x,G.z,2);G.st=opt.f?.2:.9;tele(L.kick[0],L.kick[1],PI);wait(.25,()=>{S0.thump(51,45,1.6);cap0(ST.met?'"He picked us up. He just... carried us out."':'He carried you out and put you down. Gently, almost.',4)})}}}
  else{h.reach=max(0,(h.reach||0)-dt*2);h.open=max(0,h.open-dt*2);h.tilt=.16;const e=stroll(h,L.home[0],L.home[1],2.2,dt,.35);if(e<.5||h.t>40){h.st=0;h.t=0;h.x=L.home[0];h.z=L.home[1];h.yaw=L.home[2];h.gait=0;h.lk=0}}}}
-function playTick(dt){{const q=inR(L.play)?.004:inR(L.big)||inR(L.stack)?.014:inR(L.giant)||x0f(G.x,G.z)?.004:z0f(G.x,G.z)?.02:.042;L.fog+=(q-L.fog)*min(1,dt*1.5)}const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
+function playTick(dt){{const q=G.x>157?.006:inR(L.play)?.004:inR(L.big)||inR(L.stack)?.014:inR(L.giant)||x0f(G.x,G.z)?.004:z0f(G.x,G.z)?.02:.042;L.fog+=(q-L.fog)*min(1,dt*1.5)}const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
 G.dl=dt;stackTick();
 if(G.ride)rideTick(dt);else if(G.deck)onDeck();
 hmTick(dt);
