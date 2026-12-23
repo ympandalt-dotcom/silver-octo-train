@@ -2,7 +2,7 @@
 const PNK=[.98,.63,.74],PK2=[1,.82,.87],PDK=[.86,.36,.5],CRM=[.99,.93,.9],BOW=[.78,.12,.26],INK=[.07,.02,.04];
 const ST=(T,q)=>({r:shade(T.r,q),u:shade(T.u,q),b:shade(T.b,q),t:T.t});
 // a flat heart with thickness, facing -z
-function heart(T,s,d,c,m=8){const p=[];for(let i=0;i<22;i++){const t=i/22*2*PI;p.push([16*sin(t)**3/17*s,(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/17*s])}for(let i=0;i<22;i++){const a=p[i],b=p[(i+1)%22];for(const z of[-1,1])quad([ap(T,0,-.1*s,z*d/2*1.5),ap(T,a[0],a[1],z*d/2),ap(T,b[0],b[1],z*d/2),ap(T,0,-.1*s,z*d/2*1.5)],dr(T,0,0,z),c,m,.3+a[0]/s*.3,.5+a[1]/s*.3);const n=nm(dr(T,b[1]-a[1],a[0]-b[0],0)),q=[ap(T,a[0],a[1],-d/2),ap(T,b[0],b[1],-d/2),ap(T,b[0],b[1],d/2),ap(T,a[0],a[1],d/2)],o=n.map(v=>-v);quad(q,o,c,m,.5,.5)}}
+function heart(T,s,d,c,m=8){const p=[],hn=LO&&s<.12?12:22;for(let i=0;i<hn;i++){const t=i/hn*2*PI;p.push([16*sin(t)**3/17*s,(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/17*s])}for(let i=0;i<hn;i++){const a=p[i],b=p[(i+1)%hn];for(const z of[-1,1])quad([ap(T,0,-.1*s,z*d/2*1.5),ap(T,a[0],a[1],z*d/2),ap(T,b[0],b[1],z*d/2),ap(T,0,-.1*s,z*d/2*1.5)],dr(T,0,0,z),c,m,.3+a[0]/s*.3,.5+a[1]/s*.3);const n=nm(dr(T,b[1]-a[1],a[0]-b[0],0)),q=[ap(T,a[0],a[1],-d/2),ap(T,b[0],b[1],-d/2),ap(T,b[0],b[1],d/2),ap(T,a[0],a[1],d/2)],o=n.map(v=>-v);quad(q,o,c,m,.5,.5)}}
 function bow(T,s,c=BOW){for(const q of[-1,1]){const W=mul(T,xf(q*.5*s,0,0,q*.12,0,q*.14));ell(W,0,0,0,.44*s,.3*s,.15*s,c,8,14,9);ell(W,-q*.1*s,0,-.05*s,.2*s,.1*s,.13*s,shade(c,.7),8,8,6);for(const[x,y]of[[.12,.1],[-.1,-.13],[.2,-.08],[-.02,.17]])ell(W,x*s*q,y*s,-.125*s,.036*s,.036*s,.035*s,CRM,8,6,4)}ell(T,0,0,-.04*s,.16*s,.19*s,.16*s,shade(c,.86),8,12,8)}
 // k.mode: stand, run, sleep, die.  k.op mouth 0..1, k.hy head turn, k.ph stride
 function kou(k){const die=k.mode==='die',run=k.mode==='run',sl=k.mode==='sleep',g=k.big||1,T0=xf(k.x,(k.base||0),k.z,k.yaw),T=ST(T0,g),P=(x,y,z)=>ap(T,x,y,z),ph=(k.ph||0)*2*PI,op=k.op||0,dk=k.dk||0,C=shade(PNK,1-dk*.45),C2=shade(PK2,1-dk*.45);let hd;
@@ -24,7 +24,7 @@ else{const m=[];for(let i=-6;i<7;i++){const a=PI*1.5+i*.062,y=cy+.015+.05*(i/6)*
 for(const s of[-1,1]){// round ears, wide apart
  const E1=mul(H,xf(.34*s,.35,.02,0,0,-.5*s));hose([ap(E1,0,-.08,0),ap(E1,0,.1,0),ap(E1,.02*s,.25,0),ap(E1,.03*s,.34,0)],[.2,.17,.1,.02],12,C,8);ell(E1,.01*s,.09,-.105,.09,.15,.06,PDK,8,10,7);
  if(sl&&!(k.wk>0)){hose([-3,-2,-1,0,1,2,3].map(i=>ap(H,s*.23+i*.03,.03-.028*(1-(i/3)**2),-.425+abs(s*.23+i*.03)*.08)),[.004,.01,.011,.011,.011,.01,.004],5,INK,8)}
- else{const e=k.wk||1,wd=die||run?1.12:1;ell(H,s*.225,.045,-.4,.078*wd,.108*wd*e,.05,INK,3,14,9);ell(H,s*.225-.024,.085,-.446,.022,.028*e,.012,[1,1,1],4,8,5);if(run||die)ell(H,s*.225+.012,.02,-.449,.012,.012,.008,[1,.3,.45],4,6,4)}
+ else{const e=k.wk||1,wd=die||run?1.12:1;ell(H,s*.225,.045,-.4,.078*wd,.108*wd*e,.05,k.mad?[1,.12,.2]:INK,k.mad?4:3,14,9);if(k.mad){ell(H,s*.225,.04,-.44,.02,.085,.014,INK,3,8,7);limb(ap(H,s*.1,.13,-.46),ap(H,s*.35,.22,-.37),.034,INK)}ell(H,s*.225-.024,.085,-.446,.022,.028*e,.012,[1,1,1],4,8,5);if(run||die)ell(H,s*.225+.012,.02,-.449,.012,.012,.008,[1,.3,.45],4,6,4)}
  ell(H,s*.36,-.085,-.315,.085,.055,.05,[.97,.42,.55],8,10,6);for(const i of[0,1])limb(ap(H,s*.3,-.05-i*.05,-.39),ap(H,s*.66,-.01-i*.1,-.34),.007,CRM);
  for(let i=0;i<4;i++)limb(ap(H,s*(.41+i*.015),.2-i*.045,-.262+i*.012),ap(H,s*(.45+i*.015),.225-i*.045,-.235+i*.012),.006,[.6,.2,.32])}
 ell(H,0,-.02,-.462,.036,.026,.026,[.7,.2,.33],8,10,6);

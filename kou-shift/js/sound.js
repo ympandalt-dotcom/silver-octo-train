@@ -47,4 +47,7 @@ hiss:A3((o,g)=>{nz(o,g,3800,.7,1.9,'highpass',.8,0,5200);nz(o,g,1500,.55,1.1,'ba
 beep(){if(ac)tn(mas,1,1480,.09,.22,'square')},
 boom(){if(ac){nz(mas,1,900,3.4,4,'lowpass',.7,0,50);tn(mas,1,70,3,2.4,'sine',0,22);nz(mas,1,2600,.5,2,'bandpass',.6);tn(mas,1,2900,4,.07,'sine',.2)}},
 scrape(){if(ac){nz(mas,1,340,.6,.5,'bandpass',1.4,0,220);nz(mas,1,1500,.4,.12,'bandpass',2,.1,900)}},
+splash:A3((o,g)=>{nz(o,g,1500,.35,1.5,'bandpass',.8,0,500);nz(o,g,400,.4,1.6,'lowpass',1,.04)}),
+munch(){if(ac){for(let i=0;i<4;i++){nz(mas,1,900+random()*700,.09,1.1,'bandpass',2,i*.2);nz(mas,1,260,.1,.8,'lowpass',1,i*.2)}}},
+slurp(){if(ac)nz(mas,1,500,.8,.9,'bandpass',5,0,1900)},
 glitch(){if(ac){nz(mas,1,3000,.3,.9,'highpass');tn(mas,1,1200,.35,.2,'square',0,90)}}};

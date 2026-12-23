@@ -30,8 +30,8 @@ function base(k){const v=LV[k],N=v.N,n2=N*N,U=()=>new Uint8Array(n2);L={...v,k,T
 const rct=(x0,z0,x1,z1,f)=>{for(let z=max(0,z0);z<=min(L.N-1,z1);z++)for(let x=max(0,x0);x<=min(L.N-1,x1);x++)f(z*L.N+x,x,z)};
 const room=(x0,z0,x1,z1,h,st,fs,cs)=>rct(x0,z0,x1,z1,i=>{L.T[i]=0;L.H[i]=h;L.St[i]=st;L.Fs[i]=fs;L.Cs[i]=cs});
 
-function gen(k){for(let q=0;q<60;q++){O=buf(420000);base(k);LO=0;const ok=BUILD[k]();LO=0;if(ok!==false)break}
-const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
+function gen(k){let q=0;for(;q<60;q++){O=buf(420000);base(k);LO=0;const ok=BUILD[k]();LO=0;if(ok!==false)break}
+window.genN=q;const N=L.N,T=L.T,H=L.H,W=[1,1,1],K=12;
 const wall=(x0,z0,x1,z1,y0,y1,n,st,m=0,a=y1,c=W)=>quad([[x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]],n,c,m,a,st);
 for(let z=0;z<N;z++)for(let x=0;x<N;x++){const i=z*N+x;if(T[i]===1)continue;const h=H[i];for(const[a,b]of D4){const q=tile(x+a,z+b),h2=q===1?0:hgt(x+a,z+b),X=x+(a>0?1:0),Z=z+(b>0?1:0);const j=(z+b)*N+x+a,o=L.W&&L.W[j]&&!L.W[i],tp=o?min(h,L.W[j]):h;if((q===1||h2<h-.01)&&h2<tp)wall(X,Z,a?X:x+1,a?z+1:Z,h2,tp,[-a,0,-b],o?6:L.St[i],0,tp,o?L.hc[j]:L.ic&&L.ic[i]||W)}}
 for(let z=0;z<N;z++)for(let x=0;x<N;){const i=z*N+x;if(T[i]===1){x++;continue}let e=x+1;while(e<N&&e%K&&T[z*N+e]===0&&H[z*N+e]===H[i]&&L.Fs[z*N+e]===L.Fs[i]&&L.Cs[z*N+e]===L.Cs[i])e++;const h=H[i];if(L.Fs[i]!==255)quad([[x,0,z],[e,0,z],[e,0,z+1],[x,0,z+1]],[0,1,0],W,1,L.Fs[i],0);if(h===2.1)quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],[.97,.76,.8],8,.5,.5);else quad([[x,h,z],[e,h,z],[e,h,z+1],[x,h,z+1]],[0,-1,0],W,2,L.Cs[i],0);x=e}
@@ -46,7 +46,7 @@ for(let z=0;z<M;z++)for(let x=0;x<M;x++)op[z*M+x]=T[(z/S|0)*N+(x/S|0)]!==1?1:0;
 const tl=new Float32Array(N*N);
 for(const[lx,lz,f,pw]of L.lights){if(f===2)continue;const R0=6.5,x0=max(0,floor((lx-R0)*S)),x1=min(M-1,floor((lx+R0)*S)),z0=max(0,floor((lz-R0)*S)),z1=min(M-1,floor((lz+R0)*S)),o=f?g:r;
  for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const i=z*M+x;if(!op[i])continue;const X=(x+.5)/S,Z=(z+.5)/S,d2=(X-lx)**2+(Z-lz)**2;if(d2>R0*R0||!los(lx,lz,X,Z))continue;const c=5.5/(5.5+d2),w=c*c*(1-d2/(R0*R0))*.62*pw;o[i]+=w;tl[(z/S|0)*N+(x/S|0)]+=w*(f?.5:1)/(S*S)}}
-let am=tl.slice();for(let p=0;p<14;p++){const n=new Float32Array(N*N);for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++){const i=z*N+x;if(T[i]===1)continue;let s=am[i]*2,c=2;for(const j of[i-1,i+1,i-N,i+N])if(T[j]!==1){s+=am[j];c++}n[i]=s/c*(L.C[i]?.55:.985)}am=n}
+let am=tl.slice();for(let p=0;p<14;p++){const n=new Float32Array(N*N);for(let z=1;z<N-1;z++)for(let x=1;x<N-1;x++){const i=z*N+x;if(T[i]===1)continue;let s=am[i]*2,c=2;for(const j of[i-1,i+1,i-N,i+N])if(T[j]!==1){s+=am[j];c++}n[i]=s/c*(L.C[i]===1?.55:.985)}am=n}
 const b=new Float32Array(M*M);for(let z=0;z<M;z++)for(let x=0;x<M;x++){const i=z*M+x;if(!op[i])continue;b[i]=am[(z/S|0)*N+(x/S|0)];let d=1;const q=S*.7|0;for(let e=1;e<=q;e++)if((x>=e&&!op[i-e])||(x+e<M&&!op[i+e])||(z>=e&&!op[i-e*M])||(z+e<M&&!op[i+e*M])){d=.42+e/q*.5;break}ao[i]=d}
 for(const[x,z,q]of L.circ){const e=q+.35;for(let j=floor((z-e)*S);j<(z+e)*S;j++)for(let i=floor((x-e)*S);i<(x+e)*S;i++)if(i>=0&&j>=0&&i<M&&j<M){const d=hyp((i+.5)/S-x,(j+.5)/S-z);if(d<e)ao[j*M+i]*=mix(.3,1,clamp((d-q*.5)/(e-q*.5)))}}
 const blur=(a,rad,times)=>{for(let p=0;p<times;p++)for(const st of[1,M]){const n=new Float32Array(M*M);for(let i=0;i<M*M;i++){if(!op[i])continue;let s=0,c=0;for(let e=-rad;e<=rad;e++){const j=i+e*st;if(j>=0&&j<M*M&&op[j]){s+=a[j];c++}}n[i]=s/c}a.set(n)}};
