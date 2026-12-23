@@ -7,7 +7,7 @@ const LAD=[[28.5,0,26.4],[28.5,.3,25.75],[28.5,5.2,25.3],[28.5,5.7,24.9],[28.5,5
 function trough(ps,w,c){let pr=null;const n=ps.length;for(let i=0;i<n;i++){const a=ps[max(0,i-1)],b=ps[min(n-1,i+1)],dx=b[0]-a[0],dz=b[2]-a[2],l=hyp(dx,dz)||1,s=[-dz/l,dx/l],q=[[-w,.42],[-w*.8,.08],[-w*.35,-.06],[w*.35,-.06],[w*.8,.08],[w,.42]].map(([u,h])=>[ps[i][0]+s[0]*u,ps[i][1]+h,ps[i][2]+s[1]*u]);if(pr)for(let j=0;j<5;j++){const N=nm(cr(sub(q[j],pr[j]),sub(pr[j+1],pr[j]))),up=N[1]<0?N.map(v=>-v):N,f=[pr[j],pr[j+1],q[j+1],q[j]];quad(f,up,shade(c,i%2?1:.93),8);quad(f.map(v=>[v[0],v[1]-.03,v[2]]),up.map(v=>-v),shade(c,.7),8)}if(pr)for(const j of[0,5])limb(pr[j],q[j],.08,shade(c,1.1),.08,8);pr=q}}
 const net=(a,b,c,d,n,m)=>{const g=(u,v)=>lp3(lp3(a,b,u),lp3(d,c,u),v);for(let i=0;i<=n;i++)limb(g(i/n,0),g(i/n,1),.025,[.16,.15,.14]);for(let j=0;j<=m;j++)limb(g(0,j/m),g(1,j/m),.025,[.16,.15,.14])};
 // a plain house in one piece, for stacking
-function hbox(T,c,w=9,h=5.4,d=8){box(T,0,h/2,0,w,h,d,c,0,99,6);const wh=[.86,.84,.76],sl=.4;for(const s of[-1,1])box(mul(T,xf(0,h+.02+d/4*.42,s*(d/4+.12),0,-s*sl)),0,0,0,w+.7,.14,d/2/cos(sl)+.5,[.3,.25,.22],8);for(let i=0;i<6;i++)for(const s of[-1,1])box(T,s*(w/2-.08),h+.13+i*.27,0,.14,.27,d*(1-(i+.3)/6.4),shade(c,.95));for(const s of[0,PI])for(const[u,y]of[[-3,1.6],[3,1.6],[-3,4.1],[0,4.1],[3,4.1]]){const q=mul(mul(T,xf(0,0,0,s)),xf(u,y,-d/2));box(q,0,0,-.03,1.3,1.4,.08,wh);const l=R()<.4;box(q,0,0,-.07,1.1,1.2,.03,l?[1,.82,.48]:[.05,.06,.07],4,0,0);box(q,0,0,-.09,.06,1.2,.03,wh);box(q,0,0,-.09,1.1,.06,.03,wh)}for(const s of[0,PI]){const q=mul(mul(T,xf(0,0,0,s)),xf(0,1.05,-d/2));box(q,0,0,-.04,1.3,2.3,.1,wh);box(q,0,-.04,-.08,1,2.1,.06,[.4,.14,.1]);ell(q,.36,0,-.14,.05,.05,.05,[.82,.66,.28],3,8,5)}for(const s of[-1,1]){const q=mul(mul(T,xf(0,0,0,s*PI/2)),xf(0,3.4,-w/2));box(q,0,0,-.03,1.3,1.4,.08,wh);box(q,0,0,-.07,1.1,1.2,.03,[.05,.06,.07],4,0,0)}}
+function hbox(T,c,w=9,h=5.4,d=8,open=0){if(!open)box(T,0,h/2,0,w,h,d,c,0,99,6);const wh=[.86,.84,.76],sl=.4;for(const s of[-1,1])box(mul(T,xf(0,h+.02+d/4*.42,s*(d/4+.12),0,-s*sl)),0,0,0,w+.7,.14,d/2/cos(sl)+.5,[.3,.25,.22],8);for(let i=0;i<6;i++)for(const s of[-1,1])box(T,s*(w/2-.08),h+.13+i*.27,0,.14,.27,d*(1-(i+.3)/6.4),shade(c,.95));for(const s of[0,PI])for(const[u,y]of[[-3,1.6],[3,1.6],[-3,4.1],[0,4.1],[3,4.1]]){const q=mul(mul(T,xf(0,0,0,s)),xf(u,y,-d/2));box(q,0,0,-.03,1.3,1.4,.08,wh);const l=R()<.4;box(q,0,0,-.07,1.1,1.2,.03,l?[1,.82,.48]:[.05,.06,.07],4,0,0);box(q,0,0,-.09,.06,1.2,.03,wh);box(q,0,0,-.09,1.1,.06,.03,wh)}for(const s of open?[0]:[0,PI]){const q=mul(mul(T,xf(0,0,0,s)),xf(0,1.05,-d/2));box(q,0,0,-.04,1.3,2.3,.1,wh);box(q,0,-.04,-.08,1,2.1,.06,[.4,.14,.1]);ell(q,.36,0,-.14,.05,.05,.05,[.82,.66,.28],3,8,5)}for(const s of[-1,1]){const q=mul(mul(T,xf(0,0,0,s*PI/2)),xf(0,3.4,-w/2));box(q,0,0,-.03,1.3,1.4,.08,wh);box(q,0,0,-.07,1.1,1.2,.03,[.05,.06,.07],4,0,0)}}
 
 function playBuild(blk,frame,lidY){const I=xf(0,0,0),N=L.N,Hp=16;
 // a forecourt off the barn road
@@ -46,7 +46,7 @@ KT.rug2(xf(8.8,0,8.8,.78),3.4,3.4);for(let i=0;i<9;i++){const a=i<5;KT.pic(xf(a?
 {const T=xf(16.4,0,14.6,-PI/4),q=.8;F.chair({r:shade(T.r,q),u:shade(T.u,q),b:shade(T.b,q),t:T.t},PC[2]);L.circ.push([16.4,14.6,.26])}
 L.home=[8.7,8.7,-PI/4];L.play=[6,6,61,43];L.kick=[51.3,48.5]}
 
-function bigBuild(){const I=xf(0,0,0),lo=LO;LO=0;
+function bigBuild(frame){const I=xf(0,0,0),lo=LO;LO=0;
 // a field where everything is far too large
 room(98,112,133,150,25,0,6,0);rct(98,112,133,113,i=>L.Fs[i]=4);const S=(T,q)=>({r:shade(T.r,q),u:shade(T.u,q),b:shade(T.b,q),t:T.t});
 {const T=S(xf(125,0,122.5,.55),15);F.chair(T,[.5,.3,.16]);for(const x of[-.19,.19])for(const z of[-.18,.18]){const p=ap(T,x,0,z);L.circ.push([p[0],p[2],.46])}}
@@ -58,13 +58,55 @@ LO=1;for(const[x,z,p]of[[104,117,2.4],[112,116,2],[120,116,2.4],[129,118,3],[116
 for(let i=0;i<16;i++){const x=99+R()*34,z=115+R()*34;if(L.circ.some(c=>hyp(c[0]-x,c[1]-z)<c[2]+.8))continue;if(R()<.5)KT.bush(xf(x,0,z),.6);else{stopSign(xf(x,2.1,z,R()*6,0,(R()-.5)*.4),2.12,.4);L.circ.push([x,z,.1])}}
 // somebody ran out of street and went up
 room(131,76,133,83,9.4,0,4,0);room(134,62,153,98,33,0,6,0);rct(134,76,153,83,i=>L.Fs[i]=4);
-{let y=0;const cs=[2,0,3,5,1];for(let i=0;i<5;i++){const T=xf(145+(i?(R()-.5)*2.2:0),y,79.5+(i?(R()-.5)*2:0),PI/2+(i?(R()-.5)*1.3:0),0,i?(R()-.5)*.1:0);hbox(T,shade(HC[cs[i]],.85));y+=6.1}L.rects.push([141,75,149,84]);for(let i=0;i<9;i++)stopSign(xf(141+R()*8,4+R()*24,75+R()*9,R()*6,R(),R()*3),0,.8)}
+{let y=0;const cs=[2,0,3,5,1];for(let i=0;i<5;i++){const T=xf(145+(i?(R()-.5)*2.2:0),y,79.5+(i?(R()-.5)*2:0),PI/2+(i?(R()-.5)*1.3:0),0,i?(R()-.5)*.1:0);hbox(T,shade(HC[cs[i]],.85),9,5.4,8,i===0);y+=6.1}for(let i=0;i<9;i++)stopSign(xf(141+R()*8,6+R()*22,75+R()*9,R()*6,R(),R()*3),0,.8);stackIn(frame)}
 for(const[x,z]of[[137,79.5],[138,70],[145,68],[151,76],[145,91],[138,90]])L.lights.push([x,z,0,2.4,0,0]);for(const[x,z]of[[138,72],[138,88],[150,72],[150,88]])lit4(x,z,33,1,0,4,1);for(let i=0;i<5;i++){const x=136+R()*4,z=64+i*7.4;if(z<74||z>86)KT.bush(xf(x,0,z),.7)}F.sofa(xf(137,0,86.4,.5));L.circ.push([137,86.4,.8]);
-// the front door of the street itself
-{const T=xf(80,0,5.02,PI),wh=[.86,.84,.76],c=[.36,.12,.09];for(const s of[-1,1])box(T,s*3.05,4.5,-.1,.7,9.2,.4,wh);box(T,0,8.95,-.1,6.8,.7,.4,wh);box(T,0,4.3,-.05,5.4,8.6,.2,c);for(const s of[-1,1])for(const[y,h]of[[2.1,3],[5.2,2.4]])box(T,s*1.25,y,-.18,1.9,h,.08,shade(c,.75));for(const s of[-1,0,1])box(T,s*1.45,7.4,-.18,1.1,1.3,.06,[1,.86,.52],4,1,1);ell(T,2.1,4.3,-.5,.3,.3,.3,[.82,.66,.28],3,16,10)}
-LO=lo;L.big=[98,112,134,151];L.stack=[134,62,154,99];L.gate=[80,6]}
+// the front door of the street itself, open now
+{const T=xf(80,0,5.02,PI),wh=[.86,.84,.76],c=[.36,.12,.09];for(const s of[-1,1])box(T,s*3.05,4.5,-.1,.7,9.2,.4,wh);box(T,0,8.95,-.1,6.8,.7,.4,wh);box(T,0,4.3,-.015,5.4,8.6,.02,[.004,.004,.006],4,0,0);const D=mul(T,xf(-2.7,0,-.12,-1.9));box(D,2.7,4.3,0,5.4,8.6,.2,c);for(const f of[-1,1]){for(const s of[-1,1])for(const[y,h]of[[2.1,3],[5.2,2.4]])box(D,2.7+s*1.25,y,f*.13,1.9,h,.08,shade(c,.75));for(const s of[-1,0,1])box(D,2.7+s*1.45,7.4,f*.13,1.1,1.3,.06,[1,.86,.52],4,1,1);ell(D,4.9,4.3,f*.4,.3,.3,.3,[.82,.66,.28],3,16,10)}L.rects.push([82.6,5,84.7,10.3])}
+giantBuild();
+LO=lo;L.big=[98,112,134,151];L.stack=[134,62,154,99];L.gate=[80,6];L.giant=[135,25,153,59]}
 
+const x0f=(x,z)=>x>45&&x<62&&z>67&&z<101;
 const z0f=(x,z)=>x>42&&x<62&&z>43&&z<58||z<30&&x>73&&x<87;
+// behind the giant door: a hallway for somebody enormous
+function giantBuild(){const I=xf(0,0,0),S=(T,q)=>({r:shade(T.r,q),u:shade(T.u,q),b:shade(T.b,q),t:T.t}),ic=[.62,.5,.36];LO=0;room(135,25,152,58,23,7,7,2);rct(135,25,152,58,i=>L.ic[i]=ic);
+for(const x of[135.1,152.9])box(I,x,1.1,42,.2,2.2,33.8,[.7,.66,.54]);box(I,144,1.1,25.1,17.8,2.2,.2,[.7,.66,.54]);
+// back out to the street
+{const T=xf(144,0,58.98,0);box(T,0,4.3,-.015,5.4,8.6,.02,[.004,.004,.006],4,0,0);for(const s of[-1,1])box(T,s*3.05,4.5,-.1,.7,9.2,.4,[.86,.84,.76]);box(T,0,8.95,-.1,6.8,.7,.4,[.86,.84,.76]);rb(I,144,.12,54.6,7,.24,3.6,.1,[.42,.32,.2]);sign(xf(144,.26,54.6,PI,PI/2),5.4,1.3,'main')}
+// shoes, each as long as a car
+for(const[x,z,y]of[[138.4,52,.1],[140.8,51.2,-.25]]){const T=S(xf(x,0,z,y),5);rb(T,0,.06,0,.3,.1,.98,.04,[.05,.045,.04],3);loft(T,[[.08,.15,.46,0],[.18,.15,.42,.02],[.3,.13,.26,.16],[.42,.115,.17,.22],[.44,.09,.13,.22]],18,[.24,.12,.07],3);for(let i=0;i<4;i++)limb(ap(T,-.07,.24+i*.035,-.12+i*.07),ap(T,.07,.24+i*.035,-.12+i*.07),.05,[.1,.08,.06]);const p=ap(T,0,0,-.2),q=ap(T,0,0,.25);L.circ.push([p[0],p[2],.85],[q[0],q[2],.85])}
+// a hall table, a lamp, an umbrella, a coat with nobody in it
+{const T=S(xf(149.6,0,45,-PI/2),6.4);F.table(T,[.34,.2,.11]);for(const x of[-.52,.52])for(const z of[-.27,.27]){const p=ap(T,x,0,z);L.circ.push([p[0],p[2],.32])}F.tlamp(S(xf(149.8,4.86,42.6),6.4),true);L.lights.push([147,42.6,0,2.4,0,0],[148,47,0,1.6,0,0])}
+{hose([[136.4,.2,47],[136.9,5,46.8],[137.1,8.6,46.7],[136.4,9.6,46.6],[135.8,9,46.6]],[.12,.13,.14,.16,.12],10,[.12,.1,.09],3);hose([[136.4,.4,47],[136.7,3,46.9],[137,7.4,46.7]],[.15,.75,.1],12,[.18,.12,.3],8);L.circ.push([136.6,46.9,.7])}
+{const c=[.4,.33,.24];limb([135.2,16,38],[136.6,16.4,38],.4,[.6,.5,.25]);loft(xf(136.6,3.6,38),[[0,1.2,2.6],[4,1.25,2.5],[8,1.2,2.3],[10.6,1.1,2.1],[12.2,.6,.8]],20,c,8);for(const s of[-1,1])hose([[136.7,14.4,38+s*1.9],[137.2,11,38+s*2.9],[137.3,7,38+s*3],[137.2,4.6,38+s*2.7]],[.7,.72,.66,.6],12,c,8);for(let i=0;i<5;i++)tube(mul(xf(137.86,5+i*1.8,38,-PI/2),xf(0,0,0,0,-PI/2)),.22,.22,-.03,.05,12,[.1,.09,.08]);L.circ.push([136.4,38,1.3])}
+KT.clock(S(xf(152.85,13,37,-PI/2),11));KT.pic(S(xf(152.9,9,50,-PI/2),6));KT.pic(S(xf(135.1,12,52,PI/2),5.4));
+// stairs with steps taller than you
+for(let i=0;i<5;i++){rb(I,146.6,1.15+i*2.3,31.6-i*1.5,11,2.3,1.7,.12,shade([.42,.27,.15],1-i*.05),3)}L.rects.push([141.1,25,152.2,32.5]);
+// the next door along. it has a keyhole, and the keyhole has an eye
+{const T=xf(138.2,0,25.12,PI),c=[.3,.2,.13];for(const s of[-1,1])box(T,s*2.5,4.6,-.1,.6,9.4,.4,[.7,.66,.54]);box(T,0,9.2,-.1,5.6,.6,.4,[.7,.66,.54]);box(T,0,4.5,-.05,4.4,9,.2,c);for(const[y,h]of[[2.2,2.6],[6.4,3.4]])box(T,0,y,-.18,3.4,h,.08,shade(c,.75));tube(mul(T,xf(-1.5,2.35,-.24,0,-PI/2)),.52,.52,-.02,.04,20,[.6,.48,.2]);disc(mul(T,xf(-1.5,2.42,-.29,0,-PI/2)),.3,.01,18,[.01,.01,.01],4);const k=ap(T,-1.5,2.4,-.1);L.key=k;ell(T,-1.5,4.2,-.5,.34,.34,.34,[.82,.66,.28],3,16,10)}
+// crumbs, a dropped button, a coin
+for(let i=0;i<16;i++)rb(xf(142+R()*8,.2,36+R()*16,R()*6,R(),R()),0,0,0,.3+R()*.5,.3+R()*.3,.3+R()*.5,.1,[.7,.5,.26],8);tube(xf(145.4,0,49.4),.7,.7,0,.12,26,[.5,.3,.14],3);disc(xf(145.4,0,49.4),.7,.125,26,[.72,.42,.2],3);stopSign(xf(147.5,.06,38,.6,PI/2),0,.5);
+for(const[x,z,p]of[[144,55,2.6],[139,47,2.4],[144,48,2],[144,42,2.2],[139,40,2.4],[139,33,2.4],[144,36,2],[149,52,2]])L.lights.push([x,z,R()<.2?1:0,p*2,0,0]);lit4(144,48,23,1,0,5,1.2);lit4(144,34,23,1,1,5,1.2);LO=1}
+
+/* the five houses, from inside. floor 0 is really there; the others lean the way the houses lean */
+const LEAN=[0,.055,-.07,.1,-.05];
+function stackIn(frame){const I=xf(0,0,0),N=L.N,ic=[.74,.66,.5],hc=shade(HC[2],.85);rct(141,75,148,83,i=>{L.T[i]=1;L.W[i]=5.42;L.hc[i]=hc});rct(142,76,147,82,i=>{L.T[i]=0;L.H[i]=2.7;L.St[i]=7;L.Fs[i]=7;L.Cs[i]=2;L.ic[i]=ic});rct(142,76,147,76,i=>L.H[i]=5.2);rct(142,82,146,82,i=>L.Fs[i]=255);
+room(141,79,141,79,2.1,7,7,2);L.ic[79*N+141]=ic;addDoor(141.5,79.5,-PI/2,[.4,.14,.1],{k:'front'});frame(141,79.5,-PI/2,[.86,.84,.76]);
+for(const[x0,x1,z]of[[143.2,148,77.02],[142,146.8,81.98]]){box(I,(x0+x1)/2,1.35,z,x1-x0,2.7,.08,ic,0,2.7,7);L.rects.push([x0,z-.05,x1,z+.05])}stairUp(xf(142.6,0,76.5,PI/2));
+{const T=xf(146.9,0,82.5,-PI/2);for(let i=0;i<13;i++)box(T,0,-.12-i*.2,-.13-i*.28,.98,.2,.3,shade([.4,.26,.15],1-i*.06));box(T,0,-1.3,-3.9,1,2.7,.04,[.05,.02,.02]);for(const s of[-1,1])box(T,s*.5,-1.35,-2,.02,2.7,4,[.3,.2,.18],8);sign(xf(144.6,2.2,81.92,0),1.9,.46,'lost');L.lights.push([144,82.5,1,.7,0,0])}
+tvSet(147.3,79.4,-PI/2);L.tvs[L.tvs.length-1][3]=0;F.arm(xf(144.6,0,79.4,PI/2));L.circ.push([144.6,79.4,.45]);F.lamp(xf(147.6,0,77.6),true);L.lights.push([144.6,79,0,1.7,0,0],[145,76.5,0,.8,0,0]);seep(xf(147.98,1.7,80.8,-PI/2),.4);stopSign(xf(142.6,.03,81.3,.4,PI/2),0,.34);
+L.stk=[];for(let k=1;k<5;k++){const oz=68+(k-1)*8,c=IC[(k*2)%6],top=k===4,rm=(a,b,d,e,h,fs=7)=>{room(a,oz+b,d,oz+e,h,7,fs,2);rct(a,oz+b,d,oz+e,i=>L.ic[i]=c)};L.stk[k]=oz;rm(50,0,57,5,2.6,k%2?0:7);rm(46,2,49,2,2.6);rct(46,oz+2,48,oz+2,i=>L.Fs[i]=255);if(!top)rm(58,2,61,2,5.2);
+ {const T=xf(49,0,oz+2.5,-PI/2);for(let i=0;i<11;i++)box(T,0,-.12-i*.2,-.13-i*.26,.98,.2,.28,shade([.45,.3,.18],1-i*.07));box(T,0,-1.3,-2.96,1,2.6,.04,[.13,.12,.1]);for(const s of[-1,1])box(T,s*.5,-1.3,-1.5,.02,2.6,3,[.4,.37,.3],8)}if(!top)stairUp(xf(58.1,0,oz+2.5,PI/2));
+ const p=(f,x,z,y,r,...a)=>{(KT[f]||F[f])(xf(x,0,oz+z,y),...a);if(r)L.circ.push([x,oz+z,r])};
+ if(k===1){p('bed',51,4.8,0,.0);L.circ.push([51,oz+5,.8]);p('draw',56.6,.4,PI,.4);p('chair',54,4.8,0,.28)}if(k===2){p('counter',52,.5,PI,.45,1.6);p('stove',53.6,.5,PI,.4);p('fridge',56.8,5.2,0,.45);p('table',54,4.6,0,.55)}if(k===3){p('tub',51,5.3,0,.6);p('toilet',56.4,5.4,0,.32);p('basin',54.4,.4,PI,.3);p('sofa',52.4,.55,PI,.7)}
+ if(top){p('table',56.8,3,PI/2,.6);p('rug2',53.6,3,0,0,3,2);tvSet(51,oz+5.1,.35);L.tvs[L.tvs.length-1][3]=1;p('arm',52.6,1.4,PI+.35,.45);L.tapeAt=[56.8,.77,oz+3]}else p('lamp',57.4,5.6,0,.2,true);
+ KT.win(xf(54,1.5,oz+.02,PI));if(k>1)KT.win(xf(57.98,1.5,oz+4.6,-PI/2),.9);KT.pic(xf(50.02,1.6,oz+4.3,PI/2));seep(xf(52+R()*3,1.5+R()*.5,oz+5.98,0),.42);if(k!==3)stopSign(xf(55+R(),.4,oz+1+R(),R()*6,R(),.6),0,.42);else seep(xf(57.98,1.7,oz+.9,-PI/2),.4);
+ L.lights.push([53.8,oz+3,k===3?1:0,1.7,0,0],[47.5,oz+2.5,0,.5,0,0]);tube(xf(53.8,2.5,oz+3),.16,.12,0,.1,12,[1,.95,.78],4)}}
+function stackTick(){const x=G.x,z=G.z;let ln=0;if(x>142&&x<148&&z>76&&z<83){once('s0',()=>cap(ST.met?'"Five houses tall. Who has the keys?"':'The bottom house. Stairs up, and stairs down.',3));if(z<77){const p=clamp((x-142.7)/3.3);G.fy=2.6*p;if(p>.94){tele(49.6,L.stk[1]+2.5,PI/2);return}}if(z>82&&x<147){const p=clamp((146.9-x)/3.4);G.fy=-2.5*p;if(p>.9&&!ST.gone){ST.gone=1;enter(20)}return}}
+if(x>46&&x<62&&z>67&&z<101)for(let k=1;k<5;k++){const b=z-L.stk[k];if(b<0||b>6)continue;ln=LEAN[k];if(x<49){const p=clamp((48.9-x)/2.6);G.fy=-2.3*p;if(p>.9){if(k===1)tele(145.2,76.5,-PI/2,2);else tele(60.6,L.stk[k-1]+2.5,-PI/2,1.9);return}}if(k<4&&x>58){const p=clamp((x-58.2)/3.2);G.fy=2.6*p;if(p>.94){tele(49.6,L.stk[k+1]+2.5,PI/2);return}}once('s'+k,()=>{if(k===2)cap(ST.met?'"Is the floor... leaning?"':'The floor is not straight. Neither is the house.',3);if(k===4)cap(ST.met?'"Top floor. Somebody left a tape."':'The top. A chair, a television, and a tape.',3)});if((ST.sw=(ST.sw||0)-G.dl)<0){ST.sw=5+random()*7;S0.creak(x,z,1.4);snd0('the whole stack sways')}}
+G.lean=(G.lean||0)+((ln?ln+.018*sin(G.t*.8):0)-(G.lean||0))*.06;
+if(inR(L.giant)){found('giant');say2k('gi',ST.met?'"Okay. Bigger than Lou. WAY bigger than Lou."':'A hallway. For somebody enormous.');if(z>57.9&&abs(x-144)<2.6){tele(80,6.7,PI);return}if((ST.bt=(ST.bt||4)-G.dl)<0){ST.bt=6;if(ac)for(const[w,f]of[[0,90],[2.6,70]])nz(...out(138,20),f*4,2.1,2.4,'lowpass',2,w,f);snd0('something enormous is breathing, behind the next door')}if(hypot(x-138.8,z-26.5)<5)say2k('ky',ST.met?'"The keyhole just blinked."':'The keyhole blinked.')}
+if(z<5.75&&z>4&&abs(x-80)<2.6){S0.thump(80,5,1.4);tele(144,56.8,0)}}
+const say2k=(k,s)=>once(k,()=>cap(s,3.2));
 /* ---------- riding, bouncing ---------- */
 const inR=(q,x=G.x,z=G.z)=>q&&x>q[0]&&x<q[2]&&z>q[1]&&z<q[3];
 function ride(ps,sp,end,turn){let l=0;const d=[0];for(let i=1;i<ps.length;i++)d.push(l+=hypot(...sub(ps[i],ps[i-1])));G.ride={ps,d,l,u:0,sp,end,turn};G.frz=1;G.deck=null;G.jy=G.jv=0}
@@ -95,7 +137,8 @@ else{const w=h.st===1?hmWho(h.tg):null;h.t+=dt;h.odd=1;
   if(h.t>.9){const sp=3.7;stroll(h,w.x,w.z,sp,dt,.2);h.gait=1;if(floor(h.ph)!==h.step){h.step=floor(h.ph);S0.thump(h.x,h.z,.8)}if(w===G&&!G.deck&&!G.ride&&hypot(h.x-G.x,h.z-G.z)<1){// he does not hurt you. he puts you outside
     cast({t:'hm',a:0,sd:NET.sd});hmCalm();S0.thump(G.x,G.z,2);G.st=opt.f?.2:.9;tele(L.kick[0],L.kick[1],PI);wait(.25,()=>{S0.thump(51,45,1.6);cap0(ST.met?'"He picked us up. He just... carried us out."':'He carried you out and put you down. Gently, almost.',4)})}}}
  else{h.reach=max(0,(h.reach||0)-dt*2);h.open=max(0,h.open-dt*2);h.tilt=.16;const e=stroll(h,L.home[0],L.home[1],2.2,dt,.35);if(e<.5||h.t>40){h.st=0;h.t=0;h.x=L.home[0];h.z=L.home[1];h.yaw=L.home[2];h.gait=0;h.lk=0}}}}
-function playTick(dt){{const q=inR(L.play)?.004:inR(L.big)||inR(L.stack)?.014:z0f(G.x,G.z)?.02:.042;L.fog+=(q-L.fog)*min(1,dt*1.5)}const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
+function playTick(dt){{const q=inR(L.play)?.004:inR(L.big)||inR(L.stack)?.014:inR(L.giant)||x0f(G.x,G.z)?.004:z0f(G.x,G.z)?.02:.042;L.fog+=(q-L.fog)*min(1,dt*1.5)}const x=G.x,z=G.z,say=(k,a,b,t=3.4)=>once(k,()=>cap(ST.met?'"'+a+'"':b,t));
+G.dl=dt;stackTick();
 if(G.ride)rideTick(dt);else if(G.deck)onDeck();
 hmTick(dt);
 if(x>44&&x<62&&z>44&&z<56)say('pf','That’s me. That’s my face. I don’t own a building.','That is Cou. He is ten metres tall.');
@@ -106,4 +149,4 @@ if(inR(L.play)){found('play');say('pi','I would have LOVED this as a kitten.','A
  if(L.tramp.some(q=>inR(q)))once('tr',()=>cap('A trampoline. Keep tapping Jump.',2.6))}
 if(inR(L.big)){found('big');say('bg','Did we shrink? Tell me we didn’t shrink.','Either all of this is huge, or you are very small.')}
 if(inR(L.stack)){found('stack');say('sk','They ran out of street. So they went up.','Five houses, one on top of the other.')}
-if(hypot(x-L.gate[0],z-L.gate[1])<20){say('gt','That door is for somebody bigger than Lou.','A front door, nine metres tall.');if((ST.gk=(ST.gk??3)-dt)<0){ST.gk=16+random()*14;for(const q of[0,.7,1.4])wait(q,()=>S0.thump(80,5,2.4));snd('something huge knocks, from the other side',80,5)}}}
+if(hypot(x-L.gate[0],z-L.gate[1])<20){say('gt','That door is for somebody bigger than Lou.','A front door, nine metres tall. It is open.');if((ST.gk=(ST.gk??3)-dt)<0){ST.gk=16+random()*14;for(const q of[0,.7,1.4])wait(q,()=>S0.thump(80,5,2.4));snd('something huge knocks, somewhere past the open door',80,5)}}}

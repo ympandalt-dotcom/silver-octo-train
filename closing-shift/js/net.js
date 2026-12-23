@@ -24,18 +24,19 @@ p.on('connection',c=>{c.on('open',()=>{const used=NET.conns.map(q=>q.pid),pid=[1
  c.on('data',m=>{if(c.pid)fromClient(c,m)});c.on('close',()=>{if(!NET.conns.includes(c))return;NET.conns=NET.conns.filter(q=>q!==c);NET.P.delete(c.pid);cast({t:'bye',id:c.pid});snd(nick(c.pid)+' left');delete NET.names[c.pid];lobby()})})}catch(e){say(why(e))}}
 const saveName=()=>{myName=clean($('nm').value);$('nm').value=myName;try{localStorage.setItem('shift-name',myName)}catch{}};
 async function joinGame(){saveName();const c=$('lin').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==5){say('The code has 5 letters.');return}audio();say('Connecting…');try{await loadPeer();const p=mkPeer();let up=0;const fail=e=>{if(up)return;up=2;try{p.destroy()}catch{}say(why(e))};setTimeout(fail,20000);p.on('error',fail);
-p.on('open',()=>{const q=p.connect(PRE+c,{reliable:true});q.on('data',m=>{if(m?.t==='hi'){up=1;Object.assign(NET,{on:true,host:false,id:num(m.id,1,3)|0,peer:p,conns:[q],code:c,last:performance.now()});put(q,{t:'nm',n:myName});say('You’re in. Waiting for the host to start.');lobby()}else if(m?.t==='full'){up=1;say('That game is full.')}else if(NET.on)fromHost(m)});
+p.on('open',()=>{const q=p.connect(PRE+c,{reliable:true});q.on('data',m=>{if(m?.t==='hi'){up=1;Object.assign(NET,{on:true,host:false,id:num(m.id,1,3)|0,peer:p,conns:[q],code:c,last:performance.now()});put(q,{t:'nm',n:myName});setTimeout(()=>{if(NET.peer===p)put(q,{t:'nm',n:myName})},700);say('You’re in. Waiting for the host to start.');lobby()}else if(m?.t==='full'){up=1;say('That game is full.')}else if(NET.on)fromHost(m)});
  q.on('close',()=>{if(NET.peer!==p)return;leave();lobby();say('The host left the game.');if(G.mode!=='title'){quit();setTimeout(()=>show('lob'),900)}})})}catch(e){say(why(e))}}
 function setP(id,a){const o=NET.P.get(id)||{id,x:num(a[0]),z:num(a[1]),ph:0};if(o.nx==null){o.x=num(a[0]);o.z=num(a[1])}Object.assign(o,{nx:num(a[0]),nz:num(a[1]),y:num(a[2],0,5),nyaw:num(a[3],-1e5,1e5),pi:num(a[4],-2,2),st:num(a[5],0,2)|0,torch:!!a[6],duck:!!a[7],crawl:!!a[8],noise:num(a[9],0,20),hf:num(a[10],.1,1.4)});if(o.yaw==null)o.yaw=o.nyaw;NET.P.set(id,o)}
 const pack=()=>[r2(G.x),r2(G.z),r2(clamp(G.y+(G.jy||0)+(G.fy||0),0,5)),r2(G.yaw),r2(G.pi),G.down||G.mode==='die'?1:G.inv>0?2:0,G.torch?1:0,G.duck?1:0,G.crawl?1:0,r2(G.noise||0),r2(G.hf||.6)];
 function fromClient(c,m){if(!m||typeof m!=='object')return;const id=c.pid;
 if(m.t==='p'&&Array.isArray(m.a)&&m.sd===NET.sd)setP(id,m.a);
 else if(m.t==='use'&&m.sd===NET.sd&&live()){const o=m.k==='b'?L.brk[m.i|0]:m.k==='l'?L.lift:m.k==='x'?L.exit:null;if(o&&!o.on)act({t:m.k,o})}
-else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k===0&&G.ending&&m.k===4)||(G.k===4&&m.k===16)||(G.k===16&&m.k===18)){if(G.k===1)G.pwr=done();enter(m.e?0:G.ending&&G.k===0?4:m.k>=16?m.k:NEXT[G.k],!!m.e)}}
+else if(m.t==='go'&&live()){if(m.k===NEXT[G.k]&&!G.ending||(G.k===2&&m.e)||(G.k===0&&G.ending&&m.k===4)||(G.k===4&&m.k===16)||(G.k===16&&m.k===18)||(G.k===18&&m.k===20)||(G.k===20&&(m.k===18||m.k===22))){if(G.k===1)G.pwr=done();enter(m.e?0:G.ending&&G.k===0?4:m.k>=16?m.k:NEXT[G.k],!!m.e)}}
 else if(m.t==='nm'){NET.names[id]=clean(m.n);whoAll();lobby();snd(nick(id)+' joined')}
 else if(m.t==='up')raise(num(m.id,0,3)|0);
 else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd){setDoor(num(m.i,0,400)|0,m.o?1:0);cast(m,c)}
 else if(m.t==='hm'&&L&&L.k===18&&m.sd===NET.sd){if(m.a)hmMad(id);else hmCalm();cast({t:'hm',a:m.a?1:0,id,sd:NET.sd},c)}
+else if(m.t==='lt'&&m.sd===NET.sd){ltEvent(num(m.n,0,3)|0);cast(m,c)}
 else if(m.t==='tp'&&L){L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);if(L.tape.length>60)L.tape.shift();cast(m,c)}}
 function raise(id){if(id===NET.id)getUp();else if(NET.host){const c=NET.conns.find(c=>c.pid===id);if(c)put(c,{t:'up'})}else cast({t:'up',id})}
 function getUp(){if(G.down){G.down=0;G.inv=4;cap('Move.',2);snd('someone pulls you up')}}
@@ -43,9 +44,9 @@ const EF=['on','x','z','yaw','mode','fold','lamp','open','tilt','base'];
 function snap(){return{t:'s',sd:NET.sd,E:EF.map(k=>typeof E[k]==='number'?r2(E[k]):E[k]??0),b:L.brk.map(b=>b.on?1:0),l:L.lift?r2(L.lift.open):0,p:[[0,...pack()],...[...NET.P.values()].filter(p=>p.nx!=null).map(p=>[p.id,r2(p.nx),r2(p.nz),r2(p.y),r2(p.nyaw),r2(p.pi),p.st,p.torch?1:0,p.duck?1:0,p.crawl?1:0,0,.6])]}}
 function pull(o,F,a){F.forEach((k,i)=>{if(k==='mode')o.mode=String(a[i]).slice(0,8);else if(k==='on'){if(a[i]&&!o.on){o.x=num(a[1]);o.z=num(a[2]);o.yaw=num(a[3],-1e5,1e5);o.ph=0}o.on=!!a[i]}else if(k==='x')o.nx=num(a[i]);else if(k==='z')o.nz=num(a[i]);else if(k==='yaw')o.nyaw=num(a[i],-1e5,1e5);else o[k]=num(a[i],-3,3)})}
 function fromHost(m){if(!m||typeof m!=='object')return;NET.last=performance.now();
-if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if(mz()&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
+if(m.t==='s'){if(m.sd!==NET.sd||!live()&&G.mode!=='die')return;if((mz()||L.k===20)&&G.mode!=='die')pull(E,EF,m.E||[]);let ch=0;L.brk.forEach((b,i)=>{const o=m.b?.[i]?1:0;if(o!==b.on){b.on=o;ch=1}});if(L.lift&&m.l>0&&!L.lift.open){L.lift.open=num(m.l,0,1);if(L.door)for(const i of L.door.i)L.T[i]=0;ch=1}if(ch)goal();
  const ids=new Set();for(const a of m.p||[])if(a[0]!==NET.id&&a[0]>=0&&a[0]<4){ids.add(a[0]);setP(a[0],a.slice(1))}for(const k of NET.P.keys())if(!ids.has(k))NET.P.delete(k)}
-else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e||G.mode==='title'){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,18)|0,!!m.e,kp,num(m.sd,1,2e9))}
+else if(m.t==='go'){NET.sd=0;const kp=Array.isArray(m.keep)?m.keep.map(v=>v?1:0):null;if(m.k===0&&!m.e||G.mode==='title'){G.time=0;G.deaths=0;Vf.a=0}G.down=0;G.pwr=num(m.pw,0,4)|0;G.ms=num(m.ms,0,2e9);enter(num(m.k,0,22)|0,!!m.e,kp,num(m.sd,1,2e9))}
 else if(m.t==='f'&&live()){if(Object.hasOwn(S0,m.k)&&m.k!=='scream')S0[m.k](...(m.a||[]).slice(0,3).map(v=>v==null?undefined:num(v)))}
 else if(m.t==='c'&&live())cap0(String(m.s).slice(0,120),num(m.d,0,9));
 else if(m.t==='n'&&live())snd0(String(m.s).slice(0,60),m.x==null?null:num(m.x),num(m.z));
@@ -54,13 +55,14 @@ else if(m.t==='die'){if(live()&&!G.down)die('lou')}
 else if(m.t==='up')getUp();
 else if(m.t==='dr'&&L&&L.doors&&m.sd===NET.sd)setDoor(num(m.i,0,400)|0,m.o?1:0);
 else if(m.t==='hm'&&L&&L.k===18&&m.sd===NET.sd){if(m.a)hmMad(num(m.id,0,3)|0);else hmCalm()}
+else if(m.t==='lt'&&m.sd===NET.sd)ltEvent(num(m.n,0,3)|0);
 else if(m.t==='tp'&&L)L.tape.push([num(m.a?.[0]),num(m.a?.[1]),num(m.a?.[2])]);
 else if(m.t==='end')end(true);
 else if(m.t==='bye')NET.P.delete(m.id);
 else if(m.t==='who'){NET.names={};if(m.n)for(const i of[0,1,2,3])if(m.n[i])NET.names[i]=clean(m.n[i]);if(G.mode!=='title')return;NET.P.clear();for(const i of m.l||[])if(i!==NET.id&&i<4)NET.P.set(i,{id:i,x:0,z:0,nx:0,nz:0,yaw:0,nyaw:0,st:0});lobby()}}
 const turn=(o,k)=>{const a=o.nyaw-o.yaw;o.yaw+=atan2(sin(a),cos(a))*k};
 function netTick(dt){if(!NET.on)return;NET.t-=dt;for(const p of NET.P.values()){if(p.nx==null)continue;const k=min(1,dt*11),ox=p.x,oz=p.z;if(hypot(p.nx-p.x,p.nz-p.z)>5){p.x=p.nx;p.z=p.nz}p.x+=(p.nx-p.x)*k;p.z+=(p.nz-p.z)*k;{const mv=hypot(p.x-ox,p.z-oz)/max(dt,.001);p.mvg=mix(p.mvg||0,mv>.3?1:0,min(1,dt*9));p.ph+=mv*dt*1.1}turn(p,k)}
-if(client()&&mz()&&G.mode!=='die'){const o=E;if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k)}}
+if(client()&&(mz()||L.k===20)&&G.mode!=='die'){const o=E;if(o.on&&o.nx!=null){const k=min(1,dt*11),ox=o.x,oz=o.z;if(hypot(o.nx-o.x,o.nz-o.z)>6){o.x=o.nx;o.z=o.nz}o.x+=(o.nx-o.x)*k;o.z+=(o.nz-o.z)*k;o.ph=(o.ph||0)+hypot(o.x-ox,o.z-oz)*1.25;turn(o,k)}}
 if(NET.t<0){NET.t=.08;if(NET.host)cast(snap());else if(NET.sd)cast({t:'p',sd:NET.sd,a:pack()})}
 if(client()&&performance.now()-NET.last>4000&&G.mode==='play'&&!(cap.t>0))cap0('Waiting for the host’s phone…',1.5)}
 

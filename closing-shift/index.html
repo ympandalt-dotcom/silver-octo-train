@@ -37,9 +37,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #bars b{width:6px;background:#fff;opacity:.25}#bars b.on{opacity:1}
 #pause{pointer-events:auto;position:absolute;right:8px;top:34px;width:72px;height:44px;border:0;background:none;font:17px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000}
 #goal{position:absolute;left:16px;top:42px;max-width:60vw}
-#cap{position:absolute;left:16px;right:16px;top:120px;text-align:center;font-size:18px}
+#msg{position:absolute;left:16px;right:16px;top:92px}#cap{text-align:center;font-size:18px}
 #cap span{background:#000a;padding:2px 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#snd{position:absolute;left:16px;right:16px;top:92px;text-align:center;font-size:15px;color:var(--y)}
+#snd{text-align:center;font-size:15px;color:var(--y);min-height:28px}
 #sta{position:absolute;left:50%;bottom:30px;width:120px;margin-left:-60px;height:4px;background:#fff3;opacity:0;transition:opacity .3s}#sta b{display:block;height:100%;background:#fff}
 #fire{pointer-events:auto;touch-action:none;position:absolute;right:12px;bottom:126px;width:92px;height:92px;border-radius:50%;border:3px solid #fff;background:#b3261bcc;font-size:18px}
 #date{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:14px;white-space:pre}
@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #keys{position:absolute;left:16px;bottom:14px;font-size:14px;opacity:.8}
 @media(hover:hover) and (pointer:fine){#joy,#btn{display:none}}
 @media(hover:none),(pointer:coarse){#keys{display:none}}
-@media(max-height:480px){#cap{top:84px}#snd{top:116px}#use{top:50%}}
+@media(max-height:480px){#msg{top:64px}#use{top:50%}}
 </style>
 <style>#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags span{position:absolute;left:0;top:0;font:15px 'VCR OSD Mono',VT323,monospace;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;will-change:transform}</style>
 <div id="tags"></div>
@@ -61,8 +61,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div id="goal"></div>
   <button id="pause" aria-label="Pause">Pause</button>
   <div id="tr"><span>Signal<span id="bars"><b style="height:20%"></b><b style="height:40%"></b><b style="height:60%"></b><b style="height:80%"></b><b style="height:100%"></b></span></span></div>
-  <div id="snd" role="status"></div>
-  <div id="cap" role="status"></div>
+  <div id="msg"><div id="snd" role="status"></div><div id="cap" role="status"></div></div>
   <button id="use" hidden>Use</button>
   <div id="date"></div>
   <button id="fire" hidden>FIRE</button>
@@ -86,6 +85,10 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
 #fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .5s;display:grid;place-items:center;font:22px 'VCR OSD Mono',VT323,monospace;color:#e9d27c}
 </style>
 <div id="fade"></div>
+<style>#frs{border-top:2px solid #e9d27c44;margin:6px 0 16px;padding-top:12px}#frs h3{font-weight:400;font-size:20px;color:var(--y);margin:0 0 8px}#fcode{font-weight:400;color:var(--y);letter-spacing:2px;user-select:text;-webkit-user-select:text}#frs .alt{min-height:44px;padding:0 14px;margin:0}.fr{display:flex;align-items:center;gap:8px;margin-bottom:8px}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx{min-height:44px;border:0;background:none;color:#d8cc9f;text-decoration:underline}#fin{width:178px;min-height:48px;margin:0 8px 8px 0;padding:0 10px;border:2px solid #e9d27c99;border-radius:6px;background:#0008;color:var(--ink);font:18px 'VCR OSD Mono',VT323,monospace;text-transform:uppercase}
+#lob{justify-content:flex-start}#lob>div{margin:auto 0}
+#fbar{position:fixed;z-index:20;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));background:#161205f2;border:2px solid var(--y);border-radius:8px;padding:10px 12px;display:flex;align-items:center;gap:8px;max-width:520px;margin:0 auto}#fbar span{flex:1}#fbar button{min-height:44px;padding:0 14px;border-radius:6px;border:0}#fby{background:var(--y);color:#1b1503}#fbn{background:none;text-decoration:underline}</style>
+<div id="fbar" role="alert" hidden><span id="fbt"></span><button id="fby">Join</button><button id="fbn">Not now</button></div>
 <section class="scr" id="title"><div>
   <h1>Lou’s Fun Barn</h1>
   <p>1990. You close up Lou’s Fun Barn, and one stockroom wall is soft. If you can see Lou, Lou can see you. Find the copy of the shop. Its doors are open.</p>
@@ -117,6 +120,10 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <label for="nm" id="nml">Your name <input id="nm" maxlength="12" placeholder="Type a name" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label>
   <button class="go" id="lhost">Host a game</button><br><input id="lin" maxlength="5" placeholder="CODE" aria-label="Game code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="go" id="ljoin">Join</button></div>
   <p id="lmsg" role="status"></p>
+  <div id="frs"><h3>Friends</h3><div id="flist"></div><p id="fnone">No friends yet. Swap codes once and you can invite each other with one tap.</p>
+  <p>Your friend code <b id="fcode"></b> <button class="alt" id="fshare">Share</button></p>
+  <input id="fin" maxlength="10" placeholder="FRIEND CODE" aria-label="Friend code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="alt" id="fadd">Add</button>
+  <p id="fmsg" role="status"></p><button class="alt" id="fnot" hidden>Turn on notifications</button><small id="fnt"></small></div>
   <button class="go" id="lgo" hidden>Start for everyone</button><button class="alt" id="lcp" hidden>Pick a checkpoint</button> <button class="alt" id="lshare" hidden>Send invite</button> <button class="alt" id="lback">Back</button>
 </div></section>
 <section class="scr full" id="menu" hidden><div>
@@ -135,15 +142,18 @@ label{display:flex;align-items:center;gap:12px;min-height:44px}label input{width
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<script src="js/gfx.js?v=21"></script>
-<script src="js/world.js?v=21"></script>
-<script src="js/foes.js?v=21"></script>
-<script src="js/story.js?v=21"></script>
-<script src="js/street.js?v=21"></script>
-<script src="js/town.js?v=21"></script>
-<script src="js/play.js?v=21"></script>
-<script src="js/finale.js?v=21"></script>
-<script src="js/net.js?v=21"></script>
-<script src="js/game.js?v=21"></script>
+<script src="js/gfx.js?v=22"></script>
+<script src="js/world.js?v=22"></script>
+<script src="js/foes.js?v=22"></script>
+<script src="js/story.js?v=22"></script>
+<script src="js/street.js?v=22"></script>
+<script src="js/town.js?v=22"></script>
+<script src="js/play.js?v=22"></script>
+<script src="js/lost.js?v=22"></script>
+<script src="js/tapes.js?v=22"></script>
+<script src="js/finale.js?v=22"></script>
+<script src="js/net.js?v=22"></script>
+<script src="js/game.js?v=22"></script>
+<script src="js/friends.js?v=22"></script>
 </body>
 </html>

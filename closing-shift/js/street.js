@@ -30,8 +30,8 @@ const hs=n=>L.hs[n],hp=(n,u,v)=>{const h=hs(n);return[h.w?h.x-v:h.x+v,h.z+u]},ht
 const hloc=(n,x,z)=>{const h=hs(n);return[z-h.z,h.w?h.x-x:x-h.x]};
 const p3=(p,y=0)=>[p[0],y,p[1]];
 function addDoor(x,z,yaw,c,o={}){L.doors.push({x,z,yaw,c,i:floor(z)*L.N+floor(x),o:0,a:0,...o})}
-const lidQ=(x0,z0,x1,z1,y)=>{for(let z=z0;z<z1;z+=5)quad([[x0,y,z],[x1,y,z],[x1,y,min(z1,z+5)],[x0,y,min(z1,z+5)]],[0,-1,0],[1,1,1],2,0,0)};
-const back0=(ax,az,bx,bz,y0,y1,n)=>quad([[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az]],n,[1,1,1],0,y1,0);
+const lidQ=(x0,z0,x1,z1,y)=>{for(let z=z0;z<z1;z+=5)quad([[x0,y,z],[x1,y,z],[x1,y,min(z1,z+5)],[x0,y,min(z1,z+5)]],[0,-1,0],[1,1,1],2,L.bs?5:0,0)};
+const back0=(ax,az,bx,bz,y0,y1,n)=>quad([[ax,y0,az],[bx,y0,bz],[bx,y1,bz],[ax,y1,az]],n,[1,1,1],0,y1,L.bs||0);
 // the outside of a two storey house, UxD metres
 function shell(n,U,D,hc,on,num,top){const I=xf(0,0,0),P=(u,v)=>hp(n,u,v),wh=[.86,.84,.76],W=5.6,[xa,za]=P(0,0),[xb,zb]=P(U,D),x0=min(xa,xb),x1=max(xa,xb),z0=min(za,zb),z1=max(za,zb),xc=(x0+x1)/2,zc=(z0+z1)/2,T=(u,y,d='f',v=0)=>xf(...p3(P(u,v),y),dy(n,d)),hw=D/2+.7,sl=.33;
 lidQ(x0,z0,x1,z1,top);{const bx=hs(n).w?x0:x1;back0(bx,z0,bx,z1,W,top,[hs(n).w?1:-1,0,0])}
@@ -125,7 +125,7 @@ function doorTick(dt){L.doors.forEach(d=>{d.a+=clamp(d.o-d.a,-dt*2.2,dt*2.2);if(
 // screen tap (or a click / E on a computer) to the nearest door or ladder under the finger
 function tapAt(sx,sy){const c=G.cam;if(!c||!L||!L.doors&&!L.seats||!live()||G.mode!=='play'||G.down)return false;const W=cv.clientWidth,H=cv.clientHeight,pr=p=>{const d=[p[0]-c.e[0],p[1]-c.e[1],p[2]-c.e[2]],w=-(d[0]*c.D.b[0]+d[1]*c.D.b[1]+d[2]*c.D.b[2]);const q=max(w,.12);return[((d[0]*c.D.r[0]+d[1]*c.D.r[1]+d[2]*c.D.r[2])*c.px/q+1)/2*W,(1-(d[0]*c.D.u[0]+d[1]*c.D.u[1]+d[2]*c.D.u[2])*c.py/q)/2*H,w]};
 let best=null,bd=3.3;const tryBox=(pts,x,z,f)=>{const q=pts.map(pr);if(q.every(p=>p[2]<.12))return;const a=q.filter(p=>p[2]>=.12),d=hypot(x-G.x,z-G.z);if(d>=bd)return;if(sx<min(...a.map(p=>p[0]))-22||sx>max(...a.map(p=>p[0]))+22||sy<min(...a.map(p=>p[1]))-22||sy>max(...a.map(p=>p[1]))+22)return;const n=max(.01,d),k=max(0,1-.8/n);if(!los(G.x,G.z,mix(G.x,x,k),mix(G.z,z,k),0,1))return;bd=d;best=f};
-(L.doors||[]).forEach((d,i)=>{if(hypot(d.x-G.x,d.z-G.z)>4)return;const m=dM(d);tryBox([ap(m,0,.03,0),ap(m,.96,.03,0),ap(m,.96,2.07,0),ap(m,0,2.07,0),ap(m,.48,1,0)],d.x,d.z,()=>useDoor(i))});if(!best&&!G.sit){bd=2.3;for(const t of L.seats||[])if(hypot(t.x-G.x,t.z-G.z)<2.3){const T=xf(t.x,0,t.z,t.yaw),w=.3+t.w;tryBox([ap(T,-w,.1,.3),ap(T,w,.1,.3),ap(T,-w,.9,.3),ap(T,w,.9,.3),ap(T,-w,.3,-.3),ap(T,w,.3,-.3)],t.x,t.z,()=>sitOn(t))}}
+(L.doors||[]).forEach((d,i)=>{if(hypot(d.x-G.x,d.z-G.z)>4)return;const m=dM(d);tryBox([ap(m,0,.03,0),ap(m,.96,.03,0),ap(m,.96,2.07,0),ap(m,0,2.07,0),ap(m,.48,1,0)],d.x,d.z,()=>useDoor(i))});if(TH.own.length&&!VP){const v=nearTV();if(v&&!best){const g=v[4]||1,T=xf(v[0],1.0*g,v[1],v[2]);bd=99;tryBox([ap(T,-.5*g,-.4*g,-.25*g),ap(T,.5*g,-.4*g,-.25*g),ap(T,.5*g,.4*g,-.25*g),ap(T,-.5*g,.4*g,-.25*g)],v[0],v[1],()=>tapePlay(v))}}if(!best&&!G.sit){bd=2.3;for(const t of L.seats||[])if(hypot(t.x-G.x,t.z-G.z)<2.3){const T=xf(t.x,0,t.z,t.yaw),w=.3+t.w;tryBox([ap(T,-w,.1,.3),ap(T,w,.1,.3),ap(T,-w,.9,.3),ap(T,w,.9,.3),ap(T,-w,.3,-.3),ap(T,w,.3,-.3)],t.x,t.z,()=>sitOn(t))}}
 if(best)best();return!!best}
 function useDoor(i){const d=L.doors[i],o=d.o?0:1;setDoor(i,o);cast({t:'dr',sd:NET.sd,i,o})}
 /* ---------- moving between floors ---------- */
