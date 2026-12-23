@@ -7,7 +7,7 @@ window.FANGTIDE_CONFIG = {
   // "Sign in with Apple" on, register your site's domain and return URL, then paste both here.
   // Sign in with Google (free): in Google Cloud Console make an OAuth client of type "Web application",
   // add your site's address under "Authorized JavaScript origins", then paste the client ID here.
-  google: { clientId: '950239732118-r39vab5l6fh07epk5acl3vqbe0lsncem.apps.googleusercontent.com' },   // e.g. '1234567890-abc.apps.googleusercontent.com'
+  google: { clientId: '243298551874-1ep437gvau5ge8evdeh5vhu6ack0ma1f.apps.googleusercontent.com' },   // e.g. '1234567890-abc.apps.googleusercontent.com'
   // Fangtide PLUS (README explains the setup). It stays closed until organizationId and a link are filled in.
   plus: {
     organizationId: '',                     // from Polar: Settings > General
