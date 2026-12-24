@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <button id="use" hidden>Use</button>
   <div id="date"></div>
   <button id="fire" hidden>FIRE</button>
+  <button id="vd" hidden></button>
   <div id="joy"><b></b></div>
   <div id="eye"><i></i></div>
   <button id="bV" aria-label="Change camera">1st</button>
@@ -139,7 +140,7 @@ body.sully #title small{display:none}body.sully h1{color:#7fe88f;text-shadow:0 0
 <section class="scr full" id="menu" hidden><div>
   <h2>Paused</h2>
   <p id="netp" hidden>Your friends are still playing. You can be caught while this is open.</p>
-  <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. The Light button swaps your flashlight for the radar: he sees a flashlight from far away. He hears running. Hide in a wardrobe, duck behind things, or crawl where he can’t fit.</p>
+  <p>Left thumb walks; push the stick to its edge to run. Right thumb looks. The Light button swaps your flashlight for the radar. Pou walks one endless loop around the whole shop and never stops: if you are in his way he bites. Three bites and he spits you out at the front doors. Step aside, hide in a wardrobe, or crawl into a vent. Every vent has a door you can shut or leave open.</p>
   <label><input type="checkbox" id="oF">Reduce flashing and shaking</label>
   <label><input type="checkbox" id="oC" checked>Sound captions</label>
   <label for="oS">Look speed <input type="range" id="oS" min="0.4" max="2.2" step="0.1" value="1"></label>
@@ -153,7 +154,7 @@ body.sully #title small{display:none}body.sully h1{color:#7fe88f;text-shadow:0 0
   <button class="go" id="again">Try again</button><button class="alt" id="dq">Quit to title</button>
 </div></section>
 
-<style>@media(max-height:480px){#title h1{font-size:34px;margin-bottom:6px}#title p{margin-bottom:8px;max-width:70ch}#title small+small{margin-top:0}}body.cut #hud>*:not(#msg){display:none!important}#skip{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));font-size:15px;opacity:.8;pointer-events:none}#nosig{position:fixed;inset:0;z-index:40;background:#0000fe;display:grid;place-items:center;font:italic 54px "PingFang SC","Heiti SC","Noto Sans CJK SC",sans-serif;color:#fff;text-shadow:3px 3px 0 #0006}small a{display:inline-block;padding:10px 0}</style>
+<style>#vd{position:absolute;left:50%;top:34%;transform:translateX(-50%);min-height:48px;padding:10px 18px;border:2px solid #ff9a3d;border-radius:8px;background:#14406ed9;color:#fff;font:inherit;font-size:16px;pointer-events:auto;touch-action:none;white-space:nowrap}#vd[hidden]{display:none}@media(max-height:480px){#title h1{font-size:34px;margin-bottom:6px}#title p{margin-bottom:8px;max-width:70ch}#title small+small{margin-top:0}}body.cut #hud>*:not(#msg){display:none!important}#skip{position:fixed;right:18px;bottom:calc(24px + env(safe-area-inset-bottom,0px));font-size:15px;opacity:.8;pointer-events:none}#nosig{position:fixed;inset:0;z-index:40;background:#0000fe;display:grid;place-items:center;font:italic 54px "PingFang SC","Heiti SC","Noto Sans CJK SC",sans-serif;color:#fff;text-shadow:3px 3px 0 #0006}small a{display:inline-block;padding:10px 0}</style>
 <div id="skip" hidden>Tap to skip</div><div id="nosig" hidden>无信号</div>
 <script>window.POU=1</script>
 <script src="js/pousigns.js?v=1"></script>
@@ -170,7 +171,7 @@ body.sully #title small{display:none}body.sully h1{color:#7fe88f;text-shadow:0 0
 <script src="../closing-shift/js/oldtown.js?v=31"></script>
 <script src="../closing-shift/js/sully.js?v=31"></script>
 <script src="../closing-shift/js/srooms.js?v=31"></script>
-<script src="js/pou.js?v=2"></script>
+<script src="js/pou.js?v=3"></script>
 <script src="../closing-shift/js/lost.js?v=31"></script>
 <script src="../closing-shift/js/tapes.js?v=31"></script>
 <script src="../closing-shift/js/finale.js?v=31"></script>
